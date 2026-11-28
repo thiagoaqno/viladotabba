@@ -15,3 +15,7 @@ O catálogo inclui seis vantagens, oito acessórios com compatibilidade e quatro
 7. Com um perfil conectado, edite uma classe, reabra em outro aparelho com o código e confira a sincronização. No programa de PC, edite sem internet, reabra localmente e confira a sincronização quando a conexão retornar.
 
 Verificados a montagem e `node --check` dos arquivos JavaScript alterados e do script montado; a suíte não foi executada. A aparência, as animações, o equilíbrio, os controles e a sincronização em uma partida real ainda precisam ser conferidos jogando.
+
+## HUD do battle royale
+
+No BR, o placar do topo dá lugar a uma bússola com o rumo em graus. Vivos e abates ficam no canto de cima, a fase e o tempo da zona embaixo do minimapa, e nome, vida, colete, placas e curas embaixo à esquerda. O nome da arma aparece em cima da munição, e o aviso de pegar virou um cartão escuro. O código fica em `ferramentas/tiro-br-hud.js`.

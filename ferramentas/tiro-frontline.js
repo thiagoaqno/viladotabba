@@ -501,6 +501,9 @@ if (IATE_ATIVO) {
   h = troca(h, "if(!window.WebGLRenderingContext)", () => tatica + "\nif(!window.WebGLRenderingContext)", { todas: false, nome: "battle royale: tática e saque" });
   const acessorios = fs.readFileSync(path.join(__dirname, "tiro-br-acessorios.js"), "utf8");
   h = troca(h, "if(!window.WebGLRenderingContext)", () => acessorios + "\nif(!window.WebGLRenderingContext)", { todas: false, nome: "battle royale: escolher acessórios" });
+  // o HUD do battle royale (2026-11-28): bússola, vivos/abates, zona, bolsa e cartão de pegar
+  const brHud = fs.readFileSync(path.join(__dirname, "tiro-br-hud.js"), "utf8");
+  h = troca(h, "if(!window.WebGLRenderingContext)", () => brHud + "\nif(!window.WebGLRenderingContext)", { todas: false, nome: "battle royale: HUD" });
 }
 
 h = troca(h, "const k=PL.holding?0.08:1,t=now;", "const k=(PL.holding?0.08:1)*(tcTemVantagem('olhoAguia')?TIRO_CLASSES_CONFIG.vantagens.olhoAguia.balanco:1),t=now;", { nome: "vantagem olho de águia: balanço" });

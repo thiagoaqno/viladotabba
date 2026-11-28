@@ -290,6 +290,43 @@ As 20 peças `kcRua...` aparecem em **Prefabs → Cobertura**, com a origem no c
 | `kcRuaTransformador` | 2 x 1,9 x 1,1 | Gabinete elétrico em base de concreto |
 | `kcRuaCarrinhoReciclagem` | 2,4 x 1,6 x 1,5 | Carrinho de reciclagem com caixas |
 
+### Coberturas do centro de São Paulo
+
+As 30 peças `kcCsp...` ficam em **Prefabs → Cobertura**. As primeiras têm corpo ou painel alto; as demais oferecem cobertura baixa para jogar agachado. As medidas são aproximadas e incluem detalhes e rodas. Corpos, paredes e cargas têm colisão; placas, pinturas, flores e pequenos objetos são decorativos. O abrigo de ônibus tem frente aberta e colide no fundo, nas laterais e na cobertura. Para manter as colisões alinhadas, gire as peças de 90 em 90 graus.
+
+| Nome | Tamanho (larg x alt x prof, m) | O que é |
+|---|---|---|
+| `kcCspBancaJornal` | 2,4 x 2,1 x 1,23 | Banca de jornal fechada |
+| `kcCspBancaFlores` | 2,2 x 2,05 x 1,2 | Banca de flores com painel alto e balcão |
+| `kcCspBancaLivros` | 2,2 x 2,05 x 0,92 | Banca de livros fechada |
+| `kcCspQuiosqueCafe` | 2,2 x 2,1 x 1,4 | Quiosque de café fechado com balcão |
+| `kcCspAbrigoOnibus` | 2,8 x 2,15 x 1,2 | Abrigo de ônibus com frente aberta |
+| `kcCspTapumeChapa` | 3 x 2,05 x 0,2 | Tapume de chapa com montantes |
+| `kcCspParedeGrafite` | 3 x 2 x 0,31 | Parede de concreto com pintura |
+| `kcCspPortaoComercio` | 2,8 x 2,1 x 0,3 | Porta de enrolar fechada |
+| `kcCspPainelAnuncios` | 2 x 2,1 x 0,55 | Painel de anúncios com base |
+| `kcCspPainelMetro` | 2,4 x 2,05 x 0,43 | Painel informativo de estação |
+| `kcCspPainelObra` | 2,8 x 2,1 x 0,4 | Painel de obra sobre base de concreto |
+| `kcCspCabinePortaria` | 2 x 2,1 x 1,23 | Cabine de portaria fechada |
+| `kcCspArmarioTelecom` | 2 x 2 x 0,81 | Dois armários de telecomunicações |
+| `kcCspPainelRele` | 2,2 x 2,05 x 0,9 | Painel elétrico sobre base de concreto |
+| `kcCspPilhaMudanca` | 2,2 x 2 x 1 | Caixas de mudança empilhadas |
+| `kcCspMuretaMetro` | 3 x 0,9 x 0,41 | Mureta com faixa de estação |
+| `kcCspMuretaViaduto` | 2,8 x 1 x 0,45 | Mureta de concreto com base larga |
+| `kcCspBancoJardim` | 2,6 x 0,85 x 1 | Banco de concreto com encosto |
+| `kcCspFloreiraLarga` | 2,6 x 1 x 1 | Floreira de pedra com plantas |
+| `kcCspFloreiraRedonda` | 1,8 x 0,9 x 1,8 | Floreira cilíndrica de concreto |
+| `kcCspBaseArvore` | 2 x 0,9 x 2 | Base quadrada com tronco curto |
+| `kcCspCacambaObra` | 2,8 x 1 x 1,4 | Caçamba baixa com entulho |
+| `kcCspCarrinhoPipoca` | 1,8 x 1,1 x 1,1 | Carrinho fechado de pipoca |
+| `kcCspCarrinhoCafe` | 1,8 x 1,1 x 1,1 | Carrinho fechado de café |
+| `kcCspCarrinhoPastel` | 2 x 1,05 x 1,1 | Carrinho fechado de pastel |
+| `kcCspBancaJornais` | 2 x 0,9 x 0,9 | Banca baixa com pilhas de jornais |
+| `kcCspCargaLivros` | 2 x 0,95 x 1 | Caixas e livros empilhados |
+| `kcCspCaixasEntrega` | 2,1 x 1 x 1 | Caixas de entrega fechadas |
+| `kcCspPilhaPiso` | 2,2 x 0,9 x 1,2 | Pisos de calçada empilhados |
+| `kcCspColetaLixo` | 2,2 x 1 x 1 | Recipientes e sacos de lixo |
+
 ### Prédios de favela com escada
 
 Três destes prédios trazem escada de verdade: o jogo transforma a escada da peça em rampa, e o jogador e os bots sobem. As
@@ -533,6 +570,30 @@ A rampa é uma peça separada: encoste a ponta alta na extremidade do tabuleiro 
 | `kcBaiCondominio` | 24 x 5,9 x 16 | Condomínio com guarita e casa com varanda superior |
 | `kcBaiLavaRapido` | 12 x 3,8 x 10 | Galpão aberto com pneus |
 
+## Conjunto habitacional
+
+As peças `kcHab...` ficam em **Prefabs → Conjunto habitacional**. Têm origem no centro inferior e a frente em +z. O comércio tem portas abertas na frente e nos fundos, e vitrines quebráveis. Os dois blocos têm escada externa para o andar superior acessível; gire-os somente de 90 em 90 graus. As medidas são aproximadas e incluem as partes que avançam para fora do edifício.
+
+| Nome | Tamanho (larg x alt x prof, m) | O que é |
+|---|---|---|
+| `kcHabBlocoPassagem` | 16,4 x 5,9 x 10,1 | Bloco de dois pisos com passagem central no térreo e escada externa |
+| `kcHabBlocoPiloti` | 12,4 x 5,9 x 8 | Bloco sobre pilares, térreo aberto e escada para o andar superior |
+| `kcHabMercadinho` | 8 x 3,4 x 6,1 | Mercearia com gôndolas e balcão |
+| `kcHabPadaria` | 8 x 3,4 x 6,1 | Padaria com balcão e mesas |
+| `kcHabBarbearia` | 6 x 3,4 x 6,1 | Barbearia com bancada e cadeiras |
+| `kcHabOficina` | 8 x 3,4 x 6,1 | Oficina com bancada e armário |
+| `kcHabLavanderia` | 8 x 3,4 x 6,1 | Lavanderia com máquinas e tanque |
+| `kcHabMuretaBaixa` | 3 x 0,75 x 0,3 | Mureta baixa para cobertura agachada |
+| `kcHabMuretaAlta` | 3 x 1,35 x 0,3 | Mureta alta para cobertura em pé |
+| `kcHabMuretaQuina` | 3 x 0,9 x 2 | Mureta em esquina |
+| `kcHabFloreira` | 3 x 1 x 1 | Floreira de alvenaria; plantas apenas visuais |
+| `kcHabLixeira` | 3 x 1,35 x 1,3 | Abrigo de lixeiras com muretas |
+| `kcHabBancoDuplo` | 3 x 0,85 x 1,3 | Dois bancos de concreto |
+| `kcHabTanques` | 2,4 x 0,91 x 0,8 | Tanques de lavar roupa |
+| `kcHabBotijoes` | 2,4 x 1,45 x 1 | Abrigo de botijões de gás |
+| `kcHabBalcao` | 2,4 x 1,1 x 0,9 | Balcão de comércio |
+| `kcHabCaixas` | 2,4 x 1,4 x 1,2 | Caixas de entrega empilhadas |
+
 ## Campo de várzea e peças de rua
 
 As medidas incluem os elementos que avançam para fora do corpo principal. A arquibancada tem escada: gire essa peça somente de 90 em 90 graus.
@@ -760,6 +821,23 @@ Estes prefabs precisam de parâmetros e ainda não entram pelo editor: `cyClimbe
 | `treeFern` | 3.9x3.6x3.8 |
 | `truck` | 3.1x3.1x7.6 |
 | `twig` | 0.6x0.0x0.1 |
+
+## Construções com interiores e escadas
+
+As peças `kcInt...` aparecem em **Prefabs → Bairros**. Todas têm portas abertas no térreo, janelas com vidros quebráveis e acesso ao segundo piso. As duas primeiras têm escada interna com abertura na laje; as demais têm escada lateral e patamar. O sobrado e a pousada oferecem terraços, e o depósito tem mezanino voltado para o salão. As escadas viram rampas para jogadores e robôs: gire essas peças somente de 90 em 90 graus.
+
+| Nome | Tamanho aproximado (larg x alt x prof, m) | O que é |
+|---|---|---|
+| `kcIntCasaInterna` | 8 x 5,9 x 10,1 | Casa de dois pisos com escada interna |
+| `kcIntApartamento` | 12 x 5,9 x 10,1 | Apartamentos com salas divididas e escada interna |
+| `kcIntSobradoTerraco` | 10,4 x 5,9 x 10,1 | Sobrado com escada lateral e terraço |
+| `kcIntComercio` | 14,4 x 5,9 x 10,1 | Comércio com balcão e salas no andar de cima |
+| `kcIntPousada` | 12,4 x 5,9 x 10,1 | Pousada com quartos divididos e terraço |
+| `kcIntSaude` | 16,4 x 5,9 x 12,1 | Clínica com salas, balcão e armários |
+| `kcIntDeposito` | 18,4 x 5,9 x 12,1 | Depósito com salão alto e mezanino |
+| `kcIntEscola` | 16,4 x 5,9 x 12,1 | Escola com salas em dois andares |
+
+Os pontos `KC_BR` são sugestões locais para quem montar o mapa; eles não colocam armas automaticamente.
 | `urn` | 1.0x1.8x1.1 |
 | `waterTank` | 1.3x1.4x1.1 |
 | `weed` | 0.4x0.2x0.4 |

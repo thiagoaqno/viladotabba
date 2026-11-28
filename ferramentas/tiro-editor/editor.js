@@ -294,15 +294,16 @@ function edMsgJogo() { const b = edEl('button', 'position:fixed;right:12px;top:1
 /* ---------- grupos dos prefabs no catálogo ----------
    Os prefabs se dividem em grupos (Favela, Navio, Cobertura...). Peça nova entra no grupo pelo nome: kcN... vai para o Navio,
    o resto das kc para a Favela, a não ser que esteja numa das listas abaixo; as do jogo original ficam em "Jogo original". */
-const ED_GRUPOS = ['Favela', 'Rural', 'Centro comercial', 'Bairros', 'Aeroporto', 'Navio', 'Praça e esporte', 'Veículos', 'Cobertura', 'Jogo original'];
+const ED_GRUPOS = ['Favela', 'Rural', 'Centro comercial', 'Bairros', 'Conjunto habitacional', 'Aeroporto', 'Navio', 'Praça e esporte', 'Veículos', 'Cobertura', 'Jogo original'];
 const ED_GRUPO_LISTA = {
   'Rural': /^kcRur/,
   'Centro comercial': /^kcCom/,
-  'Bairros': /^kcBai/,
+  'Bairros': /^kc(?:Bai|Int)/,
+  'Conjunto habitacional': /^kcHab/,
   'Aeroporto': /^kcA[A-Z]/,
   'Praça e esporte': /^kc(Praca|Quadra|CampoFutebol|Arquibancada|BancoPraca|ArvoreCanteiro|GuardaSol|VasoPlanta|Arbusto|Bananeira)/,
   'Veículos': /^(kc(CarroVelho|Van|Moto$|CarroQueimado)|car$|truck$|busWreck$|boxcar$|snowplow$)/,
-  'Cobertura': /^kc(Rua|Jersey|Sacos|Gabiao|MuroQuebrado|Pilar$|Carretel|Guarita|Tanque|Tapume|Paletes|BarreiraAgua|ConteinerAberto|Cavalete|Entulho|Manilhas|Prateleira|Tambores|Vigas|Alambrado|ArmarioEletrico|Blocos|PaleteEmPe|IBC|Pneus|Cone)/,
+  'Cobertura': /^kc(Csp|Rua|Jersey|Sacos|Gabiao|MuroQuebrado|Pilar$|Carretel|Guarita|Tanque|Tapume|Paletes|BarreiraAgua|ConteinerAberto|Cavalete|Entulho|Manilhas|Prateleira|Tambores|Vigas|Alambrado|ArmarioEletrico|Blocos|PaleteEmPe|IBC|Pneus|Cone)/,
 };
 function edGrupoDe(n) {
   for (const [g, re] of Object.entries(ED_GRUPO_LISTA)) if (re.test(n)) return g;
@@ -350,8 +351,12 @@ function edCatalogo(aba) {
 const ED_MINI = { cache: new Map(), fila: [], r: null, cena: null, cam: null, W: 160, H: 120 };
 const ED_NOMES_RURAIS = { kcRurCarroca: 'Carroça', kcRurCasaSede: 'Casa sede', kcRurCeleiro: 'Celeiro', kcRurCerca: 'Cerca', kcRurCurral: 'Curral', kcRurEstrada: 'Estrada de terra', kcRurFardo: 'Fardo', kcRurFardos: 'Fardos empilhados', kcRurGalinheiro: 'Galinheiro', kcRurMilho: 'Plantação de milho', kcRurPauAPique: 'Casa de pau a pique', kcRurPoco: 'Poço', kcRurPomar: 'Árvore de pomar', kcRurPorteira: 'Porteira', kcRurTorreAgua: 'Torre de água', kcRurTrator: 'Trator velho' };
 const ED_NOMES_CIDADE = { kcComGaleria: 'Galeria de lojas', kcComSupermercado: 'Supermercado', kcComPosto: 'Posto de gasolina', kcComEstacionamento: 'Estacionamento', kcComCarro: 'Carro estacionado', kcComBanco: 'Agência bancária', kcComFarmacia: 'Farmácia', kcComLanchonete: 'Lanchonete', kcComRoupas: 'Loja de roupas', kcComPredio4: 'Prédio comercial de quatro andares', kcComPassarela: 'Passarela de pedestres', kcComPlaca: 'Placa de loja', kcComPlacaServico: 'Placa de serviço', kcBaiEscola: 'Escola e quadra', kcBaiIgreja: 'Igreja', kcBaiSaude: 'Posto de saúde', kcBaiEstacao: 'Estação de trem', kcBaiViaduto: 'Viaduto', kcBaiRampaViaduto: 'Rampa do viaduto', kcBaiCondominio: 'Condomínio', kcBaiLavaRapido: 'Lava-rápido' };
+Object.assign(ED_NOMES_CIDADE, { kcIntCasaInterna: 'Casa com escada interna', kcIntApartamento: 'Apartamentos com escada interna', kcIntSobradoTerraco: 'Sobrado com terraço', kcIntComercio: 'Comércio com andar superior', kcIntPousada: 'Pousada de bairro', kcIntSaude: 'Clínica com salas', kcIntDeposito: 'Depósito com mezanino', kcIntEscola: 'Escola de dois andares' });
 const ED_NOMES_RUA = { kcRuaTotem: 'Totem de anúncios', kcRuaCarrinhoFeira: 'Carrinho de feira', kcRuaHortifruti: 'Caixas de hortifruti', kcRuaSofa: 'Sofá descartado', kcRuaGeladeira: 'Geladeira velha', kcRuaLavadora: 'Máquina de lavar', kcRuaArmario: 'Armário descartado', kcRuaMesaVirada: 'Mesa virada', kcRuaCarrinhoMercado: 'Carrinho de mercado', kcRuaLixeiraColetiva: 'Lixeira coletiva', kcRuaCanteiro: 'Canteiro de calçada', kcRuaPilhaTelhas: 'Pilha de telhas', kcRuaCarrinhoMao: 'Carrinho de mão', kcRuaSacosCimento: 'Sacos de cimento', kcRuaBetoneira: 'Betoneira', kcRuaTapumeMadeira: 'Tapume de madeira', kcRuaChurrasqueira: 'Churrasqueira de rua', kcRuaBancadaOficina: 'Bancada de oficina', kcRuaTransformador: 'Transformador de rua', kcRuaCarrinhoReciclagem: 'Carrinho de reciclagem' };
-const edNomeBonito = (n) => ED_NOMES_RURAIS[n] || ED_NOMES_CIDADE[n] || ED_NOMES_RUA[n] || n.replace(/^kc/, '').replace(/([a-z])([A-Z0-9])/g, '$1 $2').replace(/^./, (c) => c.toUpperCase());
+Object.assign(ED_NOMES_RUA, { kcCspBancaJornal: 'Banca de jornal fechada', kcCspBancaFlores: 'Banca de flores fechada', kcCspBancaLivros: 'Banca de livros', kcCspQuiosqueCafe: 'Quiosque de café fechado', kcCspAbrigoOnibus: 'Abrigo de ônibus', kcCspTapumeChapa: 'Tapume de chapa', kcCspParedeGrafite: 'Parede com grafite', kcCspPortaoComercio: 'Porta de comércio fechada', kcCspPainelAnuncios: 'Painel de anúncios', kcCspPainelMetro: 'Painel de estação', kcCspPainelObra: 'Painel de obra', kcCspCabinePortaria: 'Cabine fechada de portaria', kcCspArmarioTelecom: 'Armários de telecomunicações', kcCspPainelRele: 'Painel elétrico de rua', kcCspPilhaMudanca: 'Pilha de mudança', kcCspMuretaMetro: 'Mureta de estação', kcCspMuretaViaduto: 'Mureta de viaduto', kcCspBancoJardim: 'Banco de jardim', kcCspFloreiraLarga: 'Floreira de granito', kcCspFloreiraRedonda: 'Floreira redonda', kcCspBaseArvore: 'Base de árvore', kcCspCacambaObra: 'Caçamba de obra baixa', kcCspCarrinhoPipoca: 'Carrinho de pipoca', kcCspCarrinhoCafe: 'Carrinho de café', kcCspCarrinhoPastel: 'Carrinho de pastel', kcCspBancaJornais: 'Banca baixa de jornais', kcCspCargaLivros: 'Carga de livros', kcCspCaixasEntrega: 'Caixas de entrega', kcCspPilhaPiso: 'Pilha de pisos', kcCspColetaLixo: 'Coleta de lixo' });
+
+const ED_NOMES_HAB = { kcHabBlocoPassagem: 'Bloco com passagem', kcHabBlocoPiloti: 'Bloco sobre pilares', kcHabMercadinho: 'Mercadinho do bairro', kcHabPadaria: 'Padaria do bairro', kcHabBarbearia: 'Barbearia', kcHabOficina: 'Oficina de bicicletas', kcHabLavanderia: 'Lavanderia comunitária', kcHabMuretaBaixa: 'Mureta baixa', kcHabMuretaAlta: 'Mureta alta', kcHabMuretaQuina: 'Mureta em esquina', kcHabFloreira: 'Floreira coletiva', kcHabLixeira: 'Abrigo de lixeiras', kcHabBancoDuplo: 'Bancos de concreto', kcHabTanques: 'Tanques comunitários', kcHabBotijoes: 'Abrigo de botijões', kcHabBalcao: 'Balcão de comércio', kcHabCaixas: 'Caixas de entrega' };
+const edNomeBonito = (n) => ED_NOMES_RURAIS[n] || ED_NOMES_CIDADE[n] || ED_NOMES_RUA[n] || ED_NOMES_HAB[n] || n.replace(/^kc/, '').replace(/([a-z])([A-Z0-9])/g, '$1 $2').replace(/^./, (c) => c.toUpperCase());
 function edMiniPedir(tpl, img) {
   const k = JSON.stringify(tpl.P), u = ED_MINI.cache.get(k);
   if (u) { img.src = u; return; }

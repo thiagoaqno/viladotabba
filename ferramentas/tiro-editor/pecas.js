@@ -2656,6 +2656,105 @@ function kcCidEscada(M, nome, x0, x1, z0, z1, h) {
   kcGuarda(M, x1 - 0.03, z0 - 2.4, x1 - 0.03, z0, h);
 }
 
+/* ---------- construções com interiores e escadas ----------
+   A frente fica em +z. As paredes são segmentadas ao redor de portas e
+   janelas; os vidros e as rampas de escada são registrados para o jogo. */
+const KC_INT_PAREDE = [0.79, 0.78, 0.73], KC_INT_LAJE = [0.6, 0.6, 0.57];
+kcTex(['kcIntCasaInterna', 'kcIntApartamento', 'kcIntSobradoTerraco', 'kcIntComercio', 'kcIntPousada', 'kcIntSaude', 'kcIntDeposito', 'kcIntEscola'], ['plaster2', 'concrete', 'wood', 'paint', 'brick']);
+
+function kcIntMuro(M, eixo, d0, d1, a0, a1, y0, y1, aberturas, cor) {
+  M.color(cor); kcParede(M, 'plaster2', eixo, d0, d1, a0, a1, y0, y1, aberturas);
+}
+// Paredes de frente e de fundos: as portas do térreo abrem para fora e as
+// janelas têm vidros quebráveis, em vez de um bloco invisível fechando o vão.
+function kcIntFace(M, nome, x0, x1, z, y, porta, cor) {
+  const cx = (x0 + x1) / 2, janelas = [[x0 + 0.5, x0 + 2], [x1 - 2, x1 - 0.5]];
+  const buracos = janelas.map(([a, b]) => [a, b, y + 0.95, y + 2.05]);
+  if (porta) buracos.push([cx - 0.9, cx + 0.9, y, y + 2.2]);
+  kcIntMuro(M, 'x', z, z + 0.15, x0, x1, y, y + 2.8, buracos, cor);
+  for (const [a, b] of janelas) kcCidVidro(nome, a, b, y + 0.95, 1.1, z + 0.075);
+  const cls = M.cls; M.cls = 1; M.color([0.88, 0.88, 0.83]);
+  for (const [a, b] of janelas) {
+    M.boxB('paint', a - 0.04, a, y + 0.91, y + 2.09, z + 0.15, z + 0.18);
+    M.boxB('paint', b, b + 0.04, y + 0.91, y + 2.09, z + 0.15, z + 0.18);
+    M.boxB('paint', a - 0.04, b + 0.04, y + 2.05, y + 2.09, z + 0.15, z + 0.18);
+    M.boxB('concrete', a - 0.08, b + 0.08, y + 0.88, y + 0.95, z + 0.15, z + 0.22);
+  }
+  M.cls = cls;
+}
+function kcIntDivisoria(M, x, z0, z1, y) {
+  kcIntMuro(M, 'z', x - 0.075, x + 0.075, z0, z1, y, y + 2.8, [[-0.9, 0.9, y, y + 2.2]], KC_INT_PAREDE);
+}
+function kcIntPiso(M, x0, x1, z0, z1, y) { kcCidB(M, 'concrete', KC_INT_LAJE, x0, x1, y - 0.15, y, z0, z1); }
+
+// Edifício de dois pisos. Na versão interna, a laje é feita em quatro trechos
+// ao redor da escada: a cabeça não bate num piso inteiro ao subir. Na externa,
+// o patamar encontra uma abertura na parede lateral do andar de cima.
+function kcIntEdificio(M, nome, C) {
+  KC_ESCADAS[nome] = []; KC_VIDROS[nome] = []; M.local(1);
+  const interno = !!C.interno, largura = C.largura, Z = C.profundidade / 2;
+  const x0 = -(largura + (interno ? 0 : 2.4)) / 2, x1 = x0 + largura, cx = (x0 + x1) / 2;
+  const cor = C.cor || KC_INT_PAREDE;
+  kcIntFace(M, nome, x0, x1, Z - 0.15, 0, true, cor);
+  kcIntFace(M, nome, x0, x1, -Z, 0, true, KC_INT_PAREDE);
+  for (const x of [x0, x1 - 0.15]) kcCidB(M, 'plaster2', KC_INT_PAREDE, x, x + 0.15, 0, 2.8, -Z, Z);
+  if (C.divisoria) kcIntDivisoria(M, cx - 1.5, -Z + 0.15, Z - 0.15, 0);
+  if (interno) {
+    const a = x1 - 2.65, b = x1 - 0.35;
+    kcIntPiso(M, x0, a, -Z, Z, 2.95); kcIntPiso(M, b, x1, -Z, Z, 2.95);
+    kcIntPiso(M, a, b, -Z, -2.1, 2.95); kcIntPiso(M, a, b, 3.15, Z, 2.95);
+    kcEscadaF(M, nome, x1 - 2.5, x1 - 0.5, -2, 3, 'z', 2.95, 0, [[x1 - 2.45, -2], [x1 - 2.45, 3]]);
+    kcGuarda(M, a + 0.03, -2.1, a + 0.03, 3.15, 2.95);
+  } else {
+    kcIntPiso(M, x0, x1, -Z, C.mezanino ? 0.65 : Z, 2.95);
+    kcEscadaF(M, nome, x1, x1 + 2.4, 0, 5, 'z', 2.95, 0, [[x1 + 2.35, 0], [x1 + 2.35, 5]]);
+    kcPatamar(M, x1, x1 + 2.4, -2.4, 0, 2.95); kcGuarda(M, x1 + 2.35, -2.4, x1 + 2.35, 0, 2.95);
+  }
+  // Os terraços deixam aberta a parte da frente; o resto tem teto e janelas.
+  const frenteQuarto = C.terraco ? 1 : Z;
+  kcIntFace(M, nome, x0, x1, -Z, 2.95, false, KC_INT_PAREDE);
+  kcIntFace(M, nome, x0, x1, frenteQuarto - 0.15, 2.95, !!C.terraco, cor);
+  kcCidB(M, 'plaster2', KC_INT_PAREDE, x0, x0 + 0.15, 2.95, 5.75, -Z, frenteQuarto);
+  if (interno) kcCidB(M, 'plaster2', KC_INT_PAREDE, x1 - 0.15, x1, 2.95, 5.75, -Z, frenteQuarto);
+  else kcIntMuro(M, 'z', x1 - 0.15, x1, -Z, frenteQuarto, 2.95, 5.75, [[-2.25, -0.35, 2.95, 5.15]], KC_INT_PAREDE);
+  if (C.divisoria && !C.mezanino) kcIntDivisoria(M, cx - 1.5, -Z + 0.15, frenteQuarto - 0.15, 2.95);
+  kcIntPiso(M, x0, x1, -Z, frenteQuarto, 5.9);
+  if (C.terraco) kcMureta(M, x0, x1, 2.95, frenteQuarto, Z, 0.85, 'sol');
+  if (C.mezanino) kcMureta(M, x0, x1, 2.95, 0.5, 0.65, 0.85, 's');
+  // Mobiliário baixo deixa circulação ao centro e dá cobertura dentro da sala.
+  if (C.balcao) kcCidCaixa(M, x0 + 0.5, x0 + 2.5, Z - 2, Z - 1.2, 0, 0.95);
+  if (C.armarios) for (const z of [-Z + 1, -Z + 2.5]) kcCidCaixa(M, x1 - 1.2, x1 - 0.3, z, z + 1, 0, 1.2);
+  if (C.placa) {
+    M.cls = 1; M.color(C.faixa || [0.3, 0.43, 0.52]); M.boxB('paint', x0 + 0.3, x1 - 0.3, 2.48, 2.77, Z, Z + 0.03);
+    kcCidTexto(M, C.placa, cx, 2.52, Z + 0.031, largura - 1, 0.2); M.cls = 0;
+  }
+}
+
+// Casa com escada interna, 8 x 5,9 x 10 m: dois pisos e saídas na frente e nos fundos.
+PF.kcIntCasaInterna = () => prefab('kcIntCasaInterna', (M) => kcIntEdificio(M, 'kcIntCasaInterna', { largura: 8, profundidade: 10, interno: true, cor: [0.85, 0.72, 0.47] }));
+KC_BR.kcIntCasaInterna = { dentro: [[-2, 0.1, 0], [0, 3.05, -3.4]], laje: [] };
+// Apartamentos com escada interna, 12 x 5,9 x 10 m: salas divididas nos dois pisos.
+PF.kcIntApartamento = () => prefab('kcIntApartamento', (M) => kcIntEdificio(M, 'kcIntApartamento', { largura: 12, profundidade: 10, interno: true, divisoria: true, cor: [0.72, 0.77, 0.67] }));
+KC_BR.kcIntApartamento = { dentro: [[-4, 0.1, 0], [2, 0.1, 0], [-3, 3.05, -3]], laje: [] };
+// Sobrado com terraço, 10,4 x 5,9 x 10 m: escada lateral e parte superior descoberta.
+PF.kcIntSobradoTerraco = () => prefab('kcIntSobradoTerraco', (M) => kcIntEdificio(M, 'kcIntSobradoTerraco', { largura: 8, profundidade: 10, terraco: true, cor: [0.67, 0.76, 0.78] }));
+KC_BR.kcIntSobradoTerraco = { dentro: [[-2, 0.1, 0], [-2, 3.05, -3]], laje: [[-1, 3.05, 3]] };
+// Comércio com andar superior, 14,4 x 5,9 x 10 m: balcão e duas salas por piso.
+PF.kcIntComercio = () => prefab('kcIntComercio', (M) => kcIntEdificio(M, 'kcIntComercio', { largura: 12, profundidade: 10, divisoria: true, balcao: true, placa: 'COMERCIO', cor: [0.78, 0.69, 0.56] }));
+KC_BR.kcIntComercio = { dentro: [[-4, 0.1, -3], [2, 0.1, -3], [-1, 3.05, -3]], laje: [] };
+// Pousada de bairro, 12,4 x 5,9 x 10 m: quartos divididos e terraço.
+PF.kcIntPousada = () => prefab('kcIntPousada', (M) => kcIntEdificio(M, 'kcIntPousada', { largura: 10, profundidade: 10, divisoria: true, terraco: true, placa: 'POUSADA', cor: [0.78, 0.68, 0.66] }));
+KC_BR.kcIntPousada = { dentro: [[-4, 0.1, -3], [1, 0.1, -3], [-1, 3.05, -3]], laje: [[0, 3.05, 3]] };
+// Clínica, 16,4 x 5,9 x 12 m: salas nos dois andares, balcão e armários.
+PF.kcIntSaude = () => prefab('kcIntSaude', (M) => kcIntEdificio(M, 'kcIntSaude', { largura: 14, profundidade: 12, divisoria: true, balcao: true, armarios: true, placa: 'SAUDE', cor: [0.7, 0.8, 0.74] }));
+KC_BR.kcIntSaude = { dentro: [[-5, 0.1, -4], [2, 0.1, -3], [-1, 3.05, -3]], laje: [] };
+// Depósito, 18,4 x 5,9 x 12 m: salão de pé-direito alto e mezanino no fundo.
+PF.kcIntDeposito = () => prefab('kcIntDeposito', (M) => kcIntEdificio(M, 'kcIntDeposito', { largura: 16, profundidade: 12, mezanino: true, armarios: true, placa: 'DEPOSITO', cor: [0.66, 0.65, 0.59] }));
+KC_BR.kcIntDeposito = { dentro: [[-4, 0.1, 3], [3, 0.1, 2], [0, 3.05, -3]], laje: [] };
+// Escola, 16,4 x 5,9 x 12 m: salas divididas e escada externa para o segundo piso.
+PF.kcIntEscola = () => prefab('kcIntEscola', (M) => kcIntEdificio(M, 'kcIntEscola', { largura: 14, profundidade: 12, divisoria: true, placa: 'ESCOLA', cor: [0.74, 0.76, 0.66] }));
+KC_BR.kcIntEscola = { dentro: [[-5, 0.1, -4], [2, 0.1, -3], [-1, 3.05, -3]], laje: [] };
+
 // supermercado, aproximadamente 20 x 3,4 x 16 m: salão, prateleiras, caixas e depósito no fundo.
 PF.kcComSupermercado = () => prefab('kcComSupermercado', (M) => {
   KC_VIDROS.kcComSupermercado = []; M.local(1);
@@ -2918,6 +3017,198 @@ kcTex(['kcRuaCanteiro', 'kcRuaCarrinhoMao'], ['dirt']);
 kcTex(['kcRuaChurrasqueira'], ['brick']);
 kcTex(['kcRuaPilhaTelhas'], ['rooftiles']);
 
+/* ---------- coberturas do centro de São Paulo ----------
+   Peças fechadas de comércio, mobiliário urbano e cargas. Origem no centro
+   inferior, frente em +z. Detalhes pintados são visuais; os corpos bloqueiam
+   jogadores e tiros. Nenhuma peça depende de luz ou textura nova. */
+const KC_CSP = { metal: [0.43, 0.45, 0.46], escuro: [0.17, 0.19, 0.2], concreto: [0.62, 0.62, 0.59], madeira: [0.57, 0.41, 0.27], azul: [0.23, 0.37, 0.53], verde: [0.25, 0.42, 0.32], vermelho: [0.67, 0.2, 0.16] };
+kcTex(['kcCspBancaJornal', 'kcCspBancaFlores', 'kcCspBancaLivros', 'kcCspQuiosqueCafe', 'kcCspAbrigoOnibus', 'kcCspTapumeChapa', 'kcCspPortaoComercio', 'kcCspPainelAnuncios', 'kcCspPainelMetro', 'kcCspPainelObra', 'kcCspCabinePortaria', 'kcCspArmarioTelecom', 'kcCspPainelRele'], ['steel', 'paint', 'corrugated']);
+kcTex(['kcCspParedeGrafite', 'kcCspMuretaMetro', 'kcCspMuretaViaduto', 'kcCspBancoJardim', 'kcCspFloreiraLarga', 'kcCspFloreiraRedonda', 'kcCspBaseArvore', 'kcCspPilhaPiso'], ['concrete', 'paint']);
+kcTex(['kcCspPilhaMudanca', 'kcCspCargaLivros', 'kcCspCaixasEntrega', 'kcCspBancaJornais'], ['wood', 'boards', 'cardboard']);
+kcTex(['kcCspCacambaObra', 'kcCspCarrinhoPipoca', 'kcCspCarrinhoCafe', 'kcCspCarrinhoPastel', 'kcCspColetaLixo'], ['steel', 'paint', 'rubber']);
+kcTex(['kcCspBancaJornal', 'kcCspPortaoComercio', 'kcCspCabinePortaria'], ['steel', 'paint', 'rollshutter']);
+kcTex(['kcCspBancaFlores'], ['wood', 'boards', 'paint']);
+kcTex(['kcCspQuiosqueCafe'], ['steel', 'wood', 'paint']);
+kcTex(['kcCspFloreiraLarga'], ['concrete', 'lawn']);
+kcTex(['kcCspFloreiraRedonda'], ['concrete', 'dirt']);
+kcTex(['kcCspBaseArvore', 'kcCspPilhaPiso'], ['concrete', 'wood']);
+kcTex(['kcCspCacambaObra'], ['steel', 'concrete']);
+kcTex(['kcCspColetaLixo'], ['plastic']);
+function kcCspB(M, mat, cor, x0, x1, y0, y1, z0, z1, tipo = 'concrete') { kcRuaB(M, mat, cor, x0, x1, y0, y1, z0, z1, tipo); }
+function kcCspFaixa(M, texto, x0, x1, y0, y1, z, cor) {
+  const c = M.cls; M.cls = 1; M.color(cor); M.boxB('paint', x0, x1, y0, y1, z, z + 0.01);
+  kcCidTexto(M, texto, (x0 + x1) / 2, y0 + 0.04, z + 0.011, x1 - x0 - 0.12, y1 - y0 - 0.08); M.cls = c;
+}
+function kcCspFechado(M, w, h, d, cor) { kcCspB(M, 'steel', cor, -w / 2, w / 2, 0, h, -d / 2, d / 2, 'metal'); }
+function kcCspRodas(M, xs, z, r) { for (const x of xs) for (const zz of [-z, z]) kcRuaRoda(M, x, zz, r, 0.12); }
+
+// Banca de jornal fechada, 2,4 x 2,1 x 1,2 m: estrutura e porta de enrolar sólidas.
+PF.kcCspBancaJornal = () => prefab('kcCspBancaJornal', (M) => {
+  M.local(1); kcCspFechado(M, 2.4, 2.1, 1.2, KC_CSP.verde);
+  M.cls = 1; M.color([0.63, 0.65, 0.63]); M.boxB('rollshutter', -0.98, 0.98, 0.15, 1.68, 0.6, 0.61);
+  M.color(KC_CSP.escuro); for (const x of [-1.08, 1.04]) M.boxB('steel', x, x + 0.04, 0, 1.72, 0.61, 0.63); M.cls = 0;
+  kcCspFaixa(M, 'JORNAL', -1.08, 1.08, 1.73, 2.04, 0.61, KC_CSP.verde);
+});
+// Banca de flores com painel alto e canteiros baixos, 2,2 x 2,05 x 1,2 m.
+PF.kcCspBancaFlores = () => prefab('kcCspBancaFlores', (M) => {
+  M.local(1); kcCspB(M, 'wood', KC_CSP.madeira, -1.1, 1.1, 0, 0.85, -0.6, 0.6, 'wood');
+  kcCspB(M, 'boards', KC_CSP.verde, -1.1, 1.1, 0.85, 2.05, -0.6, -0.4, 'wood');
+  M.cls = 1; for (const [x, cor] of [[-0.7, [0.75, 0.31, 0.28]], [0, [0.8, 0.7, 0.25]], [0.7, [0.55, 0.35, 0.65]]]) { M.color(cor); M.boxB('paint', x - 0.25, x + 0.25, 0.85, 1.1, -0.2, 0.3); } M.cls = 0;
+  kcCspFaixa(M, 'FLORES', -1.0, 1.0, 1.72, 2, -0.39, KC_CSP.verde);
+});
+// Banca de livros com estante fechada, 2,2 x 2,05 x 0,9 m.
+PF.kcCspBancaLivros = () => prefab('kcCspBancaLivros', (M) => {
+  M.local(1); kcCspFechado(M, 2.2, 2.05, 0.9, KC_CSP.madeira);
+  M.cls = 1; for (let i = 0; i < 8; i++) { const x = -0.95 + i * 0.24; M.color(i % 2 ? KC_CSP.azul : [0.65, 0.3, 0.19]); M.boxB('paint', x, x + 0.2, 0.85, 1.42, 0.45, 0.46); } M.cls = 0;
+  kcCspFaixa(M, 'LIVROS', -0.95, 0.95, 1.68, 1.98, 0.46, KC_CSP.azul);
+});
+// Quiosque de café fechado, 2,2 x 2,1 x 1,4 m, com balcão frontal.
+PF.kcCspQuiosqueCafe = () => prefab('kcCspQuiosqueCafe', (M) => {
+  M.local(1); M.save().move(0, 0, -0.1); kcCspFechado(M, 2.2, 2.1, 1.2, [0.43, 0.32, 0.25]);
+  kcCspB(M, 'wood', KC_CSP.madeira, -1.1, 1.1, 0, 0.95, 0.6, 0.8, 'wood');
+  kcCspFaixa(M, 'CAFE', -0.95, 0.95, 1.73, 2.02, 0.61, [0.4, 0.26, 0.17]); M.restore();
+});
+// Abrigo de ônibus, 2,8 x 2,15 x 1,2 m: fundo e laterais fechados, frente aberta.
+PF.kcCspAbrigoOnibus = () => prefab('kcCspAbrigoOnibus', (M) => {
+  M.local(1); kcCspB(M, 'steel', KC_CSP.metal, -1.4, 1.4, 0, 2.05, -0.6, -0.45, 'metal');
+  for (const x of [-1.4, 1.25]) kcCspB(M, 'steel', KC_CSP.metal, x, x + 0.15, 0, 2.05, -0.45, 0.6, 'metal');
+  kcCspB(M, 'steel', KC_CSP.escuro, -1.4, 1.4, 2.05, 2.15, -0.6, 0.6, 'metal');
+  kcCspFaixa(M, 'ONIBUS', -1.1, 1.1, 1.72, 1.98, -0.44, KC_CSP.azul);
+});
+// Tapume de chapa ondulada, 3 x 2,05 x 0,2 m: chapa e montantes colidem.
+PF.kcCspTapumeChapa = () => prefab('kcCspTapumeChapa', (M) => {
+  M.local(1); kcCspB(M, 'corrugated', [0.58, 0.59, 0.58], -1.5, 1.5, 0, 2, -0.06, 0.06, 'metal');
+  for (const x of [-1.45, -0.05, 1.35]) kcCspB(M, 'steel', KC_CSP.escuro, x, x + 0.1, 0, 2.05, -0.1, 0.1, 'metal');
+});
+// Parede de concreto com grafite, 3 x 2 x 0,3 m: muro sólido e pintura visual.
+PF.kcCspParedeGrafite = () => prefab('kcCspParedeGrafite', (M) => {
+  M.local(1); kcCspB(M, 'concrete', KC_CSP.concreto, -1.5, 1.5, 0, 2, -0.15, 0.15);
+  M.cls = 1; for (const [a, b, y, cor] of [[-1.2, -0.55, 0.55, KC_CSP.azul], [-0.45, 0.25, 0.8, KC_CSP.vermelho], [0.35, 1.18, 0.5, KC_CSP.verde]]) { M.color(cor); M.boxB('paint', a, b, y, y + 0.65, 0.15, 0.16); } M.cls = 0;
+});
+// Porta de comércio fechada, 2,8 x 2,1 x 0,3 m: porta e molduras sólidas.
+PF.kcCspPortaoComercio = () => prefab('kcCspPortaoComercio', (M) => {
+  M.local(1); kcCspB(M, 'rollshutter', [0.56, 0.57, 0.56], -1.4, 1.4, 0, 2, -0.08, 0.08, 'metal');
+  for (const x of [-1.4, 1.26]) kcCspB(M, 'steel', KC_CSP.escuro, x, x + 0.14, 0, 2.1, -0.15, 0.15, 'metal');
+  kcCspB(M, 'steel', KC_CSP.escuro, -1.4, 1.4, 2, 2.1, -0.15, 0.15, 'metal');
+});
+// Painel de anúncios de calçada, 2 x 2,1 x 0,55 m: painel e base sólidos.
+PF.kcCspPainelAnuncios = () => prefab('kcCspPainelAnuncios', (M) => {
+  M.local(1); kcCspB(M, 'concrete', KC_CSP.concreto, -1, 1, 0, 0.2, -0.275, 0.275);
+  kcCspB(M, 'steel', KC_CSP.escuro, -0.9, 0.9, 0.2, 2.1, -0.1, 0.1, 'metal');
+  M.cls = 1; M.color([0.8, 0.73, 0.58]); M.boxB('paint', -0.8, 0.8, 0.4, 1.9, 0.1, 0.11); M.color(KC_CSP.azul); M.boxB('paint', -0.65, 0.65, 1.2, 1.7, 0.11, 0.12); M.cls = 0;
+});
+// Painel informativo de estação, 2,4 x 2,05 x 0,4 m: corpo fechado e sinalização.
+PF.kcCspPainelMetro = () => prefab('kcCspPainelMetro', (M) => {
+  M.local(1); kcCspB(M, 'steel', KC_CSP.azul, -1.2, 1.2, 0, 2.05, -0.2, 0.2, 'metal');
+  M.cls = 1; M.color([0.82, 0.83, 0.8]); M.boxB('paint', -1.05, 1.05, 0.3, 1.52, 0.2, 0.21); M.cls = 0;
+  kcCspFaixa(M, 'METRO', -1.05, 1.05, 1.58, 1.98, 0.21, KC_CSP.azul);
+});
+// Painel de obra, 2,8 x 2,1 x 0,4 m: base e cartaz opaco apoiado no chão.
+PF.kcCspPainelObra = () => prefab('kcCspPainelObra', (M) => {
+  M.local(1); kcCspB(M, 'concrete', KC_CSP.concreto, -1.4, 1.4, 0, 0.45, -0.2, 0.2);
+  kcCspB(M, 'steel', [0.75, 0.75, 0.7], -1.35, 1.35, 0.45, 2.1, -0.1, 0.1, 'metal');
+  kcCspFaixa(M, 'OBRAS', -1.15, 1.15, 1.58, 1.98, 0.11, [0.68, 0.49, 0.12]);
+});
+// Cabine de portaria fechada, 2 x 2,1 x 1,2 m: parede sólida e veneziana fechada.
+PF.kcCspCabinePortaria = () => prefab('kcCspCabinePortaria', (M) => {
+  M.local(1); kcCspFechado(M, 2, 2.1, 1.2, [0.57, 0.59, 0.56]);
+  M.cls = 1; M.color([0.32, 0.34, 0.34]); M.boxB('rollshutter', -0.75, 0.75, 1.05, 1.68, 0.6, 0.61); M.cls = 0;
+  kcCspFaixa(M, 'PORTARIA', -0.9, 0.9, 1.75, 2.02, 0.61, KC_CSP.azul);
+});
+// Armários de telecomunicações, 2 x 2 x 0,8 m: dois gabinetes sólidos.
+PF.kcCspArmarioTelecom = () => prefab('kcCspArmarioTelecom', (M) => {
+  M.local(1); for (const x of [-1, 0]) kcCspB(M, 'steel', [0.56, 0.57, 0.54], x, x + 1, 0, 2, -0.4, 0.4, 'metal');
+  M.cls = 1; M.color(KC_CSP.escuro); for (const x of [-0.8, 0.2]) for (const y of [0.4, 0.6, 0.8]) M.boxB('dark', x, x + 0.6, y, y + 0.035, 0.4, 0.41); M.cls = 0;
+});
+// Painel elétrico de rua, 2,2 x 2,05 x 0,9 m: base e gabinete sólido.
+PF.kcCspPainelRele = () => prefab('kcCspPainelRele', (M) => {
+  M.local(1); kcCspB(M, 'concrete', KC_CSP.concreto, -1.1, 1.1, 0, 0.15, -0.45, 0.45);
+  kcCspB(M, 'steel', [0.42, 0.48, 0.42], -1.05, 1.05, 0.15, 2.05, -0.4, 0.4, 'metal');
+  M.cls = 1; M.color([0.84, 0.67, 0.14]); M.boxB('paint', 0.4, 0.8, 1.4, 1.75, 0.4, 0.41); M.cls = 0;
+});
+// Pilha de mudança, 2,2 x 2 x 1 m: caixas fechadas de alturas diferentes.
+PF.kcCspPilhaMudanca = () => prefab('kcCspPilhaMudanca', (M) => {
+  M.local(1); for (const [x0, x1, y0, y1, cor] of [[-1.1, 0, 0, 0.7, [0.65, 0.5, 0.34]], [0, 1.1, 0, 0.7, [0.7, 0.56, 0.38]], [-1.1, 0, 0.7, 1.35, [0.7, 0.56, 0.38]], [0, 1.1, 0.7, 1.35, [0.62, 0.47, 0.31]], [-0.65, 0.65, 1.35, 2, [0.7, 0.56, 0.38]]]) kcCspB(M, 'cardboard', cor, x0, x1, y0, y1, -0.5, 0.5, 'wood');
+});
+
+// Mureta de estação, 3 x 0,9 x 0,4 m: concreto com faixa visual de orientação.
+PF.kcCspMuretaMetro = () => prefab('kcCspMuretaMetro', (M) => {
+  M.local(1); kcCspB(M, 'concrete', KC_CSP.concreto, -1.5, 1.5, 0, 0.9, -0.2, 0.2);
+  M.cls = 1; M.color(KC_CSP.azul); M.boxB('paint', -1.45, 1.45, 0.65, 0.75, 0.2, 0.21); M.cls = 0;
+});
+// Mureta de viaduto, 2,8 x 1 x 0,45 m, com base alargada.
+PF.kcCspMuretaViaduto = () => prefab('kcCspMuretaViaduto', (M) => {
+  M.local(1); kcCspB(M, 'concrete', [0.55, 0.55, 0.53], -1.4, 1.4, 0, 0.2, -0.225, 0.225);
+  kcCspB(M, 'concrete', KC_CSP.concreto, -1.4, 1.4, 0.2, 1, -0.15, 0.15);
+});
+// Banco de jardim, 2,6 x 0,85 x 1 m: base e encosto de concreto sólidos.
+PF.kcCspBancoJardim = () => prefab('kcCspBancoJardim', (M) => {
+  M.local(1); kcCspB(M, 'concrete', KC_CSP.concreto, -1.3, 1.3, 0, 0.48, -0.5, 0.5);
+  kcCspB(M, 'concrete', KC_CSP.concreto, -1.3, 1.3, 0.48, 0.85, -0.5, -0.3);
+});
+// Floreira larga de pedra, 2,6 x 1 x 1 m: base sólida e plantas visuais.
+PF.kcCspFloreiraLarga = () => prefab('kcCspFloreiraLarga', (M) => {
+  M.local(1); kcCspB(M, 'concrete', [0.57, 0.57, 0.54], -1.3, 1.3, 0, 0.8, -0.5, 0.5);
+  M.cls = 1; M.color([0.27, 0.43, 0.26]); for (const x of [-0.8, 0, 0.8]) { M.save().move(x, 0.8, 0); M.cyl('lawn', 0.2, 0.2, 8); M.restore(); } M.cls = 0;
+});
+// Floreira redonda, 1,8 x 0,9 x 1,8 m: base cilíndrica sólida e terra visual.
+PF.kcCspFloreiraRedonda = () => prefab('kcCspFloreiraRedonda', (M) => {
+  M.local(1); M.color(KC_CSP.concreto); M.cyl('concrete', 0.9, 0.85, 16);
+  // Faixas aproximam o círculo sem criar as quinas da caixa envolvente.
+  for (let i = 0; i < 12; i++) { const z0 = -0.9 + i * 0.15, z1 = z0 + 0.15, z = Math.max(Math.abs(z0), Math.abs(z1)) - 0.03, x = Math.sqrt(Math.max(0, 0.9 ** 2 - z ** 2)); if (x > 0.01) M.col(-x, x, 0, 0.85, z0, z1, 'concrete'); }
+  M.cls = 1; M.color([0.32, 0.25, 0.18]); M.save().move(0, 0.85, 0); M.cyl('dirt', 0.78, 0.05, 16); M.restore(); M.cls = 0;
+});
+// Base quadrada de árvore, 2 x 0,9 x 2 m: alvenaria e pequeno tronco sólido.
+PF.kcCspBaseArvore = () => prefab('kcCspBaseArvore', (M) => {
+  M.local(1); kcCspB(M, 'concrete', [0.55, 0.56, 0.55], -1, 1, 0, 0.75, -1, 1);
+  kcCspB(M, 'wood', [0.39, 0.29, 0.2], -0.15, 0.15, 0.75, 0.9, -0.15, 0.15, 'wood');
+});
+// Caçamba baixa de obra com entulho, 2,8 x 1 x 1,4 m: carga e laterais sólidas.
+PF.kcCspCacambaObra = () => prefab('kcCspCacambaObra', (M) => {
+  M.local(1); kcCspB(M, 'steel', [0.66, 0.46, 0.12], -1.4, 1.4, 0, 0.82, -0.7, 0.7, 'metal');
+  kcCspB(M, 'concrete', [0.53, 0.48, 0.41], -1.25, 1.25, 0.82, 1, -0.55, 0.55);
+});
+// Carrinho de pipoca, 1,8 x 1,1 x 1,1 m: corpo e rodas sólidos, panela decorativa.
+PF.kcCspCarrinhoPipoca = () => prefab('kcCspCarrinhoPipoca', (M) => {
+  M.local(1); kcCspB(M, 'steel', KC_CSP.vermelho, -0.9, 0.9, 0, 1, -0.45, 0.45, 'metal'); kcCspRodas(M, [-0.65, 0.65], 0.49, 0.16);
+  M.cls = 1; M.color([0.78, 0.79, 0.75]); M.boxB('steel', -0.4, 0.4, 1, 1.1, -0.25, 0.25); M.cls = 0;
+});
+// Carrinho de café, 1,8 x 1,1 x 1,1 m: corpo sólido e garrafas decorativas.
+PF.kcCspCarrinhoCafe = () => prefab('kcCspCarrinhoCafe', (M) => {
+  M.local(1); kcCspB(M, 'steel', [0.47, 0.34, 0.24], -0.9, 0.9, 0, 0.95, -0.45, 0.45, 'metal'); kcCspRodas(M, [-0.65, 0.65], 0.49, 0.16);
+  M.cls = 1; M.color([0.72, 0.72, 0.69]); for (const x of [-0.4, 0.1, 0.55]) { M.save().move(x, 0.95, 0); M.cyl('steel', 0.1, 0.15, 8); M.restore(); } M.cls = 0;
+});
+// Carrinho de pastel, 2 x 1,05 x 1,1 m: bancada fechada e rodas sólidas.
+PF.kcCspCarrinhoPastel = () => prefab('kcCspCarrinhoPastel', (M) => {
+  M.local(1); kcCspB(M, 'steel', [0.66, 0.58, 0.37], -1, 1, 0, 0.95, -0.45, 0.45, 'metal'); kcCspRodas(M, [-0.7, 0.7], 0.49, 0.16);
+  kcCspB(M, 'steel', [0.64, 0.65, 0.64], -1, 1, 0.95, 1.05, -0.45, 0.45, 'metal');
+});
+// Banca baixa de jornais, 2 x 0,9 x 0,9 m: móvel e pilhas de papel sólidas.
+PF.kcCspBancaJornais = () => prefab('kcCspBancaJornais', (M) => {
+  M.local(1); kcCspB(M, 'wood', KC_CSP.madeira, -1, 1, 0, 0.65, -0.45, 0.45, 'wood');
+  for (const x of [-0.8, -0.25, 0.3]) kcCspB(M, 'cardboard', [0.74, 0.72, 0.66], x, x + 0.5, 0.65, 0.9, -0.35, 0.35, 'wood');
+});
+// Carga de livros em caixas, 2 x 0,95 x 1 m: duas caixas e livros empilhados.
+PF.kcCspCargaLivros = () => prefab('kcCspCargaLivros', (M) => {
+  M.local(1); for (const x of [-1, 0]) kcCspB(M, 'wood', KC_CSP.madeira, x, x + 1, 0, 0.65, -0.5, 0.5, 'wood');
+  for (const x of [-0.8, -0.2, 0.4]) kcCspB(M, 'cardboard', x < 0 ? KC_CSP.azul : [0.58, 0.28, 0.2], x, x + 0.5, 0.65, 0.95, -0.42, 0.42, 'wood');
+});
+// Caixas de entrega, 2,1 x 1 x 1 m: três volumes fechados.
+PF.kcCspCaixasEntrega = () => prefab('kcCspCaixasEntrega', (M) => {
+  M.local(1); for (const x of [-1.05, 0]) kcCspB(M, 'cardboard', [0.67, 0.5, 0.32], x, x + 1.05, 0, 0.5, -0.5, 0.5, 'wood');
+  kcCspB(M, 'cardboard', [0.72, 0.56, 0.36], -0.65, 0.65, 0.5, 1, -0.45, 0.45, 'wood');
+});
+// Pilha de pisos de calçada, 2,2 x 0,9 x 1,2 m: blocos sobre base de madeira.
+PF.kcCspPilhaPiso = () => prefab('kcCspPilhaPiso', (M) => {
+  M.local(1); kcCspB(M, 'wood', KC_CSP.madeira, -1.1, 1.1, 0, 0.15, -0.6, 0.6, 'wood');
+  for (let i = 0; i < 3; i++) kcCspB(M, 'concrete', i % 2 ? [0.57, 0.57, 0.54] : KC_CSP.concreto, -1.05, 1.05, 0.15 + i * 0.25, 0.4 + i * 0.25, -0.55, 0.55);
+});
+// Coleta de lixo, 2,2 x 1 x 1 m: dois recipientes e sacos fechados.
+PF.kcCspColetaLixo = () => prefab('kcCspColetaLixo', (M) => {
+  M.local(1); for (const x of [-1.1, 0.1]) kcCspB(M, 'plastic', [0.24, 0.29, 0.25], x, x + 1, 0, 0.8, -0.5, 0.5, 'metal');
+  for (const x of [-0.95, 0.25]) kcCspB(M, 'plastic', KC_CSP.escuro, x, x + 0.7, 0.8, 1, -0.38, 0.38, 'wood');
+});
+
 // totem de anúncios, 1,8 x 2,2 x 0,6 m: base e painel sólidos, sem propaganda real.
 PF.kcRuaTotem = () => prefab('kcRuaTotem', (M) => {
   M.local(1); kcRuaB(M, 'concrete', KC_RUA.concreto, -0.9, 0.9, 0, 0.2, -0.3, 0.3);
@@ -3088,4 +3379,190 @@ PF.kcRuaCarrinhoReciclagem = () => prefab('kcRuaCarrinhoReciclagem', (M) => {
   kcRuaB(M, 'cardboard', [0.62, 0.48, 0.33], -1.05, -0.1, 0.85, 1.55, -0.48, 0.48, 'wood');
   kcRuaB(M, 'cardboard', [0.69, 0.55, 0.38], 0.05, 1.05, 0.85, 1.4, -0.48, 0.48, 'wood');
   M.cls = 1; M.color([0.22, 0.24, 0.23]); for (const [x, y] of [[-0.6, 1.55], [0.6, 1.4]]) M.boxB('rubber', x - 0.025, x + 0.025, y, y + 0.03, -0.48, 0.48); M.cls = 0;
+});
+
+/* ---------- conjunto habitacional e comércio de bairro ----------
+   Origem no centro inferior; entradas voltadas para +z. Construções têm
+   aberturas reais e paredes segmentadas, para não bloquear portas e janelas. */
+const KC_HAB = { parede: [0.78, 0.77, 0.71], concreto: [0.6, 0.61, 0.59], escuro: [0.28, 0.3, 0.3], verde: [0.32, 0.53, 0.39], madeira: [0.56, 0.42, 0.3], azul: [0.28, 0.43, 0.6] };
+kcTex(['kcHabBlocoPassagem', 'kcHabBlocoPiloti', 'kcHabMercadinho', 'kcHabPadaria', 'kcHabBarbearia', 'kcHabOficina', 'kcHabLavanderia'], ['plaster', 'plaster2', 'concrete', 'wood', 'paint']);
+kcTex(['kcHabMuretaBaixa', 'kcHabMuretaAlta', 'kcHabMuretaQuina', 'kcHabBancoDuplo', 'kcHabTanques'], ['plaster2', 'concrete', 'brick']);
+kcTex(['kcHabFloreira'], ['plaster2', 'concrete', 'dirt', 'lawn']);
+kcTex(['kcHabLixeira', 'kcHabBotijoes'], ['brick', 'steel', 'plastic']);
+kcTex(['kcHabBalcao', 'kcHabCaixas'], ['wood', 'paintwood', 'boards']);
+
+function kcHabB(M, mat, cor, x0, x1, y0, y1, z0, z1, tipo = 'concrete') { kcBloco(M, mat, cor, x0, x1, y0, y1, z0, z1, tipo); }
+function kcHabParede(M, eixo, d0, d1, a0, a1, y0, y1, v = [], cor = KC_HAB.parede) {
+  M.color(cor); kcParede(M, 'plaster2', eixo, d0, d1, a0, a1, y0, y1, v);
+}
+function kcHabPlaca(M, texto, x0, x1, y, z, cor) {
+  const c = M.cls; M.cls = 1; M.color(cor); M.boxB('paint', x0, x1, y, y + 0.42, z, z + 0.06);
+  kcCidTexto(M, texto, (x0 + x1) / 2, y + 0.07, z + 0.061, x1 - x0 - 0.2, 0.28); M.cls = c;
+}
+// Sala com porta na frente e saída nos fundos. Vitrines são quebráveis.
+function kcHabSala(M, nome, X, Z, cor, placa) {
+  KC_VIDROS[nome] = []; M.local(1);
+  kcHabParede(M, 'x', Z - 0.15, Z, -X, X, 0, 2.8, [[-X + 0.3, -1.2, 0.85, 2.25], [-0.85, 0.85, 0, 2.25], [1.2, X - 0.3, 0.85, 2.25]], cor);
+  kcCidVidro(nome, -X + 0.3, -1.2, 0.85, 1.4, Z - 0.075); kcCidVidro(nome, 1.2, X - 0.3, 0.85, 1.4, Z - 0.075);
+  kcHabParede(M, 'x', -Z, -Z + 0.15, -X, X, 0, 2.8, [[-0.8, 0.8, 0, 2.2]], KC_HAB.parede);
+  kcHabB(M, 'plaster2', KC_HAB.parede, -X, -X + 0.15, 0, 2.8, -Z, Z);
+  kcHabB(M, 'plaster2', KC_HAB.parede, X - 0.15, X, 0, 2.8, -Z, Z);
+  kcHabB(M, 'concrete', KC_HAB.concreto, -X, X, 2.8, 2.95, -Z, Z);
+  kcHabPlaca(M, placa, -X + 0.3, X - 0.3, 2.96, Z - 0.03, cor);
+}
+function kcHabPrateleira(M, x0, x1, z0, z1, altura) {
+  kcHabB(M, 'wood', KC_HAB.madeira, x0, x1, 0, altura, z0, z1, 'wood');
+  const c = M.cls; M.cls = 1; M.color([0.73, 0.71, 0.66]);
+  for (let y = 0.35; y < altura; y += 0.35) M.boxB('paintwood', x0 + 0.03, x1 - 0.03, y, y + 0.025, z1, z1 + 0.012);
+  M.cls = c;
+}
+
+// Bloco de apartamentos com passagem central e escada externa: 16,4 x 5,9 x 10 m.
+PF.kcHabBlocoPassagem = () => prefab('kcHabBlocoPassagem', (M) => {
+  const n = 'kcHabBlocoPassagem'; KC_ESCADAS[n] = []; KC_VIDROS[n] = []; M.local(1);
+  const x0 = -8.2, x1 = 5.8;
+  for (const z of [-5, 4.85]) kcHabParede(M, 'x', z, z + 0.15, x0, x1, 0, 2.8, [[-5.9, -4.1, 0, 2.2], [-1.2, 0.8, 0, 2.8], [2.4, 4.2, 0, 2.2]]);
+  for (const x of [x0, x1 - 0.15, -1.35, 0.8]) kcHabB(M, 'plaster2', KC_HAB.parede, x, x + 0.15, 0, 2.8, -4.85, 4.85);
+  kcHabB(M, 'concrete', KC_HAB.concreto, x0, x1, 2.8, 2.95, -5, 5);
+  for (const z of [-5, 4.85]) {
+    kcHabParede(M, 'x', z, z + 0.15, x0, x1, 2.95, 5.75, [[-6.8, -4.8, 3.9, 5.05], [-2.3, -0.3, 3.9, 5.05], [2.2, 4.2, 3.9, 5.05]]);
+    for (const [a, b] of [[-6.8, -4.8], [-2.3, -0.3], [2.2, 4.2]]) kcCidVidro(n, a, b, 3.9, 1.15, z + 0.075);
+  }
+  kcHabB(M, 'plaster2', KC_HAB.parede, x0, x0 + 0.15, 2.95, 5.75, -5, 5);
+  kcHabParede(M, 'z', x1 - 0.15, x1, -5, 5, 2.95, 5.75, [[-2.25, -0.35, 2.95, 5.15]]);
+  kcHabB(M, 'concrete', KC_HAB.concreto, x0, x1, 5.75, 5.9, -5, 5);
+  kcEscadaF(M, n, 5.8, 8.2, 0, 5, 'z', 2.95, 0, [[8.15, 0], [8.15, 5]]);
+  kcPatamar(M, 5.8, 8.2, -2.4, 0, 2.95); kcGuarda(M, 8.15, -2.4, 8.15, 0, 2.95);
+  M.cls = 1; M.color(KC_HAB.azul); M.boxB('paint', x0, x1, 2.65, 2.8, 4.99, 5.03); M.cls = 0;
+});
+KC_BR.kcHabBlocoPassagem = { dentro: [[-6, 0.1, 0], [3, 0.1, 0]], laje: [[-5, 3.05, 0], [2, 3.05, 0]] };
+
+// Bloco sobre pilares, 12,4 x 5,9 x 8 m: térreo aberto e andar superior acessível.
+PF.kcHabBlocoPiloti = () => prefab('kcHabBlocoPiloti', (M) => {
+  const n = 'kcHabBlocoPiloti'; KC_ESCADAS[n] = []; KC_VIDROS[n] = []; M.local(1);
+  for (const x of [-6, 2.8]) for (const z of [-3.7, 3.5]) kcHabB(M, 'concrete', KC_HAB.concreto, x, x + 0.35, 0, 2.8, z, z + 0.35);
+  kcHabB(M, 'concrete', KC_HAB.concreto, -6.2, 3.8, 2.8, 2.95, -4, 4);
+  for (const z of [-4, 3.85]) {
+    kcHabParede(M, 'x', z, z + 0.15, -6.2, 3.8, 2.95, 5.75, [[-5.1, -3.3, 3.9, 5.05], [-1.5, 0.3, 3.9, 5.05], [1.1, 2.9, 3.9, 5.05]], [0.72, 0.79, 0.7]);
+    for (const [a, b] of [[-5.1, -3.3], [-1.5, 0.3], [1.1, 2.9]]) kcCidVidro(n, a, b, 3.9, 1.15, z + 0.075);
+  }
+  kcHabB(M, 'plaster2', KC_HAB.parede, -6.2, -6.05, 2.95, 5.75, -4, 4);
+  kcHabParede(M, 'z', 3.65, 3.8, -4, 4, 2.95, 5.75, [[-2.2, -0.4, 2.95, 5.15]]);
+  kcHabB(M, 'concrete', KC_HAB.concreto, -6.2, 3.8, 5.75, 5.9, -4, 4);
+  kcEscadaF(M, n, 3.8, 6.2, -1, 4, 'z', 2.95, 0, [[6.15, -1], [6.15, 4]]);
+  kcPatamar(M, 3.8, 6.2, -3.4, -1, 2.95); kcGuarda(M, 6.15, -3.4, 6.15, -1, 2.95);
+});
+KC_BR.kcHabBlocoPiloti = { dentro: [[-4, 3.05, 0], [1, 3.05, 0]], laje: [] };
+
+// Mercadinho, 8 x 3,4 x 6,1 m, com gôndolas e balcão.
+PF.kcHabMercadinho = () => prefab('kcHabMercadinho', (M) => {
+  kcHabSala(M, 'kcHabMercadinho', 4, 3, KC_HAB.verde, 'MERCEARIA');
+  for (const x of [-2.7, 1.9]) kcHabPrateleira(M, x, x + 0.65, -2.1, 0.8, 1.35);
+  kcHabB(M, 'wood', KC_HAB.madeira, -3, -1.2, 0, 0.95, 1.6, 2.4, 'wood');
+});
+KC_BR.kcHabMercadinho = { dentro: [[0, 0.1, -1], [0, 0.1, 1]], laje: [] };
+
+// Padaria, 8 x 3,4 x 6,1 m, com balcão de pães e mesas.
+PF.kcHabPadaria = () => prefab('kcHabPadaria', (M) => {
+  kcHabSala(M, 'kcHabPadaria', 4, 3, [0.73, 0.4, 0.24], 'PADARIA');
+  kcHabB(M, 'wood', KC_HAB.madeira, -3.4, -1.2, 0, 1.05, -2.4, -1.5, 'wood');
+  for (const z of [-0.7, 1.2]) kcHabB(M, 'wood', [0.65, 0.54, 0.4], 1.8, 3.1, 0, 0.78, z, z + 0.65, 'wood');
+  M.cls = 1; M.color([0.82, 0.62, 0.34]); for (const x of [-3.1, -2.6, -2.1, -1.6]) M.boxB('wood', x, x + 0.32, 1.05, 1.18, -2.1, -1.75, { bevel: 0.05 }); M.cls = 0;
+});
+KC_BR.kcHabPadaria = { dentro: [[0, 0.1, 0]], laje: [] };
+
+// Barbearia, 6 x 3,4 x 6,1 m, com bancada e cadeiras.
+PF.kcHabBarbearia = () => prefab('kcHabBarbearia', (M) => {
+  kcHabSala(M, 'kcHabBarbearia', 3, 3, [0.25, 0.4, 0.59], 'BARBEARIA');
+  kcHabB(M, 'wood', KC_HAB.madeira, -2.6, -1.7, 0, 0.95, -2.4, 1.2, 'wood');
+  for (const z of [-1.2, 0.7]) kcHabB(M, 'steel', KC_HAB.escuro, 0.9, 1.9, 0, 1.05, z, z + 0.8, 'metal');
+  M.cls = 1; M.color([0.55, 0.68, 0.7]); M.boxB('glass', -1.69, -1.68, 1.15, 2.2, -1.8, 0.5); M.cls = 0;
+});
+KC_BR.kcHabBarbearia = { dentro: [[0, 0.1, 0]], laje: [] };
+
+// Oficina de bicicletas, 8 x 3,4 x 6,1 m, com bancada e armário.
+PF.kcHabOficina = () => prefab('kcHabOficina', (M) => {
+  kcHabSala(M, 'kcHabOficina', 4, 3, [0.56, 0.36, 0.22], 'OFICINA');
+  kcHabB(M, 'wood', KC_HAB.madeira, -3.3, -1, 0, 0.95, -2.5, -1.55, 'wood');
+  kcHabB(M, 'steel', KC_HAB.escuro, 2.1, 3.3, 0, 1.55, -2.5, -1.7, 'metal');
+  M.cls = 1; M.color([0.65, 0.67, 0.66]); for (const x of [-3, -2.55, -2.1, -1.65]) M.boxB('steel', x, x + 0.08, 0.95, 1.2, -2, -1.92); M.cls = 0;
+});
+KC_BR.kcHabOficina = { dentro: [[0, 0.1, 0]], laje: [] };
+
+// Lavanderia comunitária, 8 x 3,4 x 6,1 m, com tanques e máquinas.
+PF.kcHabLavanderia = () => prefab('kcHabLavanderia', (M) => {
+  kcHabSala(M, 'kcHabLavanderia', 4, 3, [0.32, 0.53, 0.59], 'LAVANDERIA');
+  for (const z of [-2.2, -0.8, 0.6]) kcHabB(M, 'paint', [0.78, 0.8, 0.79], -3.3, -2.25, 0, 1.05, z, z + 1, 'metal');
+  kcHabB(M, 'concrete', KC_HAB.concreto, 1.8, 3.2, 0, 0.9, -2.35, -1.45);
+  M.cls = 1; M.color([0.19, 0.27, 0.3]); for (const z of [-2.2, -0.8, 0.6]) { M.save().move(-2.24, 0.58, z + 0.5).rotZ(Math.PI / 2); M.cyl('dark', 0.3, 0.02, 12); M.restore(); } M.cls = 0;
+});
+KC_BR.kcHabLavanderia = { dentro: [[0, 0.1, 0]], laje: [] };
+
+// Mureta baixa de condomínio, 3 x 0,75 x 0,3 m: cobertura para quem está agachado.
+PF.kcHabMuretaBaixa = () => prefab('kcHabMuretaBaixa', (M) => {
+  M.local(1); kcHabB(M, 'plaster2', KC_HAB.parede, -1.5, 1.5, 0, 0.65, -0.15, 0.15);
+  kcHabB(M, 'concrete', KC_HAB.concreto, -1.5, 1.5, 0.65, 0.75, -0.15, 0.15);
+});
+
+// Mureta alta de condomínio, 3 x 1,35 x 0,3 m: cobertura de pé.
+PF.kcHabMuretaAlta = () => prefab('kcHabMuretaAlta', (M) => {
+  M.local(1); kcHabB(M, 'plaster2', KC_HAB.parede, -1.5, 1.5, 0, 1.25, -0.15, 0.15);
+  kcHabB(M, 'concrete', KC_HAB.concreto, -1.5, 1.5, 1.25, 1.35, -0.15, 0.15);
+});
+
+// Mureta em esquina, 3 x 0,9 x 2 m: duas faces com cobertura.
+PF.kcHabMuretaQuina = () => prefab('kcHabMuretaQuina', (M) => {
+  M.local(1); kcHabB(M, 'brick', [0.68, 0.4, 0.3], -1.5, 1.5, 0, 0.8, 0.7, 1);
+  kcHabB(M, 'brick', [0.68, 0.4, 0.3], -1.5, -1.2, 0, 0.8, -1, 0.7);
+  kcHabB(M, 'concrete', KC_HAB.concreto, -1.5, 1.5, 0.8, 0.9, 0.7, 1);
+  kcHabB(M, 'concrete', KC_HAB.concreto, -1.5, -1.2, 0.8, 0.9, -1, 0.7);
+});
+
+// Floreira coletiva, 3 x 1 x 1 m: alvenaria sólida e plantas sem colisão.
+PF.kcHabFloreira = () => prefab('kcHabFloreira', (M) => {
+  M.local(1); kcHabB(M, 'plaster2', [0.73, 0.72, 0.65], -1.5, 1.5, 0, 0.75, -0.5, 0.5);
+  const c = M.cls; M.cls = 1; M.color([0.3, 0.23, 0.16]); M.boxB('dirt', -1.4, 1.4, 0.75, 0.77, -0.4, 0.4);
+  M.color([0.25, 0.46, 0.25]); for (const x of [-1, -0.35, 0.35, 1]) { M.save().move(x, 0.77, 0); M.cyl('lawn', 0.17, 0.23, 6); M.restore(); } M.cls = c;
+});
+
+// Abrigo de lixeiras, 3 x 1,35 x 1,3 m: mureta traseira, laterais e dois recipientes.
+PF.kcHabLixeira = () => prefab('kcHabLixeira', (M) => {
+  M.local(1); kcHabB(M, 'brick', [0.68, 0.4, 0.3], -1.5, 1.5, 0, 1.35, -0.65, -0.45);
+  for (const x of [-1.5, 1.3]) kcHabB(M, 'brick', [0.68, 0.4, 0.3], x, x + 0.2, 0, 1.1, -0.45, 0.65);
+  for (const x of [-0.75, 0.3]) kcHabB(M, 'plastic', [0.26, 0.32, 0.27], x, x + 0.85, 0, 1.0, -0.3, 0.5, 'metal');
+});
+
+// Dois bancos de concreto, 3 x 0,85 x 1,3 m: assentos e encostos sólidos.
+PF.kcHabBancoDuplo = () => prefab('kcHabBancoDuplo', (M) => {
+  M.local(1); for (const x of [-1.5, 0.1]) {
+    kcHabB(M, 'concrete', KC_HAB.concreto, x, x + 1.4, 0, 0.48, -0.65, 0.65);
+    kcHabB(M, 'concrete', KC_HAB.concreto, x, x + 1.4, 0.48, 0.85, -0.65, -0.45);
+  }
+});
+
+// Tanques comunitários, 2,4 x 1 x 0,8 m: duas bacias com base sólida.
+PF.kcHabTanques = () => prefab('kcHabTanques', (M) => {
+  M.local(1); for (const x of [-1.2, 0.05]) {
+    kcHabB(M, 'concrete', [0.76, 0.76, 0.72], x, x + 1.15, 0, 0.9, -0.4, 0.4);
+    M.cls = 1; M.color([0.5, 0.51, 0.49]); M.boxB('dark', x + 0.15, x + 1, 0.9, 0.91, -0.25, 0.25); M.cls = 0;
+  }
+});
+
+// Abrigo de botijões, 2,4 x 1,45 x 1 m: caixa de alvenaria e botijões.
+PF.kcHabBotijoes = () => prefab('kcHabBotijoes', (M) => {
+  M.local(1); kcHabB(M, 'brick', [0.68, 0.4, 0.3], -1.2, 1.2, 0, 1.45, -0.5, -0.3);
+  for (const x of [-1.2, 1.0]) kcHabB(M, 'brick', [0.68, 0.4, 0.3], x, x + 0.2, 0, 1.3, -0.3, 0.5);
+  for (const x of [-0.55, 0.55]) { M.save().move(x, 0, 0.05).color([0.56, 0.57, 0.55]); M.cyl('steel', 0.27, 0.82, 12); M.restore(); M.col(x - 0.27, x + 0.27, 0, 0.82, -0.22, 0.32, 'metal'); }
+});
+
+// Balcão de comércio, 2,4 x 1,1 x 0,9 m: base e tampo sólidos.
+PF.kcHabBalcao = () => prefab('kcHabBalcao', (M) => {
+  M.local(1); kcHabB(M, 'wood', KC_HAB.madeira, -1.2, 1.2, 0, 1, -0.45, 0.45, 'wood');
+  kcHabB(M, 'paintwood', [0.76, 0.71, 0.61], -1.2, 1.2, 1, 1.1, -0.45, 0.45, 'wood');
+});
+
+// Caixas de entrega empilhadas, 2,4 x 1,4 x 1,2 m: pilha de madeira sólida.
+PF.kcHabCaixas = () => prefab('kcHabCaixas', (M) => {
+  M.local(1); for (const x of [-1.2, 0]) kcHabB(M, 'boards', KC_HAB.madeira, x, x + 1.2, 0, 0.7, -0.6, 0.6, 'wood');
+  kcHabB(M, 'boards', [0.67, 0.5, 0.33], -0.65, 0.55, 0.7, 1.4, -0.6, 0.6, 'wood');
 });

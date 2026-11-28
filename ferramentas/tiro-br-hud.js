@@ -202,12 +202,14 @@ function brhPasso() {
   brhLiga(!jogando ? null : BR.on ? 'br' : 'mp', pc); if (!jogando) return;
   // rumo: yaw 0 olha para -z (norte); virar à direita diminui o yaw
   const g = ((-e.yaw * 180 / Math.PI) % 360 + 360) % 360;
-  BRH.faixa.style.transform = `translateX(${(-g * BRH_PX).toFixed(1)}px)`;
+  const gx = (-g * BRH_PX).toFixed(1); if (BRH.cache.gx !== gx) { BRH.cache.gx = gx; BRH.faixa.style.transform = `translateX(${gx}px)`; }
   brhTxt(BRH.grau, 'g', String(Math.round(g) % 360));
   // silhueta da arma na mão
   const w = e.arms && typeof armsW === 'function' ? armsW(e) : null, cat = PL.knifeOut ? 'faca' : brhCatDe(w && w.def);
   if (BRH.cache.cat !== cat) { BRH.cache.cat = cat; BRH.icone.innerHTML = brhSvgArma(cat); }
   if (!BR.on) { const M = typeof MODES !== 'undefined' && MODES[MATCH.mode]; brhTxt(BRH.modoEl, 'm', M ? M.name : ''); return; }
+  // (otimização) o resto do BR muda devagar: 4 vezes por segundo bastam
+  const agora = performance.now(); if (agora - (BRH.lento || 0) < 250) return; BRH.lento = agora;
   const vivos = BR.duo && typeof brDupla === 'function' ? new Set(brVivos().map(brDupla)).size : brVivos().length;
   brhTxt(BRH.vivos, 'v', String(vivos)); brhTxt(BRH.abates, 'k', String(e.kills || 0));
   const z = BR.z;
@@ -235,4 +237,26 @@ function brhPasso() {
     } catch (_) { /* fica o nome */ }
     return r;
   };
+}
+
+/* Preparo de materiais (2026-11-28, otimização): o WebGL monta o programa de cada tipo de material na primeira vez que ele
+   aparece, e isso trava um quadro. A fumaça do airdrop, os pacotes do Catador, as vantagens do chão, o laser e a placa e a
+   seringa só apareciam no meio da partida; aqui eles são desenhados uma vez, escondidos, logo depois do começo. */
+function tcPreparaMateriais() {
+  try {
+    const g = new THREE.Group(), itens = [];
+    if (typeof brAirFumTex === 'function') itens.push(new THREE.Sprite(new THREE.SpriteMaterial({ map: brAirFumTex(), color: 0xd8282a, transparent: true, depthWrite: false })));
+    itens.push(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1), new THREE.MeshStandardMaterial({ color: 0x687c49, roughness: 0.8 })));
+    itens.push(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1), new THREE.MeshStandardMaterial({ color: 0x3eae6d, emissive: 0x11652f, emissiveIntensity: 0.2, roughness: 0.6 })));
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
+    itens.push(new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0xff3535, transparent: true, opacity: 0.7, depthWrite: false })));
+    for (const m of itens) { m.position.copy(camera.position); m.frustumCulled = false; g.add(m); }
+    scene.add(g); renderer.compile(scene, camera); scene.remove(g);
+    if (typeof brAnimModelos === 'function' && typeof vmScene !== 'undefined') { brAnimModelos(); const r = BR_ANIM.obj, v = r.visible; r.visible = true; BR_ANIM.placaM.visible = BR_ANIM.seringaM.visible = true; renderer.compile(vmScene, vmCamera); r.visible = v; }
+    for (const m of itens) { m.geometry && m.geometry.dispose(); m.material.dispose(); }
+  } catch (_) { /* só um preparo: se falhar, nada muda */ }
+}
+{
+  const comeca0 = startMatch;
+  startMatch = function (...args) { const r = comeca0(...args); setTimeout(tcPreparaMateriais, 0); return r; };
 }

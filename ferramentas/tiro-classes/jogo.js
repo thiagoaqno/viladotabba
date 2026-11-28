@@ -43,12 +43,12 @@ function tcVantagensHud() {
   }
   const ids = MATCH.state === 'playing' && PL.ent.alive ? TC_JOGO.vantagens : [];
   const html = ids.map((id) => `<span title="${tcEsc(TIRO_CLASSES_CONFIG.vantagens[id].nome)}" style="width:26px;height:26px;display:inline-grid;place-items:center;border:1px solid #ffb020;border-radius:5px;background:#151a20cc"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#ffd071" stroke-width="1.6">${TC_ICONES[id]}</svg></span>`).join('');
-  if (TC_JOGO.hud.innerHTML !== html) TC_JOGO.hud.innerHTML = html;
+  if (TC_JOGO.hudHtml !== html) { TC_JOGO.hudHtml = html; TC_JOGO.hud.innerHTML = html; }
 }
 {
   let proxSync = 0;
   const iniciar = startMatch;
-  startMatch = function (...args) { tcSacosLimpar(); TC_JOGO.vantagens = []; TC_JOGO.cura = null; TC_JOGO.semArma = false; TC_JOGO.abates = 0; proxSync = 0; for (const e of entities) e.tcVantagens = []; return iniciar(...args); };
+  startMatch = function (...args) { tcSacosLimpar(); TC_JOGO.leves = false; TC_JOGO.enviadas = null; TC_JOGO.vantagens = []; TC_JOGO.cura = null; TC_JOGO.semArma = false; TC_JOGO.abates = 0; proxSync = 0; for (const e of entities) e.tcVantagens = []; return iniciar(...args); };
   const original = giveLoadout;
   giveLoadout = function () {
     const resultado = original();
@@ -111,13 +111,13 @@ function tcVantagensHud() {
   };
   const passo = sfxStep;
   sfxStep = function (pos, ganho, superficie) {
-    const e = pos && entities.find((p) => p.isRemote && p.pos === pos), leve = pos ? e && (e.tcVantagens || []).includes('passosLeves') : tcTemVantagem('passosLeves');
+    const e = pos && TC_JOGO.leves && entities.find((p) => p.isRemote && p.pos === pos), leve = pos ? e && (e.tcVantagens || []).includes('passosLeves') : tcTemVantagem('passosLeves');
     if (leve) { const cfg = TIRO_CLASSES_CONFIG.vantagens.passosLeves; if (pos && pos.distanceTo(camera.position) > cfg.alcanceOriginal * cfg.alcance) return; ganho = (ganho == null ? 0.3 : ganho) * cfg.volume; }
     return passo(pos, ganho, superficie);
   };
   const eventos = netEventIn;
   netEventIn = function (e, ev) {
-    if (ev && ev.k === 'tcPv') { if (e && Array.isArray(ev.vantagens)) e.tcVantagens = [...new Set(ev.vantagens.filter((id) => tcTem(TIRO_CLASSES_CONFIG.vantagens, id)))].slice(0, 3); return; }
+    if (ev && ev.k === 'tcPv') { if (e && Array.isArray(ev.vantagens)) { e.tcVantagens = [...new Set(ev.vantagens.filter((id) => tcTem(TIRO_CLASSES_CONFIG.vantagens, id)))].slice(0, 3); TC_JOGO.leves = entities.some((p) => (p.tcVantagens || []).includes('passosLeves')); } return; }
     return eventos(e, ev);
   };
   const eliminar = killEnt;
@@ -126,7 +126,7 @@ function tcVantagensHud() {
     const meuAbate = inimigo && a === PL.ent && tcTemVantagem('catador');
     if (meuAbate) TC_JOGO.abates++;
     const r = eliminar(v, a, ...resto);
-    if (inimigo && !v.alive) tcSacoCriar(v, meuAbate && TC_JOGO.abates % TIRO_CLASSES_CONFIG.vantagens.catador.abatesPorGranada === 0);
+    if (inimigo && !v.alive && tcTemVantagem('catador')) tcSacoCriar(v, meuAbate && TC_JOGO.abates % TIRO_CLASSES_CONFIG.vantagens.catador.abatesPorGranada === 0);
     return r;
   };
   const playerPasso = updatePlayer;
@@ -137,7 +137,7 @@ function tcVantagensHud() {
     try { return playerPasso(dt, agora); } finally { Object.assign(NADE_ANIM, tempos); }
   };
   const hud = updateHud;
-  updateHud = function (...args) { const r = hud(...args); tcVantagensHud(); tcSacosPasso(); tcTaticaPasso(); tcLaserPasso(); if (MATCH.time >= proxSync) { proxSync = MATCH.time + TIRO_CLASSES_CONFIG.battleRoyale.intervaloRede; tcEnviarVantagens(); } return r; };
+  updateHud = function (...args) { const r = hud(...args); tcVantagensHud(); tcSacosPasso(); tcTaticaPasso(); tcLaserPasso(); const assinatura = TC_JOGO.vantagens.join(','); if (MATCH.time >= proxSync || assinatura !== TC_JOGO.enviadas) { proxSync = MATCH.time + 10; TC_JOGO.enviadas = assinatura; tcEnviarVantagens(); } return r; };
 }
 
 function tcTaticaUsar() {

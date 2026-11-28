@@ -125,7 +125,7 @@ function brhCss() {
 #brhBolsa kbd{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 3px;border:1px solid #ffffff80;border-radius:3px;font:800 11px/1 var(--hud,system-ui);color:#fff;background:#0007}
 body:not(.touch) #brTatBolsa,body:not(.touch) #brTatPings,#brTatLegenda{display:none!important}
 /* cartão de pegar (acessório, vantagem, mochila de inimigo): embaixo da mira, como na referência */
-.brPega{position:fixed;left:50%;top:calc(50% + 78px);right:auto;transform:translateX(-50%);z-index:41;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"img txt" "acao acao";align-items:center;gap:8px 12px;
+.brPega{position:fixed;left:50%;top:calc(50% + 150px);right:auto;transform:translateX(-50%);z-index:41;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"img txt" "acao acao";align-items:center;gap:8px 12px;
   width:min(360px,86vw);max-width:none;box-sizing:border-box;padding:10px 14px;background:linear-gradient(90deg,#111418f2,#111418d6);border:1px solid #ffffff1f;border-left:3px solid #ffc43d;border-radius:3px;
   color:#fff;font:13px/1.3 var(--hud,system-ui);box-shadow:0 6px 24px #0009;pointer-events:none}
 .brPega .brPegaImg{grid-area:img;display:block;width:96px;height:52px;object-fit:contain;background:none;border-radius:0}

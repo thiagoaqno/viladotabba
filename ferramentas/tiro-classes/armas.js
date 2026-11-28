@@ -122,21 +122,22 @@ TC_MOD.vespa = (c) => { // MAC-10
   info.trigDef = { at: [0.004, -0.028, -0.024], xTip: -0.004, guard: [{ c: [0, -0.044, -0.022], h: [0.0042, 0.0042, 0.04], r: 0.002 }] };
 };
 TC_MOD.bacamarte = (c) => { // Coach Gun, dois canos lado a lado
-  const { g, M, info } = c, K = M.rubber, B = M.blued || M.metal, W = M.wood || M.poly, sx2 = [-1, 1], by = 0.03, rC = 0.0118, tip = -0.53, sy = 0.049;
-  info.sightY = sy; info.adsZ = 0.16;
+  const { g, M, info } = c, K = M.rubber, B = M.blued || M.metal, W = M.wood || M.poly, sx2 = [-1, 1], by = 0.03, rC = 0.0118, tip = -0.53, sy = 0.058; // a linha de visada passa acima da báscula (no print a alavanca tapava a mira)
+  info.sightY = sy; info.adsZ = 0.078; // o olho na báscula (no print, com 0,16 a coronha tomava a metade de baixo da tela)
   // báscula, alavanca de abrir, trava no topo, dobradiça e dois gatilhos
   prof(g, B, [[-0.07, 0.008, 0.002], [-0.07, 0.045, 0.003], [0.036, 0.045, 0.004], [0.062, 0.03, 0.01], [0.062, 0.0, 0.004], [0.022, -0.013, 0.006], [-0.07, -0.013, 0.004]], 0.045, 0, 0.003, 0.003);
   for (const sx of sx2) rb(g, M.steel, sx * 0.0228, 0.016, -0.01, 0.0012, 0.03, 0.07, 0.006);
   cy(g, M.dark, 0, -0.006, -0.066, 0.006, 0.047, 0, 0, Math.PI / 2);
-  rb(g, M.steel, 0.006, 0.049, 0.048, 0.008, 0.005, 0.04, 0.002, 0, 0.35, 0);
-  rb(g, M.steel, 0, 0.0465, 0.074, 0.007, 0.004, 0.014, 0.0015);
+  rb(g, M.blued || M.dark, 0.006, 0.0465, 0.048, 0.008, 0.003, 0.04, 0.0012, 0, 0.35, 0);
+  rb(g, M.dark, 0, 0.0455, 0.074, 0.007, 0.002, 0.014, 0.0008);
   guard(g, B, -0.014, 0.064, -0.013, -0.044, 0.004);
   for (const [z, a] of [[0.002, 0.15], [0.026, 0.3]]) rb(g, M.dark, 0, -0.026, z, 0.005, 0.022, 0.004, 0.0015, a);
   // canos, fita entre eles com a conta de latão, bocas e almas
   for (const sx of sx2) { cz(g, B, sx * rC, by, (tip - 0.068) / 2, rC, -0.068 - tip); cz(g, M.dark, sx * rC, by, tip + 0.002, rC + 0.0004, 0.004); cz(g, K, sx * rC, by, tip - 0.0001, rC - 0.0022, 0.0006); }
   rb(g, M.dark, 0, by + rC + 0.001, (tip - 0.068) / 2, 0.009, 0.004, -0.068 - tip, 0.001);
   rb(g, M.dark, 0, by - rC - 0.001, (tip - 0.3) / 2, 0.007, 0.004, -0.3 - tip, 0.001);
-  part(g, new THREE.SphereGeometry(1, 10, 8), M.brass, 0, sy - 0.0018, tip + 0.012, 0.0022, 0.0022, 0.0022);
+  rb(g, M.dark, 0, (by + rC + 0.003 + sy - 0.002) / 2, tip + 0.012, 0.003, sy - 0.002 - (by + rC + 0.003), 0.004, 0.001); // pino da conta
+  part(g, new THREE.SphereGeometry(1, 10, 8), M.brass, 0, sy - 0.001, tip + 0.012, 0.0024, 0.0024, 0.0024);
   for (const z of [-0.08, -0.31]) rb(g, M.steel, 0, by, z, 0.0012, 0.012, 0.004, 0.0005);
   // telha de madeira embaixo dos canos, com a trava dela
   prof(g, W, [[-0.072, 0.024, 0.002], [-0.072, -0.004, 0.006], [-0.26, -0.002, 0.012], [-0.29, 0.012, 0.008], [-0.29, 0.024, 0.002]], 0.05, 0, 0.004, 0.004);

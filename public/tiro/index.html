@@ -16514,21 +16514,22 @@ TC_MOD.vespa = (c) => { // MAC-10
   info.trigDef = { at: [0.004, -0.028, -0.024], xTip: -0.004, guard: [{ c: [0, -0.044, -0.022], h: [0.0042, 0.0042, 0.04], r: 0.002 }] };
 };
 TC_MOD.bacamarte = (c) => { // Coach Gun, dois canos lado a lado
-  const { g, M, info } = c, K = M.rubber, B = M.blued || M.metal, W = M.wood || M.poly, sx2 = [-1, 1], by = 0.03, rC = 0.0118, tip = -0.53, sy = 0.049;
-  info.sightY = sy; info.adsZ = 0.16;
+  const { g, M, info } = c, K = M.rubber, B = M.blued || M.metal, W = M.wood || M.poly, sx2 = [-1, 1], by = 0.03, rC = 0.0118, tip = -0.53, sy = 0.058; // a linha de visada passa acima da báscula (no print a alavanca tapava a mira)
+  info.sightY = sy; info.adsZ = 0.078; // o olho na báscula (no print, com 0,16 a coronha tomava a metade de baixo da tela)
   // báscula, alavanca de abrir, trava no topo, dobradiça e dois gatilhos
   prof(g, B, [[-0.07, 0.008, 0.002], [-0.07, 0.045, 0.003], [0.036, 0.045, 0.004], [0.062, 0.03, 0.01], [0.062, 0.0, 0.004], [0.022, -0.013, 0.006], [-0.07, -0.013, 0.004]], 0.045, 0, 0.003, 0.003);
   for (const sx of sx2) rb(g, M.steel, sx * 0.0228, 0.016, -0.01, 0.0012, 0.03, 0.07, 0.006);
   cy(g, M.dark, 0, -0.006, -0.066, 0.006, 0.047, 0, 0, Math.PI / 2);
-  rb(g, M.steel, 0.006, 0.049, 0.048, 0.008, 0.005, 0.04, 0.002, 0, 0.35, 0);
-  rb(g, M.steel, 0, 0.0465, 0.074, 0.007, 0.004, 0.014, 0.0015);
+  rb(g, M.blued || M.dark, 0.006, 0.0465, 0.048, 0.008, 0.003, 0.04, 0.0012, 0, 0.35, 0);
+  rb(g, M.dark, 0, 0.0455, 0.074, 0.007, 0.002, 0.014, 0.0008);
   guard(g, B, -0.014, 0.064, -0.013, -0.044, 0.004);
   for (const [z, a] of [[0.002, 0.15], [0.026, 0.3]]) rb(g, M.dark, 0, -0.026, z, 0.005, 0.022, 0.004, 0.0015, a);
   // canos, fita entre eles com a conta de latão, bocas e almas
   for (const sx of sx2) { cz(g, B, sx * rC, by, (tip - 0.068) / 2, rC, -0.068 - tip); cz(g, M.dark, sx * rC, by, tip + 0.002, rC + 0.0004, 0.004); cz(g, K, sx * rC, by, tip - 0.0001, rC - 0.0022, 0.0006); }
   rb(g, M.dark, 0, by + rC + 0.001, (tip - 0.068) / 2, 0.009, 0.004, -0.068 - tip, 0.001);
   rb(g, M.dark, 0, by - rC - 0.001, (tip - 0.3) / 2, 0.007, 0.004, -0.3 - tip, 0.001);
-  part(g, new THREE.SphereGeometry(1, 10, 8), M.brass, 0, sy - 0.0018, tip + 0.012, 0.0022, 0.0022, 0.0022);
+  rb(g, M.dark, 0, (by + rC + 0.003 + sy - 0.002) / 2, tip + 0.012, 0.003, sy - 0.002 - (by + rC + 0.003), 0.004, 0.001); // pino da conta
+  part(g, new THREE.SphereGeometry(1, 10, 8), M.brass, 0, sy - 0.001, tip + 0.012, 0.0024, 0.0024, 0.0024);
   for (const z of [-0.08, -0.31]) rb(g, M.steel, 0, by, z, 0.0012, 0.012, 0.004, 0.0005);
   // telha de madeira embaixo dos canos, com a trava dela
   prof(g, W, [[-0.072, 0.024, 0.002], [-0.072, -0.004, 0.006], [-0.26, -0.002, 0.012], [-0.29, 0.012, 0.008], [-0.29, 0.024, 0.002]], 0.05, 0, 0.004, 0.004);
@@ -17143,7 +17144,7 @@ function brAnimModelos() {
   const borda = new THREE.Mesh(new THREE.BoxGeometry(0.212, 0.272, 0.014), std(0x16181b)); borda.position.z = -0.006; placa.add(borda);
   const faixa = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.03, 0.024), std(0xc9a23a, { roughness: 0.5 })); faixa.position.y = 0.07; placa.add(faixa);
   const alca = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.018, 0.03), std(0x16181b)); alca.position.set(0, -0.135, 0.01); placa.add(alca);
-  raiz.add(placa); BR_ANIM.placaM = placa;
+  placa.scale.setScalar(0.8); raiz.add(placa); BR_ANIM.placaM = placa;
   // seringa: corpo transparente com líquido vermelho, êmbolo, agulha e asas
   const ser = new THREE.Group();
   const corpo = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.14, 14, 1, true), std(0xe8eef2, { transparent: true, opacity: 0.35, roughness: 0.15 })); ser.add(corpo);
@@ -17186,14 +17187,14 @@ function brAnimPasso(dt) {
   if (BR_ANIM.tipo === 'colete') {
     // sobe (0-0,3), segura olhando (0,3-0,7), encaixa no peito: desce e vem para a câmera (0,7-1)
     const P = BR_ANIM.placaM, a = brAnimSuave(Math.min(1, u / 0.3)), b = brAnimSuave(Math.max(0, (u - 0.7) / 0.3));
-    P.position.set(0.02 - 0.02 * b, -0.42 + 0.3 * a - 0.2 * b, -0.42 + 0.18 * b);
+    P.position.set(0.07 - 0.04 * b, -0.5 + 0.28 * a - 0.24 * b, -0.68 + 0.22 * b); // (2026-11-28) mais longe e de lado: no print a placa tapava a tela
     P.rotation.set(-0.5 + 0.38 * a + 0.9 * b, 0.25 - 0.25 * a, 0.18 - 0.18 * a);
     if (u >= 1) brAnimPara(true);
   } else {
     // sobe (0-0,25), vira a agulha para baixo (0,25-0,4), espeta (0,4-0,5), o êmbolo desce (0,5-0,9), sai (0,9-1)
     const S = BR_ANIM.seringaM, a = brAnimSuave(Math.min(1, u / 0.25)), v = brAnimSuave(Math.min(1, Math.max(0, (u - 0.25) / 0.15)));
     const esp = brAnimSuave(Math.min(1, Math.max(0, (u - 0.4) / 0.1))), emp = Math.min(1, Math.max(0, (u - 0.5) / 0.4)), sai = brAnimSuave(Math.max(0, (u - 0.9) / 0.1));
-    S.position.set(0.09 - 0.05 * v, -0.34 + 0.24 * a - 0.05 * esp - 0.25 * sai, -0.32);
+    S.position.set(0.1 - 0.05 * v, -0.4 + 0.24 * a - 0.05 * esp - 0.25 * sai, -0.45);
     S.rotation.set(0.2 * v, 0, -1.25 + 0.95 * v);
     const cheio = 1 - emp, alt = 0.12 * Math.max(0.02, cheio);
     BR_ANIM.liquido.scale.y = alt; BR_ANIM.liquido.position.y = -0.065 + alt / 2;
@@ -17343,7 +17344,7 @@ function brhCss() {
 #brhBolsa kbd{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 3px;border:1px solid #ffffff80;border-radius:3px;font:800 11px/1 var(--hud,system-ui);color:#fff;background:#0007}
 body:not(.touch) #brTatBolsa,body:not(.touch) #brTatPings,#brTatLegenda{display:none!important}
 /* cartão de pegar (acessório, vantagem, mochila de inimigo): embaixo da mira, como na referência */
-.brPega{position:fixed;left:50%;top:calc(50% + 78px);right:auto;transform:translateX(-50%);z-index:41;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"img txt" "acao acao";align-items:center;gap:8px 12px;
+.brPega{position:fixed;left:50%;top:calc(50% + 150px);right:auto;transform:translateX(-50%);z-index:41;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"img txt" "acao acao";align-items:center;gap:8px 12px;
   width:min(360px,86vw);max-width:none;box-sizing:border-box;padding:10px 14px;background:linear-gradient(90deg,#111418f2,#111418d6);border:1px solid #ffffff1f;border-left:3px solid #ffc43d;border-radius:3px;
   color:#fff;font:13px/1.3 var(--hud,system-ui);box-shadow:0 6px 24px #0009;pointer-events:none}
 .brPega .brPegaImg{grid-area:img;display:block;width:96px;height:52px;object-fit:contain;background:none;border-radius:0}

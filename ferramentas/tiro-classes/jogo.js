@@ -48,7 +48,7 @@ function tcVantagensHud() {
 {
   let proxSync = 0;
   const iniciar = startMatch;
-  startMatch = function (...args) { tcSacosLimpar(); TC_JOGO.vantagens = []; TC_JOGO.cura = null; TC_JOGO.semArma = false; TC_JOGO.abates = 0; proxSync = 0; return iniciar(...args); };
+  startMatch = function (...args) { tcSacosLimpar(); TC_JOGO.vantagens = []; TC_JOGO.cura = null; TC_JOGO.semArma = false; TC_JOGO.abates = 0; proxSync = 0; for (const e of entities) e.tcVantagens = []; return iniciar(...args); };
   const original = giveLoadout;
   giveLoadout = function () {
     const resultado = original();

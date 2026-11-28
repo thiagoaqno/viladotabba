@@ -1,27 +1,32 @@
-/* Miras inspiradas nas referências do Thiago. O catálogo e os modelos entram no
-   mesmo script do Riposte, sem alterar a fonte original nem criar outro WebGL. */
+/* Miras do Tiro (revistas em 2026-11-28 a pedido do Thiago).
+   Os ids continuam os mesmos (são o que fica salvo no arsenal), mas os nomes agora são nossos: os antigos eram de
+   outro jogo. Cada mira tem o seu desenho:
+   - compactas (reflex): o ponto vira um retículo próprio (campo ret: ponto, anel, chevron, cruz, anel-cruz)
+     e ganham uma base que abraça o trilho, para não ficarem soltas;
+   - híbridas: a mira de perto fica em cima da luneta com um pé de apoio (antes flutuava 7,5 cm acima);
+   - lunetas: cada uma com um retículo desenhado (duplex, mil-dot, escada de queda, chevron, círculo, térmica). */
 const MIRAS_NOVAS = {
-  slimline: { nome: 'Slimline Pro', tipo: 'reflex', forma: 'red', sx: 1.32, sy: 0.8, cor: 'red', cats: ['ar', 'smg', 'shotgun'] },
-  szmini: { nome: 'SZ Mini', tipo: 'reflex', forma: 'holo', sx: 1.18, sy: 0.82, cor: 'red', cats: ['ar', 'smg', 'shotgun'] },
-  cronenred: { nome: 'Cronen Mini Red Dot', tipo: 'reflex', forma: 'red', sx: 0.92, sy: 1.0, cor: 'green', cats: ['ar', 'smg', 'shotgun', 'pistol'] },
-  cronenpro: { nome: 'Cronen Mini Pro', tipo: 'reflex', forma: 'red', sx: 1.06, sy: 0.85, cor: 'blue', cats: ['ar', 'smg', 'shotgun', 'pistol'] },
-  szsigma: { nome: 'SZ Sigma-IV', tipo: 'reflex', forma: 'holo', sx: 0.82, sy: 0.85, cor: 'green', cats: ['ar', 'smg', 'shotgun'] },
-  szminitac: { nome: 'SZ MiniTac-40', tipo: 'reflex', forma: 'holo', sx: 0.95, sy: 0.92, cor: 'red', cats: ['ar', 'smg', 'shotgun'] },
-  dr582: { nome: 'DR582 híbrida', tipo: 'hibrida', zoom: 4.8, cor: 'red', sx: 1, sy: 1, cats: ['ar'] },
-  firepoint: { nome: 'Firepoint híbrida', tipo: 'hibrida', zoom: 4.3, cor: 'red', sx: 0.88, sy: 1.05, cats: ['ar'] },
-  vortex90: { nome: 'SZ Vortex-90', tipo: 'hibrida', zoom: 5, cor: 'green', sx: 1.08, sy: 1.1, cats: ['ar'] },
-  bpz40: { nome: 'BPZ40 híbrida', tipo: 'hibrida', zoom: 5.5, cor: 'red', sx: 1.12, sy: 1.08, cats: ['ar'] },
-  angel40: { nome: 'Angel-40', tipo: 'hibrida', zoom: 4.8, cor: 'red', sx: 1, sy: 1.16, cats: ['ar'] },
-  dxscoriolis: { nome: 'DXS Coriolis V4', tipo: 'luneta', zoom: 9, ret: 'fino', cats: ['sniper'] },
-  lachmann9: { nome: 'Lachmann Impact 9', tipo: 'luneta', zoom: 9.5, ret: 'marcas', cats: ['sniper'] },
-  sox80: { nome: 'SO-X 80', tipo: 'luneta', zoom: 6.6, zoom2: 11, ret: 'fino', cats: ['sniper'] },
-  ftaclocus: { nome: 'FTAC Locus SP', tipo: 'luneta', zoom: 7, zoom2: 11.5, ret: 'fino', cats: ['sniper'] },
-  szheat: { nome: 'SZ Heatsource 800', tipo: 'luneta', zoom: 8.7, ret: 'ciano', termica: true, cats: ['sniper'] },
-  ftaccharlie: { nome: 'FTAC Charlie7', tipo: 'luneta', zoom: 7.5, ret: 'ponto', cats: ['ar', 'sniper'] },
-  hmw20: { nome: 'HMW-20', tipo: 'luneta', zoom: 8, ret: 'fino', cats: ['ar', 'sniper'] },
-  luca: { nome: 'Luca Bandera', tipo: 'luneta', zoom: 3.7, zoom2: 8, ret: 'fino', cats: ['ar', 'sniper'] },
-  drexsom: { nome: 'Drexsom Prime-90', tipo: 'luneta', zoom: 7.5, ret: 'claro', termica: true, cats: ['ar', 'sniper'] },
-  ares: { nome: 'Ares Clear Shot', tipo: 'hibrida', zoom: 7, cor: 'red', sx: 0.92, sy: 0.95, cats: ['ar'] },
+  slimline: { nome: 'Fresta', tipo: 'reflex', forma: 'red', sx: 1.32, sy: 0.8, cor: 'red', ret: 'ponto', cats: ['ar', 'smg', 'shotgun'] },
+  szmini: { nome: 'Janela Curta', tipo: 'reflex', forma: 'holo', sx: 1.18, sy: 0.82, cor: 'red', ret: 'anel', cats: ['ar', 'smg', 'shotgun'] },
+  cronenred: { nome: 'Vagalume', tipo: 'reflex', forma: 'red', sx: 0.92, sy: 1.0, cor: 'green', ret: 'ponto', cats: ['ar', 'smg', 'shotgun', 'pistol'] },
+  cronenpro: { nome: 'Gota Azul', tipo: 'reflex', forma: 'red', sx: 1.06, sy: 0.85, cor: 'blue', ret: 'chevron', cats: ['ar', 'smg', 'shotgun', 'pistol'] },
+  szsigma: { nome: 'Sigma Verde', tipo: 'reflex', forma: 'holo', sx: 0.82, sy: 0.85, cor: 'green', ret: 'anel-cruz', cats: ['ar', 'smg', 'shotgun'] },
+  szminitac: { nome: 'Quadra', tipo: 'reflex', forma: 'holo', sx: 0.95, sy: 0.92, cor: 'red', ret: 'cruz', cats: ['ar', 'smg', 'shotgun'] },
+  dr582: { nome: 'Dupla 4x', tipo: 'hibrida', zoom: 4.8, cor: 'red', sx: 1, sy: 1, ret: 'chevron', cats: ['ar'] },
+  firepoint: { nome: 'Faísca 4x', tipo: 'hibrida', zoom: 4.3, cor: 'red', sx: 0.88, sy: 1.05, ret: 'mildot', cats: ['ar'] },
+  vortex90: { nome: 'Redemoinho 5x', tipo: 'hibrida', zoom: 5, cor: 'green', sx: 1.08, sy: 1.1, ret: 'circulo', cats: ['ar'] },
+  bpz40: { nome: 'Bigorna 5x', tipo: 'hibrida', zoom: 5.5, cor: 'red', sx: 1.12, sy: 1.08, ret: 'escada', cats: ['ar'] },
+  angel40: { nome: 'Anjo 4x', tipo: 'hibrida', zoom: 4.8, cor: 'red', sx: 1, sy: 1.16, ret: 'duplex', cats: ['ar'] },
+  dxscoriolis: { nome: 'Coriolis 9x', tipo: 'luneta', zoom: 9, ret: 'duplex', cats: ['sniper'] },
+  lachmann9: { nome: 'Martelo 9x', tipo: 'luneta', zoom: 9.5, ret: 'mildot', cats: ['sniper'] },
+  sox80: { nome: 'Coruja 6-11x', tipo: 'luneta', zoom: 6.6, zoom2: 11, ret: 'escada', cats: ['sniper'] },
+  ftaclocus: { nome: 'Lince 7-11x', tipo: 'luneta', zoom: 7, zoom2: 11.5, ret: 'fino', cats: ['sniper'] },
+  szheat: { nome: 'Brasa 8x', tipo: 'luneta', zoom: 8.7, ret: 'ciano', termica: true, cats: ['sniper'] },
+  ftaccharlie: { nome: 'Gavião 7x', tipo: 'luneta', zoom: 7.5, ret: 'ponto', cats: ['ar', 'sniper'] },
+  hmw20: { nome: 'Farol 8x', tipo: 'luneta', zoom: 8, ret: 'circulo', cats: ['ar', 'sniper'] },
+  luca: { nome: 'Bandeira 4-8x', tipo: 'luneta', zoom: 3.7, zoom2: 8, ret: 'chevron', cats: ['ar', 'sniper'] },
+  drexsom: { nome: 'Vulcão 7x', tipo: 'luneta', zoom: 7.5, ret: 'claro', termica: true, cats: ['ar', 'sniper'] },
+  ares: { nome: 'Lâmina 7x', tipo: 'hibrida', zoom: 7, cor: 'red', sx: 0.92, sy: 0.95, ret: 'fino', cats: ['ar'] },
 };
 const MIRA_COR = { red: 0xff4236, green: 0x63f68b, blue: 0x6bc9ff };
 const MIRA_MAT = {};
@@ -55,8 +60,35 @@ function miraCompacta(c, spec) {
   for (const p of novos) { p.position.y -= o.y; p.position.z -= o.z; grupo.add(p); }
   grupo.scale.set(spec.sx, spec.sy, 1);
   c.info.sightY = o.y + (c.info.sightY - o.y) * spec.sy;
+  miraBase(c, pai, o, 0.05);
   const cor = MIRA_COR[spec.cor] || MIRA_COR.red;
-  if (c.info.dot) c.info.dot.material = MIRA_MAT[cor] || (MIRA_MAT[cor] = new THREE.MeshBasicMaterial({ color: cor, toneMapped: false }));
+  if (c.info.dot) { c.info.dot.material = MIRA_MAT[cor] || (MIRA_MAT[cor] = new THREE.MeshBasicMaterial({ color: cor, toneMapped: false, side: THREE.DoubleSide })); miraPonto(c.info.dot, spec.ret); }
+}
+// Base de trilho: uma braçadeira escura com dois parafusos, assentada no trilho embaixo da mira (fora da escala do
+// corpo da mira, para não esticar junto).
+function miraBase(c, pai, o, comp) {
+  const M = c.M; if (!M) return;
+  rb(pai, M.dark, 0, o.y + 0.004, o.z, 0.03, 0.012, comp, 0.003);
+  for (const x of [-0.017, 0.017]) bx(pai, M.metal, x, o.y + 0.004, o.z + comp * 0.25, 0.004, 0.008, 0.008);
+}
+// Troca a bolinha da mira por um desenho plano do mesmo tamanho (o tamanho vem da própria bolinha).
+const MIRA_GEO = {};
+function miraPonto(dot, tipo) {
+  if (!tipo || tipo === 'ponto' || !dot.geometry) return;
+  const g0 = dot.geometry; g0.computeBoundingBox(); const b = g0.boundingBox, r = Math.max(b.max.x - b.min.x, b.max.y - b.min.y) / 2 || 0.001;
+  const chave = tipo + ':' + r.toFixed(5);
+  if (!MIRA_GEO[chave]) {
+    const S = THREE.Shape, P = THREE.Path, formas = [];
+    const circulo = (raio, buraco) => { const f = new S(); f.absarc(0, 0, raio, 0, TAU, false); if (buraco) { const h = new P(); h.absarc(0, 0, buraco, 0, TAU, true); f.holes.push(h); } return f; };
+    const ret = (x, y, w, h) => { const f = new S(); f.moveTo(x - w / 2, y - h / 2); f.lineTo(x + w / 2, y - h / 2); f.lineTo(x + w / 2, y + h / 2); f.lineTo(x - w / 2, y + h / 2); f.closePath(); return f; };
+    if (tipo === 'anel' || tipo === 'anel-cruz') formas.push(circulo(r * 4.2, r * 3.5), circulo(r * 0.8));
+    if (tipo === 'anel-cruz') for (const [x, y, w, h] of [[0, r * 2.4, r * 0.5, r * 1.6], [0, -r * 2.4, r * 0.5, r * 1.6], [r * 2.4, 0, r * 1.6, r * 0.5], [-r * 2.4, 0, r * 1.6, r * 0.5]]) formas.push(ret(x, y, w, h));
+    if (tipo === 'cruz') formas.push(ret(0, r * 1.9, r * 0.45, r * 2.2), ret(0, -r * 1.9, r * 0.45, r * 2.2), ret(r * 1.9, 0, r * 2.2, r * 0.45), ret(-r * 1.9, 0, r * 2.2, r * 0.45), circulo(r * 0.45));
+    if (tipo === 'chevron') { const f = new S(), k = r * 2.2; f.moveTo(0, 0); f.lineTo(k, -k * 0.9); f.lineTo(k * 0.72, -k * 0.9); f.lineTo(0, -k * 0.28); f.lineTo(-k * 0.72, -k * 0.9); f.lineTo(-k, -k * 0.9); f.closePath(); formas.push(f); }
+    if (!formas.length) return;
+    MIRA_GEO[chave] = new THREE.ShapeGeometry(formas, 24);
+  }
+  dot.geometry = MIRA_GEO[chave];
 }
 function miraHibrida(c, spec) {
   const o = c.info.mount.optic; if (!o) return;
@@ -69,9 +101,11 @@ function miraHibrida(c, spec) {
   const alta = { y: c.info.sightY, z: c.info.adsZ, fov: c.info.vmFov, pecas: c.info.keep.slice(ini) };
   c.info.mount.optic = Object.assign({}, o, { y: o.y + 0.075 });
   const meio = c.info.keep.length; ATT_BUILD.red(c); c.info.mount.optic = o;
+  // o pé: um bloco do corpo da luneta até a base da mira de cima, para ela não ficar solta no ar
+  if (c.M) rb(c.g, c.M.dark, 0, o.y + 0.058, o.z, 0.026, 0.034, 0.05, 0.003);
   const baixa = { y: c.info.sightY, z: c.info.adsZ, pecas: c.info.keep.slice(meio) };
   const cor = MIRA_COR[spec.cor] || MIRA_COR.red;
-  if (c.info.dot) c.info.dot.material = MIRA_MAT[cor] || (MIRA_MAT[cor] = new THREE.MeshBasicMaterial({ color: cor, toneMapped: false }));
+  if (c.info.dot) c.info.dot.material = MIRA_MAT[cor] || (MIRA_MAT[cor] = new THREE.MeshBasicMaterial({ color: cor, toneMapped: false, side: THREE.DoubleSide }));
   for (const p of baixa.pecas) p.visible = false;
   c.info.sightY = alta.y; c.info.adsZ = alta.z; c.info.vmFov = alta.fov; c.info.miraHibrida = { alta, baixa };
 }
@@ -115,10 +149,18 @@ function miraInterface() {
   $('hud').appendChild(botao); MIRA_UI.botao = botao;
 }
 function miraReticulo(m) {
-  const cor = m.ret === 'ciano' ? '#61efff' : m.ret === 'claro' ? '#fff' : '#111';
-  const centro = m.ret === 'ponto' ? '<circle cx="50" cy="50" r=".45" fill="#ff3434"/>' : '';
-  const marcas = m.ret === 'marcas' || m.ret === 'ciano' ? '<path d="M36 48v4m4-3v2m4-3v4m12-4v4m4-3v2m4-3v4M48 56h4m-3 4h2m-3 4h4"/>' : '';
-  return `<g fill="none" stroke="${cor}" stroke-width=".18"><path d="M12 50h76M50 12v76"/>${marcas}</g>${centro}`;
+  const t = m.ret || 'fino', cor = t === 'ciano' ? '#61efff' : t === 'claro' ? '#fff' : '#0b0b0b', verm = '#ff3434';
+  const linha = (d, w) => '<path d="' + d + '" fill="none" stroke="' + cor + '" stroke-width="' + w + '"/>';
+  const bola = (x, y, r, c) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + c + '"/>';
+  let svg = linha('M14 50h72M50 14v72', 0.16); // a cruz fina do centro, que toda luneta tem
+  if (t === 'duplex' || t === 'fino' || t === 'claro' || t === 'ciano') svg += linha('M0 50h30M70 50h30M50 0v30M50 70v30', 1.3);
+  if (t === 'mildot') { svg += linha('M0 50h24M76 50h24M50 0v24M50 76v24', 1.1); for (let k = -4; k <= 4; k++) if (k) svg += bola(50 + k * 5.4, 50, 0.55, cor) + bola(50, 50 + k * 5.4, 0.55, cor); }
+  if (t === 'escada') { svg += linha('M0 50h28M72 50h28M50 0v28', 1.2); for (const [y, w] of [[55, 6], [60, 5], [65, 4], [70, 3]]) svg += linha('M' + (50 - w) + ' ' + y + 'h' + 2 * w, 0.25); }
+  if (t === 'chevron') { svg += linha('M0 50h30M70 50h30M50 70v30', 1.2); svg += '<path d="M50 50 46.4 54.2h1.3L50 51.6l2.3 2.6h1.3z" fill="' + verm + '"/>'; }
+  if (t === 'circulo') { svg += linha('M0 50h32M68 50h32M50 0v32M50 68v32', 1.2); svg += '<circle cx="50" cy="50" r="7" fill="none" stroke="' + cor + '" stroke-width=".3"/>'; }
+  if (t === 'ponto') { svg += linha('M0 50h34M66 50h34M50 66v34', 1.1); svg += bola(50, 50, 0.6, verm); }
+  if (t === 'ciano' || t === 'claro') svg += '<circle cx="50" cy="50" r="2.4" fill="none" stroke="' + cor + '" stroke-width=".25"/>';
+  return svg;
 }
 // Imagem térmica leve: só marca pontos do corpo que a câmera enxerga, com
 // colisão e fumaça verificadas para cada ponto; não desenha soldados atrás de paredes.

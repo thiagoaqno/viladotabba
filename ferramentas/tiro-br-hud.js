@@ -1,6 +1,7 @@
 /* HUD do battle royale e dos outros modos (2026-11-28, pelas referências do Thiago).
    Nos outros modos (classe "mphud"): bússola no topo, o placar (números, barras, nome do modo e tempo) embaixo do minimapa
-   e a vida sempre à mostra com um +.
+   e a vida sempre à mostra com um +. Na dominação, A-B-C em losangos embaixo da bússola e, no mundo,
+   cada ponto com DEFENDER/CAPTURAR/EM DISPUTA em cima (azul é seu, vermelho do outro time, amarelo em disputa).
    Só vale com BR.on: a classe "brhud" no #hud troca o visual, e fora do BR tudo volta como era.
    - topo, centro: bússola com o rumo em graus (o placar de times some no BR; vivos e zona foram para os cantos)
    - topo, direita: vivos (duplas, no modo em dupla) e os seus abates
@@ -23,6 +24,18 @@ function brhCss() {
 #hud.mphud .score .row.a i{background:#3aa0ff}#hud.mphud .score .row.b i{background:#ff4d4d}
 #hud.mphud #timer{grid-area:t;font:700 16px/1 var(--hud,system-ui);text-shadow:0 1px 3px #000d}
 #hud.mphud .score .lim{grid-area:l;font-size:11px;opacity:.75}
+#hud.mphud #domRow{position:fixed;left:50%;top:calc(var(--hud-top) + 50px);transform:translateX(-50%);margin:0;gap:22px;padding:0 4px;
+  background:linear-gradient(#ffffff80,#ffffff80) center/100% 2px no-repeat}
+#hud.mphud #domRow span,#hud.mphud .dpm b{width:30px;height:30px;border:0;border-radius:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#1d2128;color:#fff;font:800 14px/1 var(--hud,system-ui);text-shadow:none;animation:none}
+#hud.mphud #domRow span.ally,#hud.mphud .dpm.ally b{background:#2f8fff;color:#fff}
+#hud.mphud #domRow span.enemy,#hud.mphud .dpm.enemy b{background:#e0413a;color:#fff}
+#hud.mphud #domRow span.hot,#hud.mphud .dpm.hot b{background:#ffc43d;color:#1b1406}
+#hud.mphud .dpm{filter:drop-shadow(0 1px 2px #000c)}
+#hud.mphud .dpm b{width:34px;height:34px;font-size:16px}
+#hud.mphud .dpm::before{display:block;margin-bottom:4px;font:800 12px/1 var(--hud,system-ui);letter-spacing:.06em;color:#fff;content:"CAPTURAR"}
+#hud.mphud .dpm.ally::before{content:"DEFENDER"}
+#hud.mphud .dpm.hot::before{content:"EM DISPUTA";color:#ffc43d}
+#hud.mphud .dpm i{color:#fff;font-weight:700}
 #brhModo{grid-area:m;font:700 12px/1 var(--hud,system-ui);letter-spacing:.05em;text-transform:uppercase;text-shadow:0 1px 3px #000d}
 #hud.mphud #hp{opacity:1!important}
 #hud.mphud #hp::before{content:"+";font:900 22px/1 var(--hud,system-ui);text-shadow:0 1px 2px #000c}

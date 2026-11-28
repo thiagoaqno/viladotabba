@@ -1,0 +1,645 @@
+{
+ "id": "centro-paulista",
+ "nome": "Centro Paulista",
+ "tag": "Praça e comércio",
+ "desc": "Conjunto habitacional e comércio de bairro em um centro urbano compacto, com praça, ruas e prédios acessíveis.",
+ "ceu": "lotissement",
+ "ambiente": "amb_floreal",
+ "mar": null,
+ "pecas": [
+  {
+   "t": "caixa",
+   "p": [
+    0,
+    -0.3,
+    0
+   ],
+   "s": [
+    80,
+    0.3,
+    80
+   ],
+   "r": 0,
+   "m": "asphalt",
+   "cor": [
+    0.7,
+    0.7,
+    0.7
+   ]
+  },
+  {
+   "t": "caixa",
+   "p": [
+    0,
+    0.006,
+    0
+   ],
+   "s": [
+    25,
+    0.02,
+    25
+   ],
+   "r": 0,
+   "m": "pavers",
+   "cor": [
+    0.72,
+    0.7,
+    0.67
+   ],
+   "col": false
+  },
+  {
+   "t": "caixa",
+   "p": [
+    -26,
+    0.003,
+    0
+   ],
+   "s": [
+    17,
+    0.02,
+    68
+   ],
+   "r": 0,
+   "m": "concrete",
+   "cor": [
+    0.78,
+    0.77,
+    0.75
+   ],
+   "col": false
+  },
+  {
+   "t": "caixa",
+   "p": [
+    26,
+    0.003,
+    0
+   ],
+   "s": [
+    17,
+    0.02,
+    68
+   ],
+   "r": 0,
+   "m": "concrete",
+   "cor": [
+    0.78,
+    0.77,
+    0.75
+   ],
+   "col": false
+  },
+  {
+   "t": "caixa",
+   "p": [
+    -40,
+    0,
+    0
+   ],
+   "s": [
+    0.4,
+    8,
+    80
+   ],
+   "r": 0,
+   "m": "concrete",
+   "cor": [
+    0.7,
+    0.7,
+    0.7
+   ],
+   "inv": true
+  },
+  {
+   "t": "caixa",
+   "p": [
+    40,
+    0,
+    0
+   ],
+   "s": [
+    0.4,
+    8,
+    80
+   ],
+   "r": 0,
+   "m": "concrete",
+   "cor": [
+    0.7,
+    0.7,
+    0.7
+   ],
+   "inv": true
+  },
+  {
+   "t": "caixa",
+   "p": [
+    0,
+    0,
+    -40
+   ],
+   "s": [
+    80,
+    8,
+    0.4
+   ],
+   "r": 0,
+   "m": "concrete",
+   "cor": [
+    0.7,
+    0.7,
+    0.7
+   ],
+   "inv": true
+  },
+  {
+   "t": "caixa",
+   "p": [
+    0,
+    0,
+    40
+   ],
+   "s": [
+    80,
+    8,
+    0.4
+   ],
+   "r": 0,
+   "m": "concrete",
+   "cor": [
+    0.7,
+    0.7,
+    0.7
+   ],
+   "inv": true
+  },
+  {
+   "t": "prefab",
+   "nome": "kcIntApartamento",
+   "p": [
+    -26,
+    0,
+    23
+   ],
+   "r": 180
+  },
+  {
+   "t": "prefab",
+   "nome": "kcIntSobradoTerraco",
+   "p": [
+    26,
+    0,
+    23
+   ],
+   "r": 180
+  },
+  {
+   "t": "prefab",
+   "nome": "kcIntCasaInterna",
+   "p": [
+    -26,
+    0,
+    -23
+   ],
+   "r": 0
+  },
+  {
+   "t": "prefab",
+   "nome": "kcIntComercio",
+   "p": [
+    26,
+    0,
+    -23
+   ],
+   "r": 0
+  },
+  {
+   "t": "prefab",
+   "nome": "kcHabPadaria",
+   "p": [
+    -29,
+    0,
+    3
+   ],
+   "r": 90
+  },
+  {
+   "t": "prefab",
+   "nome": "kcHabBarbearia",
+   "p": [
+    -29,
+    0,
+    -7
+   ],
+   "r": 90
+  },
+  {
+   "t": "prefab",
+   "nome": "kcHabMercadinho",
+   "p": [
+    29,
+    0,
+    4
+   ],
+   "r": 270
+  },
+  {
+   "t": "prefab",
+   "nome": "kcHabLavanderia",
+   "p": [
+    29,
+    0,
+    -7
+   ],
+   "r": 270
+  },
+  {
+   "t": "prefab",
+   "nome": "kcCspFloreiraLarga",
+   "p": [
+    -7,
+    0,
+    -7
+   ],
+   "r": 0
+  },
+  {
+   "t": "prefab",
+   "nome": "kcCspFloreiraLarga",
+   "p": [
+    7,
+    0,
+    7
+   ],
+   "r": 180
+  },
+  {
+   "t": "prefab",
+   "nome": "kcCspMuretaMetro",
+   "p": [
+    -7,
+    0,
+    7
+   ],
+   "r": 90
+  },
+  {
+   "t": "prefab",
+   "nome": "kcCspMuretaViaduto",
+   "p": [
+    7,
+    0,
+    -7
+   ],
+   "r": 90
+  },
+  {
+   "t": "prefab",
+   "nome": "kcCspBancaJornal",
+   "p": [
+    3,
+    0,
+    2
+   ],
+   "r": 90
+  },
+  {
+   "t": "prefab",
+   "nome": "kcCspBancoJardim",
+   "p": [
+    -3,
+    0,
+    4
+   ],
+   "r": 0
+  },
+  {
+   "t": "prefab",
+   "nome": "kcCspBancoJardim",
+   "p": [
+    3,
+    0,
+    -4
+   ],
+   "r": 180
+  },
+  {
+   "t": "prefab",
+   "nome": "kcCspCarrinhoPipoca",
+   "p": [
+    -15,
+    0,
+    0
+   ],
+   "r": 90
+  },
+  {
+   "t": "prefab",
+   "nome": "kcCspCarrinhoCafe",
+   "p": [
+    15,
+    0,
+    0
+   ],
+   "r": 270
+  },
+  {
+   "t": "prefab",
+   "nome": "kcCspPainelMetro",
+   "p": [
+    0,
+    0,
+    14
+   ],
+   "r": 0
+  },
+  {
+   "t": "prefab",
+   "nome": "kcCspPainelAnuncios",
+   "p": [
+    0,
+    0,
+    -14
+   ],
+   "r": 180
+  },
+  {
+   "t": "prefab",
+   "nome": "kcCspAbrigoOnibus",
+   "p": [
+    -15,
+    0,
+    14
+   ],
+   "r": 90
+  },
+  {
+   "t": "prefab",
+   "nome": "kcCspCacambaObra",
+   "p": [
+    15,
+    0,
+    -14
+   ],
+   "r": 90
+  },
+  {
+   "t": "prefab",
+   "nome": "kcCspPilhaMudanca",
+   "p": [
+    -15,
+    0,
+    -13
+   ],
+   "r": 0
+  },
+  {
+   "t": "prefab",
+   "nome": "kcCspCaixasEntrega",
+   "p": [
+    15,
+    0,
+    13
+   ],
+   "r": 0
+  },
+  {
+   "t": "prefab",
+   "nome": "kcHabMuretaBaixa",
+   "p": [
+    -16,
+    0,
+    25
+   ],
+   "r": 0
+  },
+  {
+   "t": "prefab",
+   "nome": "kcHabMuretaBaixa",
+   "p": [
+    16,
+    0,
+    -25
+   ],
+   "r": 0
+  },
+  {
+   "t": "prefab",
+   "nome": "kcHabLixeira",
+   "p": [
+    16,
+    0,
+    25
+   ],
+   "r": 0
+  },
+  {
+   "t": "prefab",
+   "nome": "kcHabFloreira",
+   "p": [
+    -16,
+    0,
+    -25
+   ],
+   "r": 0
+  },
+  {
+   "t": "prefab",
+   "nome": "kcCspTapumeChapa",
+   "p": [
+    -5,
+    0,
+    25
+   ],
+   "r": 90
+  },
+  {
+   "t": "prefab",
+   "nome": "kcCspParedeGrafite",
+   "p": [
+    5,
+    0,
+    -25
+   ],
+   "r": 90
+  }
+ ],
+ "nascer": [
+  [
+   -30,
+   35
+  ],
+  [
+   -20,
+   35
+  ],
+  [
+   -10,
+   35
+  ],
+  [
+   0,
+   35
+  ],
+  [
+   10,
+   35
+  ],
+  [
+   20,
+   35
+  ],
+  [
+   30,
+   35
+  ]
+ ],
+ "dom": [
+  [
+   -11,
+   0
+  ],
+  [
+   0,
+   0
+  ],
+  [
+   11,
+   0
+  ]
+ ],
+ "mecha": [
+  [
+   -11,
+   0
+  ],
+  [
+   0,
+   0
+  ],
+  [
+   11,
+   0
+  ]
+ ],
+ "poi": [
+  [
+   -20,
+   0,
+   30
+  ],
+  [
+   0,
+   0,
+   30
+  ],
+  [
+   20,
+   0,
+   30
+  ],
+  [
+   -17,
+   0,
+   15
+  ],
+  [
+   0,
+   0,
+   18
+  ],
+  [
+   17,
+   0,
+   15
+  ],
+  [
+   -18,
+   0,
+   0
+  ],
+  [
+   -8,
+   0,
+   0
+  ],
+  [
+   8,
+   0,
+   0
+  ],
+  [
+   18,
+   0,
+   0
+  ],
+  [
+   -17,
+   0,
+   -15
+  ],
+  [
+   0,
+   0,
+   -18
+  ],
+  [
+   17,
+   0,
+   -15
+  ],
+  [
+   -20,
+   0,
+   -30
+  ],
+  [
+   0,
+   0,
+   -30
+  ],
+  [
+   20,
+   0,
+   -30
+  ]
+ ],
+ "zonas": [
+  [
+   "Praça",
+   -13,
+   13,
+   -13,
+   13
+  ],
+  [
+   "Comércio oeste",
+   -39,
+   -19,
+   -13,
+   13
+  ],
+  [
+   "Comércio leste",
+   19,
+   39,
+   -13,
+   13
+  ],
+  [
+   "Conjunto norte",
+   -39,
+   39,
+   14,
+   39
+  ],
+  [
+   "Conjunto sul",
+   -39,
+   39,
+   -39,
+   -14
+  ]
+ ]
+}

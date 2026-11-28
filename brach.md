@@ -1,10 +1,7 @@
-# Tiro: coberturas inspiradas no centro de São Paulo
+# Tiro: mapa Centro Paulista e kits do editor
 
-O editor ganha 30 peças `kcCsp...` em **Prefabs → Cobertura**:
+O mapa Centro Paulista é uma base editável para partidas de mata-mata: uma área de 80 × 80 m com praça, ruas, comércio, apartamentos e casas com escadas e janelas. Há coberturas altas e baixas, entradas pelos dois lados das construções, pontos de nascimento nas extremidades e rotas para os robôs. O mapa também tem três pontos de dominação e de queda do mecha. Cada peça pode ser movida ou removida no editor.
 
-- 15 coberturas altas: bancas fechadas de jornal, flores e livros; quiosque de café; abrigo de ônibus; tapume, parede e porta de comércio; painéis de anúncio, estação e obra; cabine, armários e caixas empilhadas.
-- 15 coberturas baixas: muretas, banco de concreto, floreiras, base de árvore, caçamba, carrinhos de pipoca, café e pastel, banca de jornais, livros, caixas, pisos e coleta de lixo.
+O PR reúne as peças dos PRs #1106, #1107 e #1108: o kit de conjunto habitacional, oito construções acessíveis e 30 coberturas inspiradas no centro de São Paulo. O guia do editor descreve as peças e suas dimensões.
 
-As peças usam materiais existentes. Corpos, painéis e cargas têm colisão para pessoas e tiros; letreiros e pequenos detalhes são visuais. O abrigo de ônibus tem frente aberta e colide no fundo e nas laterais. O guia do editor lista dimensões e alturas; a floreira redonda usa faixas de colisão que acompanham sua forma. Gire as peças de 90 em 90 graus para manter as colisões alinhadas.
-
-O pacote é independente dos PRs #1106 e #1107 e não altera mapas. Conferido com a montagem do jogo e `node --check` nos arquivos alterados e no script montado. Não abri o editor nem joguei: aparência, colisões e a cobertura efetiva em pé e agachado ainda precisam ser conferidas no jogo.
+Montagem do jogo e verificação de sintaxe com `node --check`. Aparência, colisões, rotas dos robôs, escadas, equilíbrio das posições e desempenho ainda precisam ser conferidos jogando; a suíte não foi rodada localmente.

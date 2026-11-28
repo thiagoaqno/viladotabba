@@ -16,19 +16,19 @@ function tcBrPerto() {
 }
 function tcBrUI() {
   if (TC_BR.ui) return TC_BR.ui;
-  const el = document.createElement('div'); el.id = 'tcVantagemEscolha'; el.style.cssText = 'position:fixed;right:12px;top:18%;z-index:41;display:none;width:190px;max-width:40vw;padding:9px;background:#14241bed;border:1px solid #55c780;border-radius:6px;color:#fff;font:12px/1.35 system-ui';
+  const el = document.createElement('div'); el.id = 'tcVantagemEscolha'; el.className = 'brPega brPegaVant'; el.style.display = 'none';
   document.body.appendChild(el); return TC_BR.ui = el;
 }
 function tcBrMostrar() {
   const el = tcBrUI(), item = tcBrPerto();
-  if (!item || brCaidoPerto() || mechaNear()) { el.style.display = 'none'; TC_BR.selecao = null; return; }
+  if (!item || brCaidoPerto() || mechaNear()) { if (el.style.display !== 'none') el.style.display = 'none'; TC_BR.selecao = null; return; }
   const v = TIRO_CLASSES_CONFIG.vantagens[item.perk], tem = TC_JOGO.vantagens.includes(item.perk);
-  let html = `<svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="#8affb4" stroke-width="1.6">${TC_ICONES[item.perk]}</svg><small>Vantagem · incomum</small><br><b>${tcEsc(v.nome)}</b><div>${tcEsc(v.descricao)}</div>`;
+  let html = `<svg class="brPegaImg" viewBox="0 0 24 24" fill="none" stroke="#8affb4" stroke-width="1.6">${TC_ICONES[item.perk]}</svg><div class="brPegaTexto"><b>${tcEsc(v.nome)}</b><small>Vantagem · incomum <i class="raro r2"></i></small><p>${tcEsc(v.descricao)}</p></div>`;
   if (tem) html += '<small>Você já possui esta vantagem.</small>';
   else if (TC_BR.selecao === item.id) {
     html += '<p>Qual vantagem você quer trocar?</p>' + TC_JOGO.vantagens.map((id, i) => `<button type="button" data-trocar="${i}" style="margin:2px;padding:6px;border-radius:4px;cursor:pointer">${i + 1}: ${tcEsc(TIRO_CLASSES_CONFIG.vantagens[id].nome)}</button>`).join('');
-  } else html += `<small>${inputMode() === 'touch' ? 'Toque em usar' : 'E: equipar vantagem'}</small>`;
-  if (el.innerHTML !== html) el.innerHTML = html;
+  } else html += `<div class="brPegaAcao">${inputMode() === 'touch' ? 'Toque em usar' : '<kbd>E</kbd> Equipar'}</div>`;
+  if (TC_BR.html !== html) { TC_BR.html = html; el.innerHTML = html; } // (otimização) compara com o último texto
   el.style.display = '';
 }
 function tcBrAplicar(ev) {

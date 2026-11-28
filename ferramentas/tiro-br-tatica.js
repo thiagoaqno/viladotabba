@@ -19,14 +19,17 @@ function brTatUI() {
   const root = document.createElement('div'); root.style.cssText = 'position:fixed;left:12px;top:28%;z-index:40;color:white;font:600 12px sans-serif;pointer-events:none;display:none';
   const linha = () => { const el = document.createElement('div'); el.style.cssText = 'display:flex;flex-wrap:wrap;max-width:calc(100vw - 24px);gap:4px;margin-bottom:4px;pointer-events:auto'; root.appendChild(el); return el; };
   const bolsa = linha(), pings = linha(), mala = linha();
+  // (2026-11-28) no computador a bolsa e as marcações viram teclas (a bolsa aparece embaixo, junto da vida: tiro-br-hud.js);
+  // os botões ficam só no celular. A mochila de saque sai do canto e vira o cartão de pegar, embaixo da mira.
+  root.id = 'brTatRaiz'; bolsa.id = 'brTatBolsa'; pings.id = 'brTatPings'; mala.id = 'brTatMala'; mala.classList.add('brPega');
   const cura = brTatBotao('', () => brTatUsa('cura')), placa = brTatBotao('', () => brTatUsa('colete'));
   bolsa.append(cura, placa);
   for (const [tipo, nome] of [['ir', 'Ir [Z]'], ['inimigo', 'Inimigo [X]'], ['item', 'Item [V]']]) pings.appendChild(brTatBotao(nome, () => brTatMarcar(tipo)));
   const titulo = document.createElement('span'); titulo.style.cssText = 'align-self:center;background:rgba(18,25,34,.88);padding:6px;border-radius:4px'; titulo.textContent = 'Mochila:'; mala.appendChild(titulo);
   for (const [tipo, nome] of [['ammo', 'Munição [6]'], ['cura', 'Cura [7]'], ['colete', 'Placa [8]'], ['granada', 'Granada [9]']]) mala.appendChild(brTatBotao(nome, () => brTatPedir(tipo)));
-  document.body.appendChild(root);
+  document.body.appendChild(root); document.body.appendChild(mala);
   const marca = document.createElement('div'); marca.style.cssText = 'position:fixed;z-index:39;pointer-events:none;display:none;color:white;text-shadow:0 1px 4px black;font:700 13px sans-serif;text-align:center;transform:translate(-50%,-100%)'; document.body.appendChild(marca);
-  const legenda = document.createElement('div'); legenda.style.cssText = 'display:inline-block;background:rgba(18,25,34,.88);padding:5px;color:#ffd15b;border-radius:4px'; legenda.textContent = '● Mais itens no minimapa'; root.appendChild(legenda);
+  const legenda = document.createElement('div'); legenda.style.cssText = 'display:inline-block;background:rgba(18,25,34,.88);padding:5px;color:#ffd15b;border-radius:4px'; legenda.textContent = '● Mais itens no minimapa'; legenda.id = 'brTatLegenda'; root.appendChild(legenda);
   return BR_TAT.ui = { root, pings, mala, cura, placa, marca, legenda };
 }
 function brTatUsa(tipo) {
@@ -141,7 +144,7 @@ function brTatAtualiza() {
   const tc = `Cura [4]: ${b.cura}`, tp = `Placa [5]: ${b.colete}`;
   if (ui.cura.textContent !== tc) ui.cura.textContent = tc; if (ui.placa.textContent !== tp) ui.placa.textContent = tp;
   const m = ativo && brTatMalaPerto(); ui.mala.style.display = m ? 'flex' : 'none';
-  if (m) { const t = `Mochila · cura ${m.cura} · placa ${m.colete} · granada ${m.granada}`; if (ui.mala.firstChild.textContent !== t) ui.mala.firstChild.textContent = t; }
+  if (m) { const t = `Mochila de inimigo · cura ${m.cura} · placa ${m.colete} · granada ${m.granada}`; if (ui.mala.firstChild.textContent !== t) ui.mala.firstChild.textContent = t; }
   if (BR_TAT.pedido && MATCH.time > BR_TAT.pedido) BR_TAT.pedido = false;
   const marca = BR_TAT.marcas.get('dupla');
   if (!ativo || !BR.duo || !marca || marca.ate <= MATCH.time) { ui.marca.style.display = 'none'; if (marca && marca.ate <= MATCH.time) BR_TAT.marcas.delete('dupla'); return; }

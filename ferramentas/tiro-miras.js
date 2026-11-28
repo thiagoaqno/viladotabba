@@ -4,29 +4,31 @@
    - compactas (reflex): o ponto vira um retículo próprio (campo ret: ponto, anel, chevron, cruz, anel-cruz)
      e ganham uma base que abraça o trilho, para não ficarem soltas;
    - híbridas: a mira de perto fica em cima da luneta com um pé de apoio (antes flutuava 7,5 cm acima);
-   - lunetas: cada uma com um retículo desenhado (duplex, mil-dot, escada de queda, chevron, círculo, térmica). */
+   - lunetas: cada uma com um retículo desenhado (duplex, mil-dot, escada de queda, chevron, círculo, térmica).
+   Nível mínimo (nivel: o nível da ARMA que libera, como as miras nativas: ponto 2, holográfica 8, ACOG 12): compactas de
+   4 a 13, lunetas de 6 a 18, híbridas de 15 a 22 e as térmicas por último (24 e 26). */
 const MIRAS_NOVAS = {
-  slimline: { nome: 'Fresta', tipo: 'reflex', forma: 'red', sx: 1.32, sy: 0.8, cor: 'red', ret: 'ponto', cats: ['ar', 'smg', 'shotgun'] },
-  szmini: { nome: 'Janela Curta', tipo: 'reflex', forma: 'holo', sx: 1.18, sy: 0.82, cor: 'red', ret: 'anel', cats: ['ar', 'smg', 'shotgun'] },
-  cronenred: { nome: 'Vagalume', tipo: 'reflex', forma: 'red', sx: 0.92, sy: 1.0, cor: 'green', ret: 'ponto', cats: ['ar', 'smg', 'shotgun', 'pistol'] },
-  cronenpro: { nome: 'Gota Azul', tipo: 'reflex', forma: 'red', sx: 1.06, sy: 0.85, cor: 'blue', ret: 'chevron', cats: ['ar', 'smg', 'shotgun', 'pistol'] },
-  szsigma: { nome: 'Sigma Verde', tipo: 'reflex', forma: 'holo', sx: 0.82, sy: 0.85, cor: 'green', ret: 'anel-cruz', cats: ['ar', 'smg', 'shotgun'] },
-  szminitac: { nome: 'Quadra', tipo: 'reflex', forma: 'holo', sx: 0.95, sy: 0.92, cor: 'red', ret: 'cruz', cats: ['ar', 'smg', 'shotgun'] },
-  dr582: { nome: 'Dupla 4x', tipo: 'hibrida', zoom: 4.8, cor: 'red', sx: 1, sy: 1, ret: 'chevron', cats: ['ar'] },
-  firepoint: { nome: 'Faísca 4x', tipo: 'hibrida', zoom: 4.3, cor: 'red', sx: 0.88, sy: 1.05, ret: 'mildot', cats: ['ar'] },
-  vortex90: { nome: 'Redemoinho 5x', tipo: 'hibrida', zoom: 5, cor: 'green', sx: 1.08, sy: 1.1, ret: 'circulo', cats: ['ar'] },
-  bpz40: { nome: 'Bigorna 5x', tipo: 'hibrida', zoom: 5.5, cor: 'red', sx: 1.12, sy: 1.08, ret: 'escada', cats: ['ar'] },
-  angel40: { nome: 'Anjo 4x', tipo: 'hibrida', zoom: 4.8, cor: 'red', sx: 1, sy: 1.16, ret: 'duplex', cats: ['ar'] },
-  dxscoriolis: { nome: 'Coriolis 9x', tipo: 'luneta', zoom: 9, ret: 'duplex', cats: ['sniper'] },
-  lachmann9: { nome: 'Martelo 9x', tipo: 'luneta', zoom: 9.5, ret: 'mildot', cats: ['sniper'] },
-  sox80: { nome: 'Coruja 6-11x', tipo: 'luneta', zoom: 6.6, zoom2: 11, ret: 'escada', cats: ['sniper'] },
-  ftaclocus: { nome: 'Lince 7-11x', tipo: 'luneta', zoom: 7, zoom2: 11.5, ret: 'fino', cats: ['sniper'] },
-  szheat: { nome: 'Brasa 8x', tipo: 'luneta', zoom: 8.7, ret: 'ciano', termica: true, cats: ['sniper'] },
-  ftaccharlie: { nome: 'Gavião 7x', tipo: 'luneta', zoom: 7.5, ret: 'ponto', cats: ['ar', 'sniper'] },
-  hmw20: { nome: 'Farol 8x', tipo: 'luneta', zoom: 8, ret: 'circulo', cats: ['ar', 'sniper'] },
-  luca: { nome: 'Bandeira 4-8x', tipo: 'luneta', zoom: 3.7, zoom2: 8, ret: 'chevron', cats: ['ar', 'sniper'] },
-  drexsom: { nome: 'Vulcão 7x', tipo: 'luneta', zoom: 7.5, ret: 'claro', termica: true, cats: ['ar', 'sniper'] },
-  ares: { nome: 'Lâmina 7x', tipo: 'hibrida', zoom: 7, cor: 'red', sx: 0.92, sy: 0.95, ret: 'fino', cats: ['ar'] },
+  slimline: { nome: 'Fresta', nivel: 4, desc: 'Janela larga e baixa, com um ponto vermelho simples. Quase não tapa a visão: boa para correr e atirar de perto.', tipo: 'reflex', forma: 'red', sx: 1.32, sy: 0.8, cor: 'red', ret: 'ponto', cats: ['ar', 'smg', 'shotgun'] },
+  szmini: { nome: 'Janela Curta', nivel: 7, desc: 'Janela curta com anel vermelho em volta do ponto. O anel ajuda a achar o alvo em movimento.', tipo: 'reflex', forma: 'holo', sx: 1.18, sy: 0.82, cor: 'red', ret: 'anel', cats: ['ar', 'smg', 'shotgun'] },
+  cronenred: { nome: 'Vagalume', nivel: 5, desc: 'Mira pequena de ponto verde, que funciona até na pistola. Leve e rápida de apontar.', tipo: 'reflex', forma: 'red', sx: 0.92, sy: 1.0, cor: 'green', ret: 'ponto', cats: ['ar', 'smg', 'shotgun', 'pistol'] },
+  cronenpro: { nome: 'Gota Azul', nivel: 9, desc: 'Ponto em chevron azul: a ponta de cima marca o alvo. Fácil de ler contra céu e paredes claras.', tipo: 'reflex', forma: 'red', sx: 1.06, sy: 0.85, cor: 'blue', ret: 'chevron', cats: ['ar', 'smg', 'shotgun', 'pistol'] },
+  szsigma: { nome: 'Sigma Verde', nivel: 13, desc: 'Anel verde com cruz por dentro. Mostra bem o centro a média distância.', tipo: 'reflex', forma: 'holo', sx: 0.82, sy: 0.85, cor: 'green', ret: 'anel-cruz', cats: ['ar', 'smg', 'shotgun'] },
+  szminitac: { nome: 'Quadra', nivel: 11, desc: 'Cruz vermelha fina com ponto no centro. Mais precisa que o ponto, ainda rápida.', tipo: 'reflex', forma: 'holo', sx: 0.95, sy: 0.92, cor: 'red', ret: 'cruz', cats: ['ar', 'smg', 'shotgun'] },
+  dr582: { nome: 'Dupla 4x', nivel: 17, desc: 'Híbrida 4,8x com chevron. A mira de cima resolve o combate de perto sem trocar de arma.', tipo: 'hibrida', zoom: 4.8, cor: 'red', sx: 1, sy: 1, ret: 'chevron', cats: ['ar'] },
+  firepoint: { nome: 'Faísca 4x', nivel: 15, desc: 'Híbrida 4x com mil-dots e um ponto de perto em cima (tecla B troca).', tipo: 'hibrida', zoom: 4.3, cor: 'red', sx: 0.88, sy: 1.05, ret: 'mildot', cats: ['ar'] },
+  vortex90: { nome: 'Redemoinho 5x', nivel: 20, desc: 'Híbrida 5x com círculo verde e mira de perto em cima (tecla B troca).', tipo: 'hibrida', zoom: 5, cor: 'green', sx: 1.08, sy: 1.1, ret: 'circulo', cats: ['ar'] },
+  bpz40: { nome: 'Bigorna 5x', nivel: 21, desc: 'Híbrida 5,5x com escada de queda. Pesada, mas segura o tiro longo de fuzil.', tipo: 'hibrida', zoom: 5.5, cor: 'red', sx: 1.12, sy: 1.08, ret: 'escada', cats: ['ar'] },
+  angel40: { nome: 'Anjo 4x', nivel: 19, desc: 'Híbrida 4,8x com duplex: a luneta mais alta das híbridas, para cabeça fora da cobertura.', tipo: 'hibrida', zoom: 4.8, cor: 'red', sx: 1, sy: 1.16, ret: 'duplex', cats: ['ar'] },
+  dxscoriolis: { nome: 'Coriolis 9x', nivel: 12, desc: 'Luneta 9x com retículo duplex: postes grossos levam o olho ao centro fino.', tipo: 'luneta', zoom: 9, ret: 'duplex', cats: ['sniper'] },
+  lachmann9: { nome: 'Martelo 9x', nivel: 16, desc: 'Luneta 9,5x com mil-dots: os pontos ajudam a medir a distância e a corrigir a queda.', tipo: 'luneta', zoom: 9.5, ret: 'mildot', cats: ['sniper'] },
+  sox80: { nome: 'Coruja 6-11x', nivel: 14, desc: 'Luneta de 6x a 11x (tecla B), com escada de queda abaixo do centro para tiros longos.', tipo: 'luneta', zoom: 6.6, zoom2: 11, ret: 'escada', cats: ['sniper'] },
+  ftaclocus: { nome: 'Lince 7-11x', nivel: 18, desc: 'Luneta de 7x a 11,5x (tecla B), com cruz fina e postes. A mais limpa no zoom máximo.', tipo: 'luneta', zoom: 7, zoom2: 11.5, ret: 'fino', cats: ['sniper'] },
+  szheat: { nome: 'Brasa 8x', nivel: 26, desc: 'Luneta térmica 8,7x de sniper, com retículo ciano. Acha quem está parado na sombra.', tipo: 'luneta', zoom: 8.7, ret: 'ciano', termica: true, cats: ['sniper'] },
+  ftaccharlie: { nome: 'Gavião 7x', nivel: 8, desc: 'Luneta 7x com ponto vermelho no centro. Mira limpa para quem prefere ponto a cruz.', tipo: 'luneta', zoom: 7.5, ret: 'ponto', cats: ['ar', 'sniper'] },
+  hmw20: { nome: 'Farol 8x', nivel: 10, desc: 'Luneta 8x com círculo no centro: o círculo enquadra um soldado a média distância.', tipo: 'luneta', zoom: 8, ret: 'circulo', cats: ['ar', 'sniper'] },
+  luca: { nome: 'Bandeira 4-8x', nivel: 6, desc: 'Luneta 4x que vai a 8x (tecla B). Chevron vermelho: boa transição de média para longa.', tipo: 'luneta', zoom: 3.7, zoom2: 8, ret: 'chevron', cats: ['ar', 'sniper'] },
+  drexsom: { nome: 'Vulcão 7x', nivel: 24, desc: 'Luneta térmica 7x: o calor dos soldados à vista aparece em laranja. Não vê através de parede nem de fumaça.', tipo: 'luneta', zoom: 7.5, ret: 'claro', termica: true, cats: ['ar', 'sniper'] },
+  ares: { nome: 'Lâmina 7x', nivel: 22, desc: 'Híbrida 7x com cruz fina: o maior zoom das híbridas, com mira de perto para emergência.', tipo: 'hibrida', zoom: 7, cor: 'red', sx: 0.92, sy: 0.95, ret: 'fino', cats: ['ar'] },
 };
 const MIRA_COR = { red: 0xff4236, green: 0x63f68b, blue: 0x6bc9ff };
 const MIRA_MAT = {};
@@ -35,9 +37,9 @@ const MIRA_UI = { el: null, botao: null, ret: null, estilo: null, canvas: null, 
 // As lunetas de precisão nativas eram fixas e não expunham o encaixe ao menu.
 for (const id of ['l96', 'svd', 'm82']) if (WEAPONS[id] && !WEAPONS[id].slots.includes('optic')) WEAPONS[id].slots = ['optic', ...WEAPONS[id].slots];
 for (const [id, m] of Object.entries(MIRAS_NOVAS)) {
-  ATT[id] = { id, slot: 'optic', name: m.nome, lvl: 1, fam: [...new Set(m.cats.map((c) => c === 'ar' ? 'rifle' : c))],
+  ATT[id] = { id, slot: 'optic', name: m.nome, lvl: m.nivel || 1, fam: [...new Set(m.cats.map((c) => c === 'ar' ? 'rifle' : c))],
     mods: { ads: m.tipo === 'reflex' ? 1.03 : 1.16 },
-    desc: m.tipo === 'hibrida' ? 'Mira com ampliação e ponto próximo; alterne os modos durante a partida.' : m.termica ? 'Luneta térmica: destaca o calor dos soldados visíveis.' : m.tipo === 'luneta' ? 'Luneta para disparos a distância.' : 'Mira compacta para confrontos próximos.' };
+    desc: m.desc };
 }
 {
   const compativel = attFits;

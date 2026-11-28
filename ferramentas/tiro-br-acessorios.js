@@ -63,13 +63,18 @@ function brAcIlustra(id) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 75"><rect width="100" height="75" rx="6" fill="#1d242b"/><g fill="#bcc6cc" stroke="#697881" stroke-width="1.5">${formas[grupo] || formas.mun}</g></svg>`;
   return BR_AC.desenhos[id] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }
+// (2026-11-28) o cartão de pegar fica embaixo da mira, no mesmo desenho do cartão das vantagens e da mochila
+// (classe brPega, estilo em tiro-br-hud.js); antes era uma caixa no canto direito que se confundia com o HUD.
+// O elemento da descrição faltava aqui: escrever nele dava erro a cada quadro e travava o jogo perto da peça.
 function brAcUI() {
   if (BR_AC.ui) return BR_AC.ui;
-  const el = document.createElement('div'); el.style.cssText = 'position:fixed;right:12px;top:18%;z-index:40;display:none;pointer-events:none;width:190px;max-width:40vw;padding:7px;background:rgba(15,22,28,.9);border:1px solid rgba(206,224,230,.55);border-radius:6px;color:white;font:12px/1.25 system-ui,sans-serif';
-  const img = document.createElement('img'); img.alt = ''; img.style.cssText = 'display:block;width:100%;height:70px;object-fit:contain;background:#181b14;border-radius:4px';
-  const nome = document.createElement('div'); nome.style.cssText = 'font-weight:700;margin-top:5px;overflow-wrap:anywhere';
-  const acao = document.createElement('div'); acao.style.cssText = 'color:#d0dbe0;margin-top:2px';
-  el.append(img, nome, acao); document.body.appendChild(el); return BR_AC.ui = { el, img, nome, acao };
+  const el = document.createElement('div'); el.className = 'brPega'; el.style.display = 'none';
+  const img = document.createElement('img'); img.alt = ''; img.className = 'brPegaImg';
+  const texto = document.createElement('div'); texto.className = 'brPegaTexto';
+  const nome = document.createElement('b'); const tipo = document.createElement('small'); tipo.textContent = 'Acessório';
+  const descricao = document.createElement('p'); const acao = document.createElement('div'); acao.className = 'brPegaAcao';
+  texto.append(nome, tipo, descricao); el.append(img, texto, acao); document.body.appendChild(el);
+  return BR_AC.ui = { el, img, nome, descricao, acao };
 }
 function brAcAtualiza() {
   const c = brAcPerto(), ui = brAcUI(); if (!c) { ui.el.style.display = 'none'; return; }
@@ -77,7 +82,7 @@ function brAcAtualiza() {
   const imagem = BR_AC.fotos[c.att] || brAcIlustra(c.att), nome = attName(c.att, w && (w.def.base || w.def));
   const acao = brCaidoPerto() ? 'Ação: levantar o parceiro' : i < 0 ? (!base || !attFits(base, c.att) ? `Não serve na ${base ? base.name : 'arma atual'}` : 'Sem encaixe disponível') : inputMode() === 'touch' ? `Toque em usar · ${w.def.name}` : inputMode() === 'pad' ? `Usar · ${w.def.name}` : `E: equipar na ${w.def.name}`;
   if (ui.img.getAttribute('src') !== imagem) ui.img.src = imagem;
-  if (ui.nome.textContent !== nome) ui.nome.textContent = nome; if (ui.descricao.textContent !== ATT[c.att].desc) ui.descricao.textContent = ATT[c.att].desc; if (ui.acao.textContent !== acao) ui.acao.textContent = acao;
+  if (ui.nome.textContent !== nome) ui.nome.textContent = nome; const desc = (ATT[c.att] && ATT[c.att].desc) || ''; if (ui.descricao.textContent !== desc) ui.descricao.textContent = desc; if (ui.acao.textContent !== acao) ui.acao.textContent = acao;
   ui.el.style.display = '';
 }
 function brAcConcede(e, id) {
@@ -107,7 +112,7 @@ function brAcUsar(c) {
   const fotos = thumbsStart;
   thumbsStart = function () { fotos(); brAcFotos(); };
   const passo = brUpdate;
-  brUpdate = function (dt) { passo(dt); if (BR.on && MATCH.state === 'playing') brAcAtualiza(); else if (BR_AC.ui) BR_AC.ui.el.style.display = 'none'; };
+  brUpdate = function (dt) { passo(dt); if (BR.on && MATCH.state === 'playing') { try { brAcAtualiza(); } catch (_) { if (BR_AC.ui) BR_AC.ui.el.style.display = 'none'; } } else if (BR_AC.ui) BR_AC.ui.el.style.display = 'none'; };
   const limpa = brLimpa;
   brLimpa = function () { BR_AC.pedido = 0; if (BR_AC.ui) BR_AC.ui.el.style.display = 'none'; return limpa(); };
   const usar = mechaUse;

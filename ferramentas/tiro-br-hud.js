@@ -26,6 +26,7 @@ const BRH_ARMA = { // silhuetas (viewBox 0 0 64 20), uma por tipo de arma
 function brhSvgArma(cat) { return `<svg viewBox="0 0 64 20" aria-hidden="true"><path d="${BRH_ARMA[cat] || BRH_ARMA.ar}"/></svg>`; }
 function brhCatDe(def) {
   if (!def) return 'ar';
+  if (def.id === 'muralha' || (def.base && def.base.id === 'muralha')) return 'lmg'; // a M249
   const c = (def.base && def.base.cat) || def.cat || '';
   return c === 'ar' || c === 'smg' || c === 'shotgun' || c === 'sniper' || c === 'pistol' || c === 'lmg' ? c : 'ar';
 }

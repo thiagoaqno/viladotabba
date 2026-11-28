@@ -39,10 +39,11 @@ const TIRO_CLASSES_CONFIG = {
     l96: 'sniper', svd: 'sniper', m82: 'sniper', m9: 'pistol', usp: 'pistol', glock18: 'pistol', deagle: 'pistol',
   },
   novasArmas: {
-    trinca: { nome: 'Trinca', base: 'm4', timbre: 0.92, mecanica: 1850, dano: [33, 24], alcance: [22, 55], rpm: 780, rajada: 3, intervaloRajada: 0.24, pente: 30, reserva: 120, recarga: 2.15, recargaVazia: 2.65, recuo: { v: 0.009, h: 0.004, kick: 0.025, rot: 0.038 }, mira: 0.22, movimento: 0.95, pesoLoot: 2.5 },
-    vespa: { nome: 'Vespa', base: 'vector', timbre: 1.18, mecanica: 2450, dano: [24, 13], alcance: [9, 25], rpm: 1150, pente: 22, reserva: 132, recarga: 1.8, recargaVazia: 2.2, recuo: { v: 0.011, h: 0.009, kick: 0.022, rot: 0.04 }, mira: 0.16, movimento: 1.07, pesoLoot: 2.5 },
-    bacamarte: { nome: 'Bacamarte', base: 'm1014', timbre: 0.8, mecanica: 1320, dano: [29, 6], alcance: [6, 19], rpm: 210, pente: 2, reserva: 24, recarga: 2.5, recargaVazia: 2.7, recuo: { v: 0.055, h: 0.019, kick: 0.09, rot: 0.13 }, mira: 0.24, movimento: 0.99, pesoLoot: 1.5 },
-    muralha: { nome: 'Muralha', base: 'm4', timbre: 0.84, mecanica: 1580, dano: [31, 22], alcance: [23, 60], rpm: 620, pente: 90, reserva: 180, recarga: 4.2, recargaVazia: 4.7, recuo: { v: 0.013, h: 0.006, kick: 0.035, rot: 0.05 }, mira: 0.42, movimento: 0.78, pesoLoot: 0.5 },
+    // (2026-11-28) armas reais no lugar dos nomes genéricos; os ids ficam (são o que está salvo nas classes)
+    trinca: { nome: 'M16A4', base: 'm4', timbre: 0.92, mecanica: 1850, dano: [34, 25], alcance: [25, 60], rpm: 800, rajada: 3, intervaloRajada: 0.22, pente: 30, reserva: 120, recarga: 2.3, recargaVazia: 2.8, recuo: { v: 0.009, h: 0.004, kick: 0.026, rot: 0.038 }, mira: 0.24, movimento: 0.94, pesoLoot: 2.5 },
+    vespa: { nome: 'MAC-10', base: 'vector', timbre: 1.18, mecanica: 2450, dano: [24, 13], alcance: [8, 22], rpm: 1090, pente: 30, reserva: 150, recarga: 1.9, recargaVazia: 2.3, recuo: { v: 0.012, h: 0.01, kick: 0.022, rot: 0.042 }, mira: 0.15, movimento: 1.07, pesoLoot: 2.5 },
+    bacamarte: { nome: 'Coach Gun', base: 'm1014', timbre: 0.8, mecanica: 1320, dano: [29, 6], alcance: [6, 19], rpm: 210, pente: 2, reserva: 24, recarga: 2.5, recargaVazia: 2.7, recuo: { v: 0.055, h: 0.019, kick: 0.09, rot: 0.13 }, mira: 0.24, movimento: 0.99, pesoLoot: 1.5 },
+    muralha: { nome: 'M249', base: 'm4', timbre: 0.84, mecanica: 1580, dano: [30, 22], alcance: [25, 60], rpm: 750, pente: 100, reserva: 200, recarga: 6.0, recargaVazia: 6.8, recuo: { v: 0.012, h: 0.006, kick: 0.034, rot: 0.05 }, mira: 0.45, movimento: 0.8, pesoLoot: 0.5 },
   },
 };
 

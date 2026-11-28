@@ -501,6 +501,9 @@ if (IATE_ATIVO) {
   h = troca(h, "if(!window.WebGLRenderingContext)", () => tatica + "\nif(!window.WebGLRenderingContext)", { todas: false, nome: "battle royale: tática e saque" });
   const acessorios = fs.readFileSync(path.join(__dirname, "tiro-br-acessorios.js"), "utf8");
   h = troca(h, "if(!window.WebGLRenderingContext)", () => acessorios + "\nif(!window.WebGLRenderingContext)", { todas: false, nome: "battle royale: escolher acessórios" });
+  // as animações de placa e seringa (2026-11-28)
+  const brAnim = fs.readFileSync(path.join(__dirname, "tiro-br-anim.js"), "utf8");
+  h = troca(h, "if(!window.WebGLRenderingContext)", () => brAnim + "\nif(!window.WebGLRenderingContext)", { todas: false, nome: "battle royale: animações de placa e seringa" });
   // o HUD do battle royale (2026-11-28): bússola, vivos/abates, zona, bolsa e cartão de pegar
   const brHud = fs.readFileSync(path.join(__dirname, "tiro-br-hud.js"), "utf8");
   h = troca(h, "if(!window.WebGLRenderingContext)", () => brHud + "\nif(!window.WebGLRenderingContext)", { todas: false, nome: "battle royale: HUD" });

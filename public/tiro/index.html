@@ -14073,29 +14073,31 @@ if (/[?&]editor=1\b/.test(location.search)) { const go = () => setTimeout(() => 
    - compactas (reflex): o ponto vira um retículo próprio (campo ret: ponto, anel, chevron, cruz, anel-cruz)
      e ganham uma base que abraça o trilho, para não ficarem soltas;
    - híbridas: a mira de perto fica em cima da luneta com um pé de apoio (antes flutuava 7,5 cm acima);
-   - lunetas: cada uma com um retículo desenhado (duplex, mil-dot, escada de queda, chevron, círculo, térmica). */
+   - lunetas: cada uma com um retículo desenhado (duplex, mil-dot, escada de queda, chevron, círculo, térmica).
+   Nível mínimo (nivel: o nível da ARMA que libera, como as miras nativas: ponto 2, holográfica 8, ACOG 12): compactas de
+   4 a 13, lunetas de 6 a 18, híbridas de 15 a 22 e as térmicas por último (24 e 26). */
 const MIRAS_NOVAS = {
-  slimline: { nome: 'Fresta', tipo: 'reflex', forma: 'red', sx: 1.32, sy: 0.8, cor: 'red', ret: 'ponto', cats: ['ar', 'smg', 'shotgun'] },
-  szmini: { nome: 'Janela Curta', tipo: 'reflex', forma: 'holo', sx: 1.18, sy: 0.82, cor: 'red', ret: 'anel', cats: ['ar', 'smg', 'shotgun'] },
-  cronenred: { nome: 'Vagalume', tipo: 'reflex', forma: 'red', sx: 0.92, sy: 1.0, cor: 'green', ret: 'ponto', cats: ['ar', 'smg', 'shotgun', 'pistol'] },
-  cronenpro: { nome: 'Gota Azul', tipo: 'reflex', forma: 'red', sx: 1.06, sy: 0.85, cor: 'blue', ret: 'chevron', cats: ['ar', 'smg', 'shotgun', 'pistol'] },
-  szsigma: { nome: 'Sigma Verde', tipo: 'reflex', forma: 'holo', sx: 0.82, sy: 0.85, cor: 'green', ret: 'anel-cruz', cats: ['ar', 'smg', 'shotgun'] },
-  szminitac: { nome: 'Quadra', tipo: 'reflex', forma: 'holo', sx: 0.95, sy: 0.92, cor: 'red', ret: 'cruz', cats: ['ar', 'smg', 'shotgun'] },
-  dr582: { nome: 'Dupla 4x', tipo: 'hibrida', zoom: 4.8, cor: 'red', sx: 1, sy: 1, ret: 'chevron', cats: ['ar'] },
-  firepoint: { nome: 'Faísca 4x', tipo: 'hibrida', zoom: 4.3, cor: 'red', sx: 0.88, sy: 1.05, ret: 'mildot', cats: ['ar'] },
-  vortex90: { nome: 'Redemoinho 5x', tipo: 'hibrida', zoom: 5, cor: 'green', sx: 1.08, sy: 1.1, ret: 'circulo', cats: ['ar'] },
-  bpz40: { nome: 'Bigorna 5x', tipo: 'hibrida', zoom: 5.5, cor: 'red', sx: 1.12, sy: 1.08, ret: 'escada', cats: ['ar'] },
-  angel40: { nome: 'Anjo 4x', tipo: 'hibrida', zoom: 4.8, cor: 'red', sx: 1, sy: 1.16, ret: 'duplex', cats: ['ar'] },
-  dxscoriolis: { nome: 'Coriolis 9x', tipo: 'luneta', zoom: 9, ret: 'duplex', cats: ['sniper'] },
-  lachmann9: { nome: 'Martelo 9x', tipo: 'luneta', zoom: 9.5, ret: 'mildot', cats: ['sniper'] },
-  sox80: { nome: 'Coruja 6-11x', tipo: 'luneta', zoom: 6.6, zoom2: 11, ret: 'escada', cats: ['sniper'] },
-  ftaclocus: { nome: 'Lince 7-11x', tipo: 'luneta', zoom: 7, zoom2: 11.5, ret: 'fino', cats: ['sniper'] },
-  szheat: { nome: 'Brasa 8x', tipo: 'luneta', zoom: 8.7, ret: 'ciano', termica: true, cats: ['sniper'] },
-  ftaccharlie: { nome: 'Gavião 7x', tipo: 'luneta', zoom: 7.5, ret: 'ponto', cats: ['ar', 'sniper'] },
-  hmw20: { nome: 'Farol 8x', tipo: 'luneta', zoom: 8, ret: 'circulo', cats: ['ar', 'sniper'] },
-  luca: { nome: 'Bandeira 4-8x', tipo: 'luneta', zoom: 3.7, zoom2: 8, ret: 'chevron', cats: ['ar', 'sniper'] },
-  drexsom: { nome: 'Vulcão 7x', tipo: 'luneta', zoom: 7.5, ret: 'claro', termica: true, cats: ['ar', 'sniper'] },
-  ares: { nome: 'Lâmina 7x', tipo: 'hibrida', zoom: 7, cor: 'red', sx: 0.92, sy: 0.95, ret: 'fino', cats: ['ar'] },
+  slimline: { nome: 'Fresta', nivel: 4, desc: 'Janela larga e baixa, com um ponto vermelho simples. Quase não tapa a visão: boa para correr e atirar de perto.', tipo: 'reflex', forma: 'red', sx: 1.32, sy: 0.8, cor: 'red', ret: 'ponto', cats: ['ar', 'smg', 'shotgun'] },
+  szmini: { nome: 'Janela Curta', nivel: 7, desc: 'Janela curta com anel vermelho em volta do ponto. O anel ajuda a achar o alvo em movimento.', tipo: 'reflex', forma: 'holo', sx: 1.18, sy: 0.82, cor: 'red', ret: 'anel', cats: ['ar', 'smg', 'shotgun'] },
+  cronenred: { nome: 'Vagalume', nivel: 5, desc: 'Mira pequena de ponto verde, que funciona até na pistola. Leve e rápida de apontar.', tipo: 'reflex', forma: 'red', sx: 0.92, sy: 1.0, cor: 'green', ret: 'ponto', cats: ['ar', 'smg', 'shotgun', 'pistol'] },
+  cronenpro: { nome: 'Gota Azul', nivel: 9, desc: 'Ponto em chevron azul: a ponta de cima marca o alvo. Fácil de ler contra céu e paredes claras.', tipo: 'reflex', forma: 'red', sx: 1.06, sy: 0.85, cor: 'blue', ret: 'chevron', cats: ['ar', 'smg', 'shotgun', 'pistol'] },
+  szsigma: { nome: 'Sigma Verde', nivel: 13, desc: 'Anel verde com cruz por dentro. Mostra bem o centro a média distância.', tipo: 'reflex', forma: 'holo', sx: 0.82, sy: 0.85, cor: 'green', ret: 'anel-cruz', cats: ['ar', 'smg', 'shotgun'] },
+  szminitac: { nome: 'Quadra', nivel: 11, desc: 'Cruz vermelha fina com ponto no centro. Mais precisa que o ponto, ainda rápida.', tipo: 'reflex', forma: 'holo', sx: 0.95, sy: 0.92, cor: 'red', ret: 'cruz', cats: ['ar', 'smg', 'shotgun'] },
+  dr582: { nome: 'Dupla 4x', nivel: 17, desc: 'Híbrida 4,8x com chevron. A mira de cima resolve o combate de perto sem trocar de arma.', tipo: 'hibrida', zoom: 4.8, cor: 'red', sx: 1, sy: 1, ret: 'chevron', cats: ['ar'] },
+  firepoint: { nome: 'Faísca 4x', nivel: 15, desc: 'Híbrida 4x com mil-dots e um ponto de perto em cima (tecla B troca).', tipo: 'hibrida', zoom: 4.3, cor: 'red', sx: 0.88, sy: 1.05, ret: 'mildot', cats: ['ar'] },
+  vortex90: { nome: 'Redemoinho 5x', nivel: 20, desc: 'Híbrida 5x com círculo verde e mira de perto em cima (tecla B troca).', tipo: 'hibrida', zoom: 5, cor: 'green', sx: 1.08, sy: 1.1, ret: 'circulo', cats: ['ar'] },
+  bpz40: { nome: 'Bigorna 5x', nivel: 21, desc: 'Híbrida 5,5x com escada de queda. Pesada, mas segura o tiro longo de fuzil.', tipo: 'hibrida', zoom: 5.5, cor: 'red', sx: 1.12, sy: 1.08, ret: 'escada', cats: ['ar'] },
+  angel40: { nome: 'Anjo 4x', nivel: 19, desc: 'Híbrida 4,8x com duplex: a luneta mais alta das híbridas, para cabeça fora da cobertura.', tipo: 'hibrida', zoom: 4.8, cor: 'red', sx: 1, sy: 1.16, ret: 'duplex', cats: ['ar'] },
+  dxscoriolis: { nome: 'Coriolis 9x', nivel: 12, desc: 'Luneta 9x com retículo duplex: postes grossos levam o olho ao centro fino.', tipo: 'luneta', zoom: 9, ret: 'duplex', cats: ['sniper'] },
+  lachmann9: { nome: 'Martelo 9x', nivel: 16, desc: 'Luneta 9,5x com mil-dots: os pontos ajudam a medir a distância e a corrigir a queda.', tipo: 'luneta', zoom: 9.5, ret: 'mildot', cats: ['sniper'] },
+  sox80: { nome: 'Coruja 6-11x', nivel: 14, desc: 'Luneta de 6x a 11x (tecla B), com escada de queda abaixo do centro para tiros longos.', tipo: 'luneta', zoom: 6.6, zoom2: 11, ret: 'escada', cats: ['sniper'] },
+  ftaclocus: { nome: 'Lince 7-11x', nivel: 18, desc: 'Luneta de 7x a 11,5x (tecla B), com cruz fina e postes. A mais limpa no zoom máximo.', tipo: 'luneta', zoom: 7, zoom2: 11.5, ret: 'fino', cats: ['sniper'] },
+  szheat: { nome: 'Brasa 8x', nivel: 26, desc: 'Luneta térmica 8,7x de sniper, com retículo ciano. Acha quem está parado na sombra.', tipo: 'luneta', zoom: 8.7, ret: 'ciano', termica: true, cats: ['sniper'] },
+  ftaccharlie: { nome: 'Gavião 7x', nivel: 8, desc: 'Luneta 7x com ponto vermelho no centro. Mira limpa para quem prefere ponto a cruz.', tipo: 'luneta', zoom: 7.5, ret: 'ponto', cats: ['ar', 'sniper'] },
+  hmw20: { nome: 'Farol 8x', nivel: 10, desc: 'Luneta 8x com círculo no centro: o círculo enquadra um soldado a média distância.', tipo: 'luneta', zoom: 8, ret: 'circulo', cats: ['ar', 'sniper'] },
+  luca: { nome: 'Bandeira 4-8x', nivel: 6, desc: 'Luneta 4x que vai a 8x (tecla B). Chevron vermelho: boa transição de média para longa.', tipo: 'luneta', zoom: 3.7, zoom2: 8, ret: 'chevron', cats: ['ar', 'sniper'] },
+  drexsom: { nome: 'Vulcão 7x', nivel: 24, desc: 'Luneta térmica 7x: o calor dos soldados à vista aparece em laranja. Não vê através de parede nem de fumaça.', tipo: 'luneta', zoom: 7.5, ret: 'claro', termica: true, cats: ['ar', 'sniper'] },
+  ares: { nome: 'Lâmina 7x', nivel: 22, desc: 'Híbrida 7x com cruz fina: o maior zoom das híbridas, com mira de perto para emergência.', tipo: 'hibrida', zoom: 7, cor: 'red', sx: 0.92, sy: 0.95, ret: 'fino', cats: ['ar'] },
 };
 const MIRA_COR = { red: 0xff4236, green: 0x63f68b, blue: 0x6bc9ff };
 const MIRA_MAT = {};
@@ -14104,9 +14106,9 @@ const MIRA_UI = { el: null, botao: null, ret: null, estilo: null, canvas: null, 
 // As lunetas de precisão nativas eram fixas e não expunham o encaixe ao menu.
 for (const id of ['l96', 'svd', 'm82']) if (WEAPONS[id] && !WEAPONS[id].slots.includes('optic')) WEAPONS[id].slots = ['optic', ...WEAPONS[id].slots];
 for (const [id, m] of Object.entries(MIRAS_NOVAS)) {
-  ATT[id] = { id, slot: 'optic', name: m.nome, lvl: 1, fam: [...new Set(m.cats.map((c) => c === 'ar' ? 'rifle' : c))],
+  ATT[id] = { id, slot: 'optic', name: m.nome, lvl: m.nivel || 1, fam: [...new Set(m.cats.map((c) => c === 'ar' ? 'rifle' : c))],
     mods: { ads: m.tipo === 'reflex' ? 1.03 : 1.16 },
-    desc: m.tipo === 'hibrida' ? 'Mira com ampliação e ponto próximo; alterne os modos durante a partida.' : m.termica ? 'Luneta térmica: destaca o calor dos soldados visíveis.' : m.tipo === 'luneta' ? 'Luneta para disparos a distância.' : 'Mira compacta para confrontos próximos.' };
+    desc: m.desc };
 }
 {
   const compativel = attFits;
@@ -15632,23 +15634,64 @@ function brMotoPasso(dt) {
    partida. No airdrop: a Barrett e a possibilidade de escolher um layout seu. A Barrett, por ser MUITO META, só no airdrop").
    Entra no jogo montado por ferramentas/tiro-frontline.js depois das motos, no mesmo script.
    - a cada BR_AIR.cada s de partida (o relógio da zona, o mesmo em todo o salão) cai uma caixa num ponto de chão sorteado dentro da
-     zona que vem (a semente é a do salão: todo mundo vê a caixa no mesmo lugar). Ela desce de paraquedas de BR_AIR.alto m, com um
-     facho de luz até o céu e um quadrado amarelo no minimapa; um aviso na tela diz que está caindo;
+     zona que vem (o anfitrião sorteia e avisa os outros). Ela desce de paraquedas de BR_AIR.alto m, com fumaça vermelha
+     e um quadrado vermelho no minimapa; um aviso na tela diz que está caindo;
    - no chão, ao lado da caixa, fica uma Barrett M82 (a única do mapa: BR_ARMAS não tem mais ela). Como as outras armas do chão,
      não vai pela rede: quem pega primeiro na sua tela leva;
    - na caixa, a tecla de usar (E; no tablet, o botão Ramasser) dá o SEU LAYOUT: as armas e as granadas da classe escolhida (troque a
      classe no menu de pausa antes de pegar). Cada pessoa pega o seu uma vez por caixa. */
-const BR_AIR = { cada: 150, alto: 85, desce: 7, raio: 2.3, lista: [], n: 0, geo: null };
+/* (2026-11-28, o Thiago: "hoje ele cai sempre no mesmo lugar... o marcador dele deve ser uma fumaça vermelha")
+   - o lugar: a semente do salão é a mesma em toda partida da mesma sala (código + mapa), então a caixa caía sempre igual.
+     Agora quem sorteia é o anfitrião (ou esta máquina, fora do online), com sorteio de verdade, num ponto qualquer de chão
+     com céu aberto dentro da zona que vem, longe das caixas anteriores; ele manda { k: 'airNovo', n, x, z } e os outros
+     criam a caixa ali;
+   - o marcador: no lugar do facho de luz amarelo, uma coluna de fumaça vermelha que sobe da caixa (caindo e no chão);
+     no minimapa o quadrado ficou vermelho. */
+const BR_AIR = { cada: 150, alto: 85, desce: 7, raio: 2.3, lista: [], n: 0, geo: null, fumTex: null, longe: 30 };
 
-function brAirPonto(n) {
-  const z = BR.z, rnd = brRng((BR.semente || 1) ^ Math.imul(n + 1, 0x9e3779b1));
-  const A = z ? z.alvo : null, L = spawnField().filter(([x, zz]) => !A || brDentroZ(A, x, zz, 0.8));
-  const P = L.length ? L : spawnField();
-  if (!P.length) return [0, 0];
-  return P[Math.floor(rnd() * P.length)];
+function brAirPonto() {
+  const z = BR.z, A = z ? z.alvo : null, ceu = (x, zz) => { const y = gy0(x, zz); return Math.abs(groundHeight(x, zz, y + BR_AIR.alto, 0.6) - y) < 0.6; };
+  const longe = (x, zz) => BR_AIR.lista.every((a) => hyp(a.x - x, a.z - zz) > BR_AIR.longe);
+  if (A && A.r > 4) {
+    for (let k = 0; k < 60; k++) {
+      const ang = Math.random() * TAU, r = Math.sqrt(Math.random()) * A.r * 0.8, x = A.x + Math.cos(ang) * r, zz = A.z + Math.sin(ang) * r;
+      if (Number.isFinite(gy0(x, zz)) && ceu(x, zz) && (k > 40 || longe(x, zz))) return [x, zz];
+    }
+  }
+  const L = spawnField().filter(([x, zz]) => (!A || brDentroZ(A, x, zz, 0.8)) && longe(x, zz)), P = L.length ? L : spawnField();
+  return P.length ? P[Math.floor(Math.random() * P.length)] : [0, 0];
 }
-function brAirNovo(n) {
-  const [x, z] = brAirPonto(n), chao = groundHeight(x, z, gy0(x, z) + 200, 0.6);
+function brAirFumTex() {
+  if (BR_AIR.fumTex) return BR_AIR.fumTex;
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  return BR_AIR.fumTex = new THREE.CanvasTexture(c);
+}
+// a fumaça: bolas que nascem na caixa, sobem, crescem e somem; as mais velhas voltam para baixo (sempre as mesmas 18 bolas)
+const BR_AIR_FUM = { n: 18, vida: 7, sobe: 4.5 };
+function brAirFumaca(a) {
+  a.fum = [];
+  for (let k = 0; k < BR_AIR_FUM.n; k++) {
+    const m = new THREE.SpriteMaterial({ map: brAirFumTex(), color: 0xd8282a, transparent: true, depthWrite: false, opacity: 0 });
+    const sp = new THREE.Sprite(m); sp.frustumCulled = false; scene.add(sp);
+    a.fum.push({ sp, t: k * BR_AIR_FUM.vida / BR_AIR_FUM.n, dx: 0, dz: 0 });
+  }
+}
+function brAirFumPasso(a, dt) {
+  if (!a.fum) return;
+  const p = a.g.position, vento = 0.6;
+  for (const b of a.fum) {
+    b.t += dt; if (b.t >= BR_AIR_FUM.vida) { b.t -= BR_AIR_FUM.vida; b.dx = (Math.random() - 0.5) * 0.6; b.dz = (Math.random() - 0.5) * 0.6; }
+    const u = b.t / BR_AIR_FUM.vida, alto = u * BR_AIR_FUM.vida * BR_AIR_FUM.sobe;
+    b.sp.position.set(p.x + b.dx + u * vento * 6, p.y + 1 + alto, p.z + b.dz + u * vento * 3);
+    const tam = 1.4 + u * 7; b.sp.scale.set(tam, tam, 1);
+    b.sp.material.opacity = Math.min(1, u * 8) * (1 - u) * 0.85;
+  }
+}
+function brAirNovo(n, px, pz) {
+  if (BR_AIR.lista.some((a) => a.n === n)) return null;
+  const [x, z] = px === undefined ? brAirPonto() : [px, pz], chao = groundHeight(x, z, gy0(x, z) + 200, 0.6);
   const g = new THREE.Group();
   const caixa = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.95, 1.3), new THREE.MeshStandardMaterial({ color: 0x5a6b2e, roughness: 0.7, metalness: 0.2 }));
   caixa.position.y = 0.475; caixa.castShadow = true; g.add(caixa);
@@ -15656,12 +15699,11 @@ function brAirNovo(n) {
   faixa.position.y = 0.6; g.add(faixa);
   const para = new THREE.Mesh(new THREE.SphereGeometry(2.4, 16, 6, 0, TAU, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xe8e2d0, roughness: 0.8, side: THREE.DoubleSide }));
   para.scale.y = 0.55; para.position.y = 4.2; g.add(para);
-  const luz = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 160, 8, 1, true), new THREE.MeshBasicMaterial({ color: 0xffc040, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
-  luz.position.y = 80; luz.frustumCulled = false; g.add(luz);
   g.position.set(x, chao + BR_AIR.alto, z); scene.add(g);
-  const a = { n, x, z, chao, g, para, luz, pousou: false, pegou: false };
-  BR_AIR.lista.push(a);
-  hudMsg('Airdrop caindo! Barrett e o seu layout (quadrado amarelo no minimapa)', 'xp', 4.5);
+  const a = { n, x, z, chao, g, para, pousou: false, pegou: false };
+  BR_AIR.lista.push(a); brAirFumaca(a);
+  if (MATCH.online && brMotoHost()) netEvent({ k: 'airNovo', n, x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100 }, PL.ent);
+  hudMsg('Airdrop caindo! Siga a fumaça vermelha (quadrado vermelho no minimapa)', 'xp', 4.5);
   return a;
 }
 function brAirPousar(a) {
@@ -15670,12 +15712,14 @@ function brAirPousar(a) {
   const q = new THREE.Quaternion().setFromAxisAngle(UP, (a.n * 1.7) % TAU);
   dropWeapon(def, def.mag, def.mag * 3, new V3(a.x + 1.4, a.chao + 0.6, a.z), q, new V3(0, 0.2, 0));
 }
-function brAirLimpa() { for (const a of BR_AIR.lista) scene.remove(a.g); BR_AIR.lista = []; BR_AIR.n = 0; }
+function brAirLimpa() { for (const a of BR_AIR.lista) { scene.remove(a.g); for (const b of a.fum || []) { scene.remove(b.sp); b.sp.material.dispose(); } } BR_AIR.lista = []; BR_AIR.n = 0; }
 function brAirPasso(dt) {
   if (!BR.on || MATCH.state !== 'playing' || !BR.plano) return;
   const t = Math.max(0, BR.T0 - MATCH.timeLeft), deve = Math.floor(t / BR_AIR.cada);
-  while (BR_AIR.n < deve) { BR_AIR.n++; brAirNovo(BR_AIR.n); }
+  // quem sorteia é o anfitrião; os outros esperam o airNovo dele
+  if (!MATCH.online || brMotoHost()) while (BR_AIR.n < deve) { BR_AIR.n++; brAirNovo(BR_AIR.n); }
   for (const a of BR_AIR.lista) {
+    brAirFumPasso(a, dt);
     if (a.pousou) continue;
     a.g.position.y = Math.max(a.chao, a.g.position.y - BR_AIR.desce * dt);
     if (a.g.position.y <= a.chao + 0.01) brAirPousar(a);
@@ -15700,7 +15744,7 @@ function brAirPegar(a) {
 function brAirMinimapa(g, s) {
   for (const a of BR_AIR.lista) {
     if (!a.pousou && Math.floor(MATCH.time * 3) % 2) continue;
-    g.save(); g.fillStyle = a.pegou ? 'rgba(240,176,32,0.45)' : '#f0b020'; g.strokeStyle = 'rgba(0,0,0,0.8)'; g.lineWidth = 1.2;
+    g.save(); g.fillStyle = a.pegou ? 'rgba(216,40,42,0.45)' : '#d8282a'; g.strokeStyle = 'rgba(0,0,0,0.8)'; g.lineWidth = 1.2;
     g.fillRect(a.x * s - 4.5, a.z * s - 4.5, 9, 9); g.strokeRect(a.x * s - 4.5, a.z * s - 4.5, 9, 9); g.restore();
   }
 }
@@ -15719,6 +15763,13 @@ function brAirMinimapa(g, s) {
   mechaUse = function () { const a = brAirPerto(); if (a) { brAirPegar(a); return true; } return uso0(); };
   const perto0 = mechaNear;
   mechaNear = function () { return perto0() || brAirPerto() || null; };
+  const rede0 = netEventIn;
+  netEventIn = function (e, ev) {
+    if (!ev || ev.k !== 'airNovo') return rede0(e, ev);
+    if (BR.on && !brMotoHost() && e && netIdOf(e) === NET.hostId && Number.isFinite(ev.x) && Number.isFinite(ev.z) && Number.isInteger(ev.n)) {
+      BR_AIR.n = Math.max(BR_AIR.n, ev.n); brAirNovo(ev.n, ev.x, ev.z);
+    }
+  };
   const aviso0 = mechaPrompt;
   mechaPrompt = function () { if (brAirPerto()) return `${actGlyph('use')} Pegar o seu layout (airdrop)`; return aviso0(); };
 }
@@ -16873,6 +16924,98 @@ function tcBrUsar(item) {
     const b = ev.target.closest && ev.target.closest('#tcVantagemEscolha [data-trocar]');
     if (!b || !TC_BR.selecao) return; const item = tcBrPerto(), id = TC_JOGO.vantagens[+b.dataset.trocar]; if (item && id) tcBrPedir(item, id);
   });
+}
+
+/* Animações de usar placa e seringa no battle royale (2026-11-28, o Thiago: "preciso de uma animação pra placas e uso
+   de seringa de vida"). Entra no jogo montado por ferramentas/tiro-frontline.js depois dos outros módulos do BR.
+   - os objetos ficam na cena da arma em primeira pessoa (vmScene, coordenadas da câmera), então nunca entram na parede;
+   - enquanto anima, a arma abaixa (VM.lowerTarget) e volta no fim;
+   - placa: agora leva BR_ANIM.placa s (antes era na hora). A placa sobe, é encaixada no peito e o colete enche no fim;
+     atirar, cair ou morrer cancela e a placa volta para a bolsa;
+   - seringa: o tempo e o cancelamento são os da cura (TC_JOGO.cura, ferramentas/tiro-classes/jogo.js); aqui só o desenho:
+     ela sobe, vira a agulha para baixo, espeta e o êmbolo desce até o fim. */
+const BR_ANIM = { placa: 1.5, obj: null, tipo: '', t: 0, dur: 1, fimCb: null, tiro: 0, placaM: null, seringaM: null, liquido: null, embolo: null };
+function brAnimModelos() {
+  if (BR_ANIM.obj) return;
+  const raiz = new THREE.Group(); raiz.visible = false; vmScene.add(raiz); BR_ANIM.obj = raiz;
+  const std = (cor, extra) => new THREE.MeshStandardMaterial(Object.assign({ color: cor, roughness: 0.7, metalness: 0.1 }, extra || {}));
+  // placa: chapa de cerâmica escura com borda de borracha e alça
+  const placa = new THREE.Group();
+  const chapa = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.26, 0.022), std(0x3b4046, { roughness: 0.55 })); placa.add(chapa);
+  const borda = new THREE.Mesh(new THREE.BoxGeometry(0.212, 0.272, 0.014), std(0x16181b)); borda.position.z = -0.006; placa.add(borda);
+  const faixa = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.03, 0.024), std(0xc9a23a, { roughness: 0.5 })); faixa.position.y = 0.07; placa.add(faixa);
+  const alca = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.018, 0.03), std(0x16181b)); alca.position.set(0, -0.135, 0.01); placa.add(alca);
+  raiz.add(placa); BR_ANIM.placaM = placa;
+  // seringa: corpo transparente com líquido vermelho, êmbolo, agulha e asas
+  const ser = new THREE.Group();
+  const corpo = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.14, 14, 1, true), std(0xe8eef2, { transparent: true, opacity: 0.35, roughness: 0.15 })); ser.add(corpo);
+  const liq = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 1, 12), new THREE.MeshStandardMaterial({ color: 0xd8282a, emissive: 0x5a0808, roughness: 0.3 }));
+  ser.add(liq); BR_ANIM.liquido = liq;
+  const emb = new THREE.Group();
+  const haste = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.13, 6), std(0xdedede)); haste.position.y = 0.065; emb.add(haste);
+  const botao = new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.019, 0.006, 14), std(0xdedede)); botao.position.y = 0.13; emb.add(botao);
+  ser.add(emb); BR_ANIM.embolo = emb;
+  const asa = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.005, 0.02), std(0xdedede)); asa.position.y = 0.07; ser.add(asa);
+  const bico = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.012, 0.016, 10), std(0xdedede)); bico.position.y = -0.078; ser.add(bico);
+  const agulha = new THREE.Mesh(new THREE.CylinderGeometry(0.0012, 0.0012, 0.05, 5), std(0xc0c4c8, { metalness: 0.9, roughness: 0.2 })); agulha.position.y = -0.11; ser.add(agulha);
+  raiz.add(ser); BR_ANIM.seringaM = ser;
+}
+const brAnimSuave = (u) => u * u * (3 - 2 * u);
+function brAnimInicia(tipo, dur, fimCb) {
+  brAnimModelos();
+  Object.assign(BR_ANIM, { tipo, t: 0, dur: Math.max(0.3, dur), fimCb, tiro: PL.ent.lastShotT });
+  BR_ANIM.obj.visible = true; BR_ANIM.placaM.visible = tipo === 'colete'; BR_ANIM.seringaM.visible = tipo === 'cura';
+  VM.lowerTarget = 1;
+}
+function brAnimPara(ok) {
+  if (!BR_ANIM.tipo) return;
+  const cb = BR_ANIM.fimCb; BR_ANIM.tipo = ''; BR_ANIM.fimCb = null; BR_ANIM.obj.visible = false;
+  const semArma = typeof TC_JOGO !== 'undefined' && TC_JOGO.semArma && !BR.on;
+  VM.lowerTarget = semArma ? 1 : 0;
+  if (ok && cb) cb();
+}
+function brAnimPasso(dt) {
+  // a seringa segue a cura (o tempo, o fim e o cancelamento são de lá)
+  const cura = typeof TC_JOGO !== 'undefined' ? TC_JOGO.cura : null;
+  if (cura && !BR_ANIM.tipo) brAnimInicia('cura', cura.fim - MATCH.time, null);
+  if (BR_ANIM.tipo === 'cura' && !cura) brAnimPara(false);
+  if (!BR_ANIM.tipo) return;
+  const e = PL.ent;
+  if (BR_ANIM.tipo === 'colete' && (!BR.on || MATCH.state !== 'playing' || !e.alive || e.brCaido || e.lastShotT !== BR_ANIM.tiro || (typeof brTatPode === 'function' && !brTatPode()))) {
+    hudMsg('Placa cancelada', 'neutral', 1.2); brAnimPara(false); return;
+  }
+  BR_ANIM.t += dt; const u = Math.min(1, BR_ANIM.t / BR_ANIM.dur);
+  if (BR_ANIM.tipo === 'colete') {
+    // sobe (0-0,3), segura olhando (0,3-0,7), encaixa no peito: desce e vem para a câmera (0,7-1)
+    const P = BR_ANIM.placaM, a = brAnimSuave(Math.min(1, u / 0.3)), b = brAnimSuave(Math.max(0, (u - 0.7) / 0.3));
+    P.position.set(0.02 - 0.02 * b, -0.42 + 0.3 * a - 0.2 * b, -0.42 + 0.18 * b);
+    P.rotation.set(-0.5 + 0.38 * a + 0.9 * b, 0.25 - 0.25 * a, 0.18 - 0.18 * a);
+    if (u >= 1) brAnimPara(true);
+  } else {
+    // sobe (0-0,25), vira a agulha para baixo (0,25-0,4), espeta (0,4-0,5), o êmbolo desce (0,5-0,9), sai (0,9-1)
+    const S = BR_ANIM.seringaM, a = brAnimSuave(Math.min(1, u / 0.25)), v = brAnimSuave(Math.min(1, Math.max(0, (u - 0.25) / 0.15)));
+    const esp = brAnimSuave(Math.min(1, Math.max(0, (u - 0.4) / 0.1))), emp = Math.min(1, Math.max(0, (u - 0.5) / 0.4)), sai = brAnimSuave(Math.max(0, (u - 0.9) / 0.1));
+    S.position.set(0.09 - 0.05 * v, -0.34 + 0.24 * a - 0.05 * esp - 0.25 * sai, -0.32);
+    S.rotation.set(0.2 * v, 0, -1.25 + 0.95 * v);
+    const cheio = 1 - emp, alt = 0.12 * Math.max(0.02, cheio);
+    BR_ANIM.liquido.scale.y = alt; BR_ANIM.liquido.position.y = -0.065 + alt / 2;
+    BR_ANIM.embolo.position.y = -0.003 - 0.115 * emp + 0.07;
+  }
+}
+{
+  // placa com tempo: o desconto da bolsa e o colete acontecem no fim da animação
+  const usa0 = brTatUsa;
+  brTatUsa = function (tipo) {
+    if (tipo !== 'colete') return usa0(tipo);
+    const e = PL.ent, b = e.brBolsa;
+    if (BR_ANIM.tipo || (typeof brTatPode === 'function' && !brTatPode()) || !b || !b.colete) return usa0(tipo);
+    if ((e.brColete || 0) >= BR_CAIXAS.colete.max) return usa0(tipo); // "Colete cheio" sai de lá
+    brAnimInicia('colete', BR_ANIM.placa, () => usa0('colete'));
+  };
+  const hud0 = updateHud;
+  updateHud = function (dt, ...resto) { const r = hud0(dt, ...resto); try { brAnimPasso(typeof dt === 'number' ? dt : 1 / 60); } catch (_) { /* a animação nunca derruba o jogo */ } return r; };
+  const limpa0 = brLimpa;
+  brLimpa = function () { brAnimPara(false); return limpa0(); };
 }
 
 /* HUD do battle royale e dos outros modos (2026-11-28, pelas referências do Thiago).

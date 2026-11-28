@@ -1,21 +1,12 @@
-# Tiro: mais armas no BR (várias por construção grande) e vegetação e covers no Danger Zone
+# Tiro: marcações, espólios e suprimentos no Battle Royale
 
-Pedido do Thiago: "no Danger Zone construções grandes devem ter mais de uma arma dentro. Inclusive eu coloquei algumas construções do aeroporto... é um mapa bem completo. Espalhe mais armas nele e alguns elementos... como vegetação, covers etc."
+O Battle Royale ganha quatro recursos para ajudar nas decisões durante a partida, na Favela Grande e no Danger Zone:
 
-**Armas por construção** (`ferramentas/tiro-br.js`: `brLootGrupos`, `brLoot`; vale para os dois mapas do BR):
-- antes eram até 30 armas no mapa, cada uma a 6 m das outras, então um galpão grande ficava com uma só;
-- agora os pontos de dentro (com teto e paredes, ou em laje) se juntam por construção: os vizinhos no mesmo piso são o mesmo cômodo, galpão ou laje;
-- cada construção ganha **uma arma a cada 35 m² de piso**, de 1 a 6, nos pontos mais afastados entre si, com o máximo de 110 no mapa. Por exemplo, uma casa pequena fica com 1 e um mercado ou terminal com várias;
-- as dos módulos continuam (uma no meio de cada um) e não se repetem no mesmo módulo;
-- as granadas e peças de arma, que ficam ao lado da metade dos lugares das armas, também aumentam;
-- o limite de armas no chão subiu para 260.
+- **Marcação em dupla:** Z marca um destino, X marca perigo e V marca um item na direção da mira. No tablet, os três botões fazem o mesmo. A marca fica no local apontado e aparece para a dupla na tela e no minimapa; não acompanha inimigos.
+- **Mochila de espólios:** quem é eliminado deixa uma mochila com munição de reserva, curas, placas e granadas que carregava. A arma continua caindo no chão com o carregador. Perto da mochila, os botões ou as teclas 6 a 9 pegam cada tipo de item. No salão, o anfitrião decide cada retirada para evitar que dois jogadores levem o mesmo item.
+- **Locais com mais itens:** até três regiões com construções e armas recebem mais curas e placas e aparecem como pontos amarelos no minimapa. A escolha usa os pontos de armas do próprio mapa, sem editar as construções.
+- **Curas e placas guardadas:** o jogador recolhe os itens para a bolsa e decide quando usar, pelas teclas 4 e 5 ou pelos botões na tela. Robôs continuam usando os itens quando os recolhem.
 
-**Danger Zone** (`ferramentas/tiro-mapas/editor/danger-zone.json`): 125 peças novas, em lugares livres, longe das construções e dos nascimentos, e em chão plano, no piso do relevo:
-- **70 de vegetação:** arbustos, bananeiras, árvores de canteiro e de praça, árvores de pomar;
-- **55 covers:** sacos de areia (altos e baixos), sacos de cimento, barreiras jersey e de água, tambores, muros quebrados, paletes, pneus e manilhas.
+A bolsa tem limite de três curas e três placas. Uma mochila preserva os itens que não cabem; granadas continuam limitadas a um tipo por vez. O retorno da dupla começa sem os itens deixados na eliminação.
 
-As peças novas aparecem no editor como as outras e dá para mover ou apagar qualquer uma.
-
-Conferido só com `node --check` (o arquivo e o script do jogo montado); não joguei.
-
-🤖 Generated with [Claude Code](https://claude.com/claude-code)
+Conferência: montagem do jogo e `node --check` nos arquivos alterados e no script montado. Não joguei a partida; o funcionamento em tablet e salão ainda precisa ser conferido jogando.

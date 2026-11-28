@@ -23,7 +23,7 @@ function tcAlternar(c, campo, id) {
   if (i >= 0) lista.splice(i, 1); else lista.push(id);
 }
 function tcNomeArma(id) {
-  const nomes = { trinca: 'M16A4', vespa: 'MAC-10', bacamarte: 'Coach Gun', muralha: 'M249' };
+  const nomes = { trinca: 'M16A4', vespa: 'MAC-10', bacamarte: 'Coach Gun', muralha: 'M249', hk416: 'HK416', g36: 'G36', python: 'Python .357' };
   return WEAPONS[id] ? WEAPONS[id].name : nomes[id] || id;
 }
 function tcBotaoItem(campo, id, d, ativa) {

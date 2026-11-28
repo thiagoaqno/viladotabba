@@ -3089,3 +3089,189 @@ PF.kcRuaCarrinhoReciclagem = () => prefab('kcRuaCarrinhoReciclagem', (M) => {
   kcRuaB(M, 'cardboard', [0.69, 0.55, 0.38], 0.05, 1.05, 0.85, 1.4, -0.48, 0.48, 'wood');
   M.cls = 1; M.color([0.22, 0.24, 0.23]); for (const [x, y] of [[-0.6, 1.55], [0.6, 1.4]]) M.boxB('rubber', x - 0.025, x + 0.025, y, y + 0.03, -0.48, 0.48); M.cls = 0;
 });
+
+/* ---------- conjunto habitacional e comércio de bairro ----------
+   Origem no centro inferior; entradas voltadas para +z. Construções têm
+   aberturas reais e paredes segmentadas, para não bloquear portas e janelas. */
+const KC_HAB = { parede: [0.78, 0.77, 0.71], concreto: [0.6, 0.61, 0.59], escuro: [0.28, 0.3, 0.3], verde: [0.32, 0.53, 0.39], madeira: [0.56, 0.42, 0.3], azul: [0.28, 0.43, 0.6] };
+kcTex(['kcHabBlocoPassagem', 'kcHabBlocoPiloti', 'kcHabMercadinho', 'kcHabPadaria', 'kcHabBarbearia', 'kcHabOficina', 'kcHabLavanderia'], ['plaster', 'plaster2', 'concrete', 'wood', 'paint']);
+kcTex(['kcHabMuretaBaixa', 'kcHabMuretaAlta', 'kcHabMuretaQuina', 'kcHabBancoDuplo', 'kcHabTanques'], ['plaster2', 'concrete', 'brick']);
+kcTex(['kcHabFloreira'], ['plaster2', 'concrete', 'dirt', 'lawn']);
+kcTex(['kcHabLixeira', 'kcHabBotijoes'], ['brick', 'steel', 'plastic']);
+kcTex(['kcHabBalcao', 'kcHabCaixas'], ['wood', 'paintwood', 'boards']);
+
+function kcHabB(M, mat, cor, x0, x1, y0, y1, z0, z1, tipo = 'concrete') { kcBloco(M, mat, cor, x0, x1, y0, y1, z0, z1, tipo); }
+function kcHabParede(M, eixo, d0, d1, a0, a1, y0, y1, v = [], cor = KC_HAB.parede) {
+  M.color(cor); kcParede(M, 'plaster2', eixo, d0, d1, a0, a1, y0, y1, v);
+}
+function kcHabPlaca(M, texto, x0, x1, y, z, cor) {
+  const c = M.cls; M.cls = 1; M.color(cor); M.boxB('paint', x0, x1, y, y + 0.42, z, z + 0.06);
+  kcCidTexto(M, texto, (x0 + x1) / 2, y + 0.07, z + 0.061, x1 - x0 - 0.2, 0.28); M.cls = c;
+}
+// Sala com porta na frente e saída nos fundos. Vitrines são quebráveis.
+function kcHabSala(M, nome, X, Z, cor, placa) {
+  KC_VIDROS[nome] = []; M.local(1);
+  kcHabParede(M, 'x', Z - 0.15, Z, -X, X, 0, 2.8, [[-X + 0.3, -1.2, 0.85, 2.25], [-0.85, 0.85, 0, 2.25], [1.2, X - 0.3, 0.85, 2.25]], cor);
+  kcCidVidro(nome, -X + 0.3, -1.2, 0.85, 1.4, Z - 0.075); kcCidVidro(nome, 1.2, X - 0.3, 0.85, 1.4, Z - 0.075);
+  kcHabParede(M, 'x', -Z, -Z + 0.15, -X, X, 0, 2.8, [[-0.8, 0.8, 0, 2.2]], KC_HAB.parede);
+  kcHabB(M, 'plaster2', KC_HAB.parede, -X, -X + 0.15, 0, 2.8, -Z, Z);
+  kcHabB(M, 'plaster2', KC_HAB.parede, X - 0.15, X, 0, 2.8, -Z, Z);
+  kcHabB(M, 'concrete', KC_HAB.concreto, -X, X, 2.8, 2.95, -Z, Z);
+  kcHabPlaca(M, placa, -X + 0.3, X - 0.3, 2.96, Z - 0.03, cor);
+}
+function kcHabPrateleira(M, x0, x1, z0, z1, altura) {
+  kcHabB(M, 'wood', KC_HAB.madeira, x0, x1, 0, altura, z0, z1, 'wood');
+  const c = M.cls; M.cls = 1; M.color([0.73, 0.71, 0.66]);
+  for (let y = 0.35; y < altura; y += 0.35) M.boxB('paintwood', x0 + 0.03, x1 - 0.03, y, y + 0.025, z1, z1 + 0.012);
+  M.cls = c;
+}
+
+// Bloco de apartamentos com passagem central e escada externa: 16,4 x 5,9 x 10 m.
+PF.kcHabBlocoPassagem = () => prefab('kcHabBlocoPassagem', (M) => {
+  const n = 'kcHabBlocoPassagem'; KC_ESCADAS[n] = []; KC_VIDROS[n] = []; M.local(1);
+  const x0 = -8.2, x1 = 5.8;
+  for (const z of [-5, 4.85]) kcHabParede(M, 'x', z, z + 0.15, x0, x1, 0, 2.8, [[-5.9, -4.1, 0, 2.2], [-1.2, 0.8, 0, 2.8], [2.4, 4.2, 0, 2.2]]);
+  for (const x of [x0, x1 - 0.15, -1.35, 0.8]) kcHabB(M, 'plaster2', KC_HAB.parede, x, x + 0.15, 0, 2.8, -4.85, 4.85);
+  kcHabB(M, 'concrete', KC_HAB.concreto, x0, x1, 2.8, 2.95, -5, 5);
+  for (const z of [-5, 4.85]) {
+    kcHabParede(M, 'x', z, z + 0.15, x0, x1, 2.95, 5.75, [[-6.8, -4.8, 3.9, 5.05], [-2.3, -0.3, 3.9, 5.05], [2.2, 4.2, 3.9, 5.05]]);
+    for (const [a, b] of [[-6.8, -4.8], [-2.3, -0.3], [2.2, 4.2]]) kcCidVidro(n, a, b, 3.9, 1.15, z + 0.075);
+  }
+  kcHabB(M, 'plaster2', KC_HAB.parede, x0, x0 + 0.15, 2.95, 5.75, -5, 5);
+  kcHabParede(M, 'z', x1 - 0.15, x1, -5, 5, 2.95, 5.75, [[-2.25, -0.35, 2.95, 5.15]]);
+  kcHabB(M, 'concrete', KC_HAB.concreto, x0, x1, 5.75, 5.9, -5, 5);
+  kcEscadaF(M, n, 5.8, 8.2, 0, 5, 'z', 2.95, 0, [[8.15, 0], [8.15, 5]]);
+  kcPatamar(M, 5.8, 8.2, -2.4, 0, 2.95); kcGuarda(M, 8.15, -2.4, 8.15, 0, 2.95);
+  M.cls = 1; M.color(KC_HAB.azul); M.boxB('paint', x0, x1, 2.65, 2.8, 4.99, 5.03); M.cls = 0;
+});
+KC_BR.kcHabBlocoPassagem = { dentro: [[-6, 0.1, 0], [3, 0.1, 0]], laje: [[-5, 3.05, 0], [2, 3.05, 0]] };
+
+// Bloco sobre pilares, 12,4 x 5,9 x 8 m: térreo aberto e andar superior acessível.
+PF.kcHabBlocoPiloti = () => prefab('kcHabBlocoPiloti', (M) => {
+  const n = 'kcHabBlocoPiloti'; KC_ESCADAS[n] = []; KC_VIDROS[n] = []; M.local(1);
+  for (const x of [-6, 2.8]) for (const z of [-3.7, 3.5]) kcHabB(M, 'concrete', KC_HAB.concreto, x, x + 0.35, 0, 2.8, z, z + 0.35);
+  kcHabB(M, 'concrete', KC_HAB.concreto, -6.2, 3.8, 2.8, 2.95, -4, 4);
+  for (const z of [-4, 3.85]) {
+    kcHabParede(M, 'x', z, z + 0.15, -6.2, 3.8, 2.95, 5.75, [[-5.1, -3.3, 3.9, 5.05], [-1.5, 0.3, 3.9, 5.05], [1.1, 2.9, 3.9, 5.05]], [0.72, 0.79, 0.7]);
+    for (const [a, b] of [[-5.1, -3.3], [-1.5, 0.3], [1.1, 2.9]]) kcCidVidro(n, a, b, 3.9, 1.15, z + 0.075);
+  }
+  kcHabB(M, 'plaster2', KC_HAB.parede, -6.2, -6.05, 2.95, 5.75, -4, 4);
+  kcHabParede(M, 'z', 3.65, 3.8, -4, 4, 2.95, 5.75, [[-2.2, -0.4, 2.95, 5.15]]);
+  kcHabB(M, 'concrete', KC_HAB.concreto, -6.2, 3.8, 5.75, 5.9, -4, 4);
+  kcEscadaF(M, n, 3.8, 6.2, -1, 4, 'z', 2.95, 0, [[6.15, -1], [6.15, 4]]);
+  kcPatamar(M, 3.8, 6.2, -3.4, -1, 2.95); kcGuarda(M, 6.15, -3.4, 6.15, -1, 2.95);
+});
+KC_BR.kcHabBlocoPiloti = { dentro: [[-4, 3.05, 0], [1, 3.05, 0]], laje: [] };
+
+// Mercadinho, 8 x 3,4 x 6,1 m, com gôndolas e balcão.
+PF.kcHabMercadinho = () => prefab('kcHabMercadinho', (M) => {
+  kcHabSala(M, 'kcHabMercadinho', 4, 3, KC_HAB.verde, 'MERCEARIA');
+  for (const x of [-2.7, 1.9]) kcHabPrateleira(M, x, x + 0.65, -2.1, 0.8, 1.35);
+  kcHabB(M, 'wood', KC_HAB.madeira, -3, -1.2, 0, 0.95, 1.6, 2.4, 'wood');
+});
+KC_BR.kcHabMercadinho = { dentro: [[0, 0.1, -1], [0, 0.1, 1]], laje: [] };
+
+// Padaria, 8 x 3,4 x 6,1 m, com balcão de pães e mesas.
+PF.kcHabPadaria = () => prefab('kcHabPadaria', (M) => {
+  kcHabSala(M, 'kcHabPadaria', 4, 3, [0.73, 0.4, 0.24], 'PADARIA');
+  kcHabB(M, 'wood', KC_HAB.madeira, -3.4, -1.2, 0, 1.05, -2.4, -1.5, 'wood');
+  for (const z of [-0.7, 1.2]) kcHabB(M, 'wood', [0.65, 0.54, 0.4], 1.8, 3.1, 0, 0.78, z, z + 0.65, 'wood');
+  M.cls = 1; M.color([0.82, 0.62, 0.34]); for (const x of [-3.1, -2.6, -2.1, -1.6]) M.boxB('wood', x, x + 0.32, 1.05, 1.18, -2.1, -1.75, { bevel: 0.05 }); M.cls = 0;
+});
+KC_BR.kcHabPadaria = { dentro: [[0, 0.1, 0]], laje: [] };
+
+// Barbearia, 6 x 3,4 x 6,1 m, com bancada e cadeiras.
+PF.kcHabBarbearia = () => prefab('kcHabBarbearia', (M) => {
+  kcHabSala(M, 'kcHabBarbearia', 3, 3, [0.25, 0.4, 0.59], 'BARBEARIA');
+  kcHabB(M, 'wood', KC_HAB.madeira, -2.6, -1.7, 0, 0.95, -2.4, 1.2, 'wood');
+  for (const z of [-1.2, 0.7]) kcHabB(M, 'steel', KC_HAB.escuro, 0.9, 1.9, 0, 1.05, z, z + 0.8, 'metal');
+  M.cls = 1; M.color([0.55, 0.68, 0.7]); M.boxB('glass', -1.69, -1.68, 1.15, 2.2, -1.8, 0.5); M.cls = 0;
+});
+KC_BR.kcHabBarbearia = { dentro: [[0, 0.1, 0]], laje: [] };
+
+// Oficina de bicicletas, 8 x 3,4 x 6,1 m, com bancada e armário.
+PF.kcHabOficina = () => prefab('kcHabOficina', (M) => {
+  kcHabSala(M, 'kcHabOficina', 4, 3, [0.56, 0.36, 0.22], 'OFICINA');
+  kcHabB(M, 'wood', KC_HAB.madeira, -3.3, -1, 0, 0.95, -2.5, -1.55, 'wood');
+  kcHabB(M, 'steel', KC_HAB.escuro, 2.1, 3.3, 0, 1.55, -2.5, -1.7, 'metal');
+  M.cls = 1; M.color([0.65, 0.67, 0.66]); for (const x of [-3, -2.55, -2.1, -1.65]) M.boxB('steel', x, x + 0.08, 0.95, 1.2, -2, -1.92); M.cls = 0;
+});
+KC_BR.kcHabOficina = { dentro: [[0, 0.1, 0]], laje: [] };
+
+// Lavanderia comunitária, 8 x 3,4 x 6,1 m, com tanques e máquinas.
+PF.kcHabLavanderia = () => prefab('kcHabLavanderia', (M) => {
+  kcHabSala(M, 'kcHabLavanderia', 4, 3, [0.32, 0.53, 0.59], 'LAVANDERIA');
+  for (const z of [-2.2, -0.8, 0.6]) kcHabB(M, 'paint', [0.78, 0.8, 0.79], -3.3, -2.25, 0, 1.05, z, z + 1, 'metal');
+  kcHabB(M, 'concrete', KC_HAB.concreto, 1.8, 3.2, 0, 0.9, -2.35, -1.45);
+  M.cls = 1; M.color([0.19, 0.27, 0.3]); for (const z of [-2.2, -0.8, 0.6]) { M.save().move(-2.24, 0.58, z + 0.5).rotZ(Math.PI / 2); M.cyl('dark', 0.3, 0.02, 12); M.restore(); } M.cls = 0;
+});
+KC_BR.kcHabLavanderia = { dentro: [[0, 0.1, 0]], laje: [] };
+
+// Mureta baixa de condomínio, 3 x 0,75 x 0,3 m: cobertura para quem está agachado.
+PF.kcHabMuretaBaixa = () => prefab('kcHabMuretaBaixa', (M) => {
+  M.local(1); kcHabB(M, 'plaster2', KC_HAB.parede, -1.5, 1.5, 0, 0.65, -0.15, 0.15);
+  kcHabB(M, 'concrete', KC_HAB.concreto, -1.5, 1.5, 0.65, 0.75, -0.15, 0.15);
+});
+
+// Mureta alta de condomínio, 3 x 1,35 x 0,3 m: cobertura de pé.
+PF.kcHabMuretaAlta = () => prefab('kcHabMuretaAlta', (M) => {
+  M.local(1); kcHabB(M, 'plaster2', KC_HAB.parede, -1.5, 1.5, 0, 1.25, -0.15, 0.15);
+  kcHabB(M, 'concrete', KC_HAB.concreto, -1.5, 1.5, 1.25, 1.35, -0.15, 0.15);
+});
+
+// Mureta em esquina, 3 x 0,9 x 2 m: duas faces com cobertura.
+PF.kcHabMuretaQuina = () => prefab('kcHabMuretaQuina', (M) => {
+  M.local(1); kcHabB(M, 'brick', [0.68, 0.4, 0.3], -1.5, 1.5, 0, 0.8, 0.7, 1);
+  kcHabB(M, 'brick', [0.68, 0.4, 0.3], -1.5, -1.2, 0, 0.8, -1, 0.7);
+  kcHabB(M, 'concrete', KC_HAB.concreto, -1.5, 1.5, 0.8, 0.9, 0.7, 1);
+  kcHabB(M, 'concrete', KC_HAB.concreto, -1.5, -1.2, 0.8, 0.9, -1, 0.7);
+});
+
+// Floreira coletiva, 3 x 1 x 1 m: alvenaria sólida e plantas sem colisão.
+PF.kcHabFloreira = () => prefab('kcHabFloreira', (M) => {
+  M.local(1); kcHabB(M, 'plaster2', [0.73, 0.72, 0.65], -1.5, 1.5, 0, 0.75, -0.5, 0.5);
+  const c = M.cls; M.cls = 1; M.color([0.3, 0.23, 0.16]); M.boxB('dirt', -1.4, 1.4, 0.75, 0.77, -0.4, 0.4);
+  M.color([0.25, 0.46, 0.25]); for (const x of [-1, -0.35, 0.35, 1]) { M.save().move(x, 0.77, 0); M.cyl('lawn', 0.17, 0.23, 6); M.restore(); } M.cls = c;
+});
+
+// Abrigo de lixeiras, 3 x 1,35 x 1,3 m: mureta traseira, laterais e dois recipientes.
+PF.kcHabLixeira = () => prefab('kcHabLixeira', (M) => {
+  M.local(1); kcHabB(M, 'brick', [0.68, 0.4, 0.3], -1.5, 1.5, 0, 1.35, -0.65, -0.45);
+  for (const x of [-1.5, 1.3]) kcHabB(M, 'brick', [0.68, 0.4, 0.3], x, x + 0.2, 0, 1.1, -0.45, 0.65);
+  for (const x of [-0.75, 0.3]) kcHabB(M, 'plastic', [0.26, 0.32, 0.27], x, x + 0.85, 0, 1.0, -0.3, 0.5, 'metal');
+});
+
+// Dois bancos de concreto, 3 x 0,85 x 1,3 m: assentos e encostos sólidos.
+PF.kcHabBancoDuplo = () => prefab('kcHabBancoDuplo', (M) => {
+  M.local(1); for (const x of [-1.5, 0.1]) {
+    kcHabB(M, 'concrete', KC_HAB.concreto, x, x + 1.4, 0, 0.48, -0.65, 0.65);
+    kcHabB(M, 'concrete', KC_HAB.concreto, x, x + 1.4, 0.48, 0.85, -0.65, -0.45);
+  }
+});
+
+// Tanques comunitários, 2,4 x 1 x 0,8 m: duas bacias com base sólida.
+PF.kcHabTanques = () => prefab('kcHabTanques', (M) => {
+  M.local(1); for (const x of [-1.2, 0.05]) {
+    kcHabB(M, 'concrete', [0.76, 0.76, 0.72], x, x + 1.15, 0, 0.9, -0.4, 0.4);
+    M.cls = 1; M.color([0.5, 0.51, 0.49]); M.boxB('dark', x + 0.15, x + 1, 0.9, 0.91, -0.25, 0.25); M.cls = 0;
+  }
+});
+
+// Abrigo de botijões, 2,4 x 1,45 x 1 m: caixa de alvenaria e botijões.
+PF.kcHabBotijoes = () => prefab('kcHabBotijoes', (M) => {
+  M.local(1); kcHabB(M, 'brick', [0.68, 0.4, 0.3], -1.2, 1.2, 0, 1.45, -0.5, -0.3);
+  for (const x of [-1.2, 1.0]) kcHabB(M, 'brick', [0.68, 0.4, 0.3], x, x + 0.2, 0, 1.3, -0.3, 0.5);
+  for (const x of [-0.55, 0.55]) { M.save().move(x, 0, 0.05).color([0.56, 0.57, 0.55]); M.cyl('steel', 0.27, 0.82, 12); M.restore(); M.col(x - 0.27, x + 0.27, 0, 0.82, -0.22, 0.32, 'metal'); }
+});
+
+// Balcão de comércio, 2,4 x 1,1 x 0,9 m: base e tampo sólidos.
+PF.kcHabBalcao = () => prefab('kcHabBalcao', (M) => {
+  M.local(1); kcHabB(M, 'wood', KC_HAB.madeira, -1.2, 1.2, 0, 1, -0.45, 0.45, 'wood');
+  kcHabB(M, 'paintwood', [0.76, 0.71, 0.61], -1.2, 1.2, 1, 1.1, -0.45, 0.45, 'wood');
+});
+
+// Caixas de entrega empilhadas, 2,4 x 1,4 x 1,2 m: pilha de madeira sólida.
+PF.kcHabCaixas = () => prefab('kcHabCaixas', (M) => {
+  M.local(1); for (const x of [-1.2, 0]) kcHabB(M, 'boards', KC_HAB.madeira, x, x + 1.2, 0, 0.7, -0.6, 0.6, 'wood');
+  kcHabB(M, 'boards', [0.67, 0.5, 0.33], -0.65, 0.55, 0.7, 1.4, -0.6, 0.6, 'wood');
+});

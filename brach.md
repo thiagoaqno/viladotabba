@@ -1,14 +1,11 @@
-# Tiro: novas miras inspiradas nas referências
+# Tiro: kit de conjunto habitacional para o editor
 
-O catálogo de acessórios ganha miras compactas, híbridas e lunetas inspiradas nas imagens enviadas pelo Thiago. Elas aparecem no armeiro e também no sorteio de acessórios do Battle Royale.
+O editor ganha o grupo **Conjunto habitacional**, com peças para montar um mapa compacto de Battle Royale:
 
-- As compactas servem a armas de curto alcance compatíveis; as variantes menores também podem ser usadas em pistolas.
-- As híbridas são para fuzis de assalto e alternam entre a mira próxima e a ampliação. As lunetas de precisão indicadas como exclusivas ficam para L96, SVD e Barrett; outras lunetas também podem ser usadas em fuzis de assalto.
-- As lunetas com dois aumentos e as híbridas alternam com **B** no teclado, configurável em Controles, ou pelo botão **Alternar mira** no tablet.
-- A SZ Heatsource e a Drexsom destacam por calor os pontos visíveis de soldados. O destaque verifica paredes e fumaça e usa uma sobreposição 2D leve, sem outra câmera ou renderização da cena.
+- Dois blocos de apartamentos com escadas externas e acesso ao piso superior; um tem passagem no térreo e o outro é aberto sob os pilares.
+- Cinco construções comerciais: mercadinho, padaria, barbearia, oficina de bicicletas e lavanderia. Todas têm entrada na frente, saída nos fundos, vitrines quebráveis e mobília interna.
+- Dez coberturas: muretas baixa, alta e de esquina; floreira, abrigo de lixeiras, bancos, tanques, abrigo de botijões, balcão e caixas empilhadas.
 
-Os modelos usam as peças e materiais já existentes no jogo: as compactas variam em formato e retículo, e as híbridas combinam a ótica ampliada com um visor próximo. Nos fuzis de precisão, as novas lunetas mantêm o corpo físico da luneta original da arma e mudam a ampliação e o retículo; não são reproduções exatas dos modelos das fotos. O efeito térmico é uma representação aproximada de calor, não uma simulação térmica do cenário inteiro.
+As peças têm colisões nos volumes sólidos e usam materiais existentes. As escadas ficam registradas como rampas para jogadores e robôs; os blocos devem ser girados de 90 em 90 graus. O guia do editor lista as dimensões e características de cada peça. O pacote não cria nem altera mapas.
 
-O PR separado [#1104](https://github.com/thiagoaqno/viladotabba/pull/1104) controla a escolha manual do acessório encontrado no chão. Até ele entrar na `main`, permanece o comportamento de equipar automaticamente ao passar pelo acessório.
-
-Conferido com a montagem do jogo e `node --check` nos arquivos alterados e no script montado. As miras, a alternância e o efeito térmico ainda precisam ser conferidos jogando, inclusive no tablet e no salão.
+Conferido com a montagem do jogo e `node --check` nos arquivos alterados e no script montado. Não abri o editor nem joguei: aparência, colisões e navegação dos robôs ainda precisam ser conferidas no jogo.

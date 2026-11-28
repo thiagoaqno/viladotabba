@@ -533,6 +533,30 @@ A rampa é uma peça separada: encoste a ponta alta na extremidade do tabuleiro 
 | `kcBaiCondominio` | 24 x 5,9 x 16 | Condomínio com guarita e casa com varanda superior |
 | `kcBaiLavaRapido` | 12 x 3,8 x 10 | Galpão aberto com pneus |
 
+## Conjunto habitacional
+
+As peças `kcHab...` ficam em **Prefabs → Conjunto habitacional**. Têm origem no centro inferior e a frente em +z. O comércio tem portas abertas na frente e nos fundos, e vitrines quebráveis. Os dois blocos têm escada externa para o andar superior acessível; gire-os somente de 90 em 90 graus. As medidas são aproximadas e incluem as partes que avançam para fora do edifício.
+
+| Nome | Tamanho (larg x alt x prof, m) | O que é |
+|---|---|---|
+| `kcHabBlocoPassagem` | 16,4 x 5,9 x 10,1 | Bloco de dois pisos com passagem central no térreo e escada externa |
+| `kcHabBlocoPiloti` | 12,4 x 5,9 x 8 | Bloco sobre pilares, térreo aberto e escada para o andar superior |
+| `kcHabMercadinho` | 8 x 3,4 x 6,1 | Mercearia com gôndolas e balcão |
+| `kcHabPadaria` | 8 x 3,4 x 6,1 | Padaria com balcão e mesas |
+| `kcHabBarbearia` | 6 x 3,4 x 6,1 | Barbearia com bancada e cadeiras |
+| `kcHabOficina` | 8 x 3,4 x 6,1 | Oficina com bancada e armário |
+| `kcHabLavanderia` | 8 x 3,4 x 6,1 | Lavanderia com máquinas e tanque |
+| `kcHabMuretaBaixa` | 3 x 0,75 x 0,3 | Mureta baixa para cobertura agachada |
+| `kcHabMuretaAlta` | 3 x 1,35 x 0,3 | Mureta alta para cobertura em pé |
+| `kcHabMuretaQuina` | 3 x 0,9 x 2 | Mureta em esquina |
+| `kcHabFloreira` | 3 x 1 x 1 | Floreira de alvenaria; plantas apenas visuais |
+| `kcHabLixeira` | 3 x 1,35 x 1,3 | Abrigo de lixeiras com muretas |
+| `kcHabBancoDuplo` | 3 x 0,85 x 1,3 | Dois bancos de concreto |
+| `kcHabTanques` | 2,4 x 0,91 x 0,8 | Tanques de lavar roupa |
+| `kcHabBotijoes` | 2,4 x 1,45 x 1 | Abrigo de botijões de gás |
+| `kcHabBalcao` | 2,4 x 1,1 x 0,9 | Balcão de comércio |
+| `kcHabCaixas` | 2,4 x 1,4 x 1,2 | Caixas de entrega empilhadas |
+
 ## Campo de várzea e peças de rua
 
 As medidas incluem os elementos que avançam para fora do corpo principal. A arquibancada tem escada: gire essa peça somente de 90 em 90 graus.

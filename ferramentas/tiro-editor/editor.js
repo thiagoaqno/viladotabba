@@ -294,11 +294,12 @@ function edMsgJogo() { const b = edEl('button', 'position:fixed;right:12px;top:1
 /* ---------- grupos dos prefabs no catálogo ----------
    Os prefabs se dividem em grupos (Favela, Navio, Cobertura...). Peça nova entra no grupo pelo nome: kcN... vai para o Navio,
    o resto das kc para a Favela, a não ser que esteja numa das listas abaixo; as do jogo original ficam em "Jogo original". */
-const ED_GRUPOS = ['Favela', 'Rural', 'Centro comercial', 'Bairros', 'Aeroporto', 'Navio', 'Praça e esporte', 'Veículos', 'Cobertura', 'Jogo original'];
+const ED_GRUPOS = ['Favela', 'Rural', 'Centro comercial', 'Bairros', 'Conjunto habitacional', 'Aeroporto', 'Navio', 'Praça e esporte', 'Veículos', 'Cobertura', 'Jogo original'];
 const ED_GRUPO_LISTA = {
   'Rural': /^kcRur/,
   'Centro comercial': /^kcCom/,
   'Bairros': /^kcBai/,
+  'Conjunto habitacional': /^kcHab/,
   'Aeroporto': /^kcA[A-Z]/,
   'Praça e esporte': /^kc(Praca|Quadra|CampoFutebol|Arquibancada|BancoPraca|ArvoreCanteiro|GuardaSol|VasoPlanta|Arbusto|Bananeira)/,
   'Veículos': /^(kc(CarroVelho|Van|Moto$|CarroQueimado)|car$|truck$|busWreck$|boxcar$|snowplow$)/,
@@ -351,7 +352,8 @@ const ED_MINI = { cache: new Map(), fila: [], r: null, cena: null, cam: null, W:
 const ED_NOMES_RURAIS = { kcRurCarroca: 'Carroça', kcRurCasaSede: 'Casa sede', kcRurCeleiro: 'Celeiro', kcRurCerca: 'Cerca', kcRurCurral: 'Curral', kcRurEstrada: 'Estrada de terra', kcRurFardo: 'Fardo', kcRurFardos: 'Fardos empilhados', kcRurGalinheiro: 'Galinheiro', kcRurMilho: 'Plantação de milho', kcRurPauAPique: 'Casa de pau a pique', kcRurPoco: 'Poço', kcRurPomar: 'Árvore de pomar', kcRurPorteira: 'Porteira', kcRurTorreAgua: 'Torre de água', kcRurTrator: 'Trator velho' };
 const ED_NOMES_CIDADE = { kcComGaleria: 'Galeria de lojas', kcComSupermercado: 'Supermercado', kcComPosto: 'Posto de gasolina', kcComEstacionamento: 'Estacionamento', kcComCarro: 'Carro estacionado', kcComBanco: 'Agência bancária', kcComFarmacia: 'Farmácia', kcComLanchonete: 'Lanchonete', kcComRoupas: 'Loja de roupas', kcComPredio4: 'Prédio comercial de quatro andares', kcComPassarela: 'Passarela de pedestres', kcComPlaca: 'Placa de loja', kcComPlacaServico: 'Placa de serviço', kcBaiEscola: 'Escola e quadra', kcBaiIgreja: 'Igreja', kcBaiSaude: 'Posto de saúde', kcBaiEstacao: 'Estação de trem', kcBaiViaduto: 'Viaduto', kcBaiRampaViaduto: 'Rampa do viaduto', kcBaiCondominio: 'Condomínio', kcBaiLavaRapido: 'Lava-rápido' };
 const ED_NOMES_RUA = { kcRuaTotem: 'Totem de anúncios', kcRuaCarrinhoFeira: 'Carrinho de feira', kcRuaHortifruti: 'Caixas de hortifruti', kcRuaSofa: 'Sofá descartado', kcRuaGeladeira: 'Geladeira velha', kcRuaLavadora: 'Máquina de lavar', kcRuaArmario: 'Armário descartado', kcRuaMesaVirada: 'Mesa virada', kcRuaCarrinhoMercado: 'Carrinho de mercado', kcRuaLixeiraColetiva: 'Lixeira coletiva', kcRuaCanteiro: 'Canteiro de calçada', kcRuaPilhaTelhas: 'Pilha de telhas', kcRuaCarrinhoMao: 'Carrinho de mão', kcRuaSacosCimento: 'Sacos de cimento', kcRuaBetoneira: 'Betoneira', kcRuaTapumeMadeira: 'Tapume de madeira', kcRuaChurrasqueira: 'Churrasqueira de rua', kcRuaBancadaOficina: 'Bancada de oficina', kcRuaTransformador: 'Transformador de rua', kcRuaCarrinhoReciclagem: 'Carrinho de reciclagem' };
-const edNomeBonito = (n) => ED_NOMES_RURAIS[n] || ED_NOMES_CIDADE[n] || ED_NOMES_RUA[n] || n.replace(/^kc/, '').replace(/([a-z])([A-Z0-9])/g, '$1 $2').replace(/^./, (c) => c.toUpperCase());
+const ED_NOMES_HAB = { kcHabBlocoPassagem: 'Bloco com passagem', kcHabBlocoPiloti: 'Bloco sobre pilares', kcHabMercadinho: 'Mercadinho do bairro', kcHabPadaria: 'Padaria do bairro', kcHabBarbearia: 'Barbearia', kcHabOficina: 'Oficina de bicicletas', kcHabLavanderia: 'Lavanderia comunitária', kcHabMuretaBaixa: 'Mureta baixa', kcHabMuretaAlta: 'Mureta alta', kcHabMuretaQuina: 'Mureta em esquina', kcHabFloreira: 'Floreira coletiva', kcHabLixeira: 'Abrigo de lixeiras', kcHabBancoDuplo: 'Bancos de concreto', kcHabTanques: 'Tanques comunitários', kcHabBotijoes: 'Abrigo de botijões', kcHabBalcao: 'Balcão de comércio', kcHabCaixas: 'Caixas de entrega' };
+const edNomeBonito = (n) => ED_NOMES_RURAIS[n] || ED_NOMES_CIDADE[n] || ED_NOMES_RUA[n] || ED_NOMES_HAB[n] || n.replace(/^kc/, '').replace(/([a-z])([A-Z0-9])/g, '$1 $2').replace(/^./, (c) => c.toUpperCase());
 function edMiniPedir(tpl, img) {
   const k = JSON.stringify(tpl.P), u = ED_MINI.cache.get(k);
   if (u) { img.src = u; return; }

@@ -219,11 +219,7 @@ function brCaixasPoe(rnd) {
   }
 }
 function brCaixasTira() { for (const c of BR.caixas || []) scene.remove(c.m); BR.caixas = []; }
-/* PEÇAS DE ARMA no chão (2026-11-28, o Thiago: "encontrar peças de armas andando pelo mapa", com equipar automático). No battle
-   royale ficam peças (os acessórios do jogo: ATT, 06p-accessoires.js) ao lado da outra metade dos lugares das armas. Passando por cima,
-   a peça entra sozinha na arma da mão, se servir nela e o encaixe dela (o ponto de accroche: mira, cano, sob o cano, lateral,
-   carregador, coronha) estiver livre e a arma tiver menos de 4 peças; senão, tenta a outra arma. Encaixe ocupado: a peça fica no chão
-   (ninguém troca de peça sem querer, andando). Robôs não pegam; como as caixas, não vão pela rede. */
+/* Peças de arma no chão. A escolha e a retirada pela tecla de ação ficam em tiro-br-acessorios.js. */
 const BR_PECA_COR = { optic: 0x3a6fd8, canon: 0x55585e, under: 0x6b4a2c, side: 0xc23a2a, mun: 0x3d6b35, stock: 0x26282c };
 function brPecaArma(e, a) { // em qual arma do jogador a peça a entra (a da mão primeiro): índice do slot, ou -1
   const A = e.arms; if (!A || !ATT[a]) return -1;
@@ -252,7 +248,7 @@ function brPecasPoe(rnd, pts) {
     if (!(y > py - 3)) return;
     const g = attGroup(a), m = new THREE.Mesh(geo, BR['pecaMat' + g] || (BR['pecaMat' + g] = new THREE.MeshStandardMaterial({ color: BR_PECA_COR[g] || 0x55585e, roughness: 0.5, metalness: 0.5, emissive: BR_PECA_COR[g] || 0x55585e, emissiveIntensity: 0.15 })));
     m.position.set(gx, y + 0.05, gz); m.rotation.y = rnd() * TAU; m.castShadow = true; scene.add(m);
-    BR.caixas.push({ tipo: 'peca', att: a, m, x: gx, y, z: gz });
+    BR.caixas.push({ tipo: 'peca', id: i, att: a, m, x: gx, y, z: gz });
   });
 }
 function brPrecisa(e, tipo, c) {
@@ -283,13 +279,13 @@ function brCaixasUpdate() {
   const L = BR.caixas; if (!L || !L.length) return;
   for (let i = L.length - 1; i >= 0; i--) {
     const c = L[i];
+    if (c.tipo === 'peca') continue; // só sai do chão quando alguém escolhe equipar
     for (const e of entities) {
       if (!e.alive || e.off || e.brCaido || Math.abs(e.pos.y - c.y) > 1.3 || hyp(e.pos.x - c.x, e.pos.z - c.z) > (e.isPlayer ? 1.1 : 1.3)) continue;
       const local = e.isPlayer || (!e.isRemote && (!MATCH.online || e.netBot));
       if (local && !brPrecisa(e, c.tipo, c)) continue;
       if (local) {
         const B = BR_CAIXAS[c.tipo];
-        if (c.tipo === 'peca') { if (!brPecaPor(e, c.att)) continue; sfxMech('pickup'); scene.remove(c.m); L.splice(i, 1); break; }
         if (c.tipo === 'granada') { if (e.isPlayer) { if (PL.nades <= 0) PL.nadeType = c.ntipo; PL.nades++; } else { e.nades = (e.nades || 0) + 1; e.nadeType = c.ntipo; e.nadeOn = true; } }
         else if (e.isPlayer) { const bolsa = e.brBolsa || (e.brBolsa = { cura: 0, colete: 0 }); bolsa[c.tipo]++; }
         else if (c.tipo === 'cura') e.health = Math.min(B.max, e.health + B.ganho); else e.brColete = Math.min(B.max, (e.brColete || 0) + B.ganho);

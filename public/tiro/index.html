@@ -16833,7 +16833,9 @@ function tcBrUsar(item) {
   });
 }
 
-/* HUD do battle royale (2026-11-28, pela referência do Thiago).
+/* HUD do battle royale e dos outros modos (2026-11-28, pelas referências do Thiago).
+   Nos outros modos (classe "mphud"): bússola no topo, o placar (números, barras, nome do modo e tempo) embaixo do minimapa
+   e a vida sempre à mostra com um +.
    Só vale com BR.on: a classe "brhud" no #hud troca o visual, e fora do BR tudo volta como era.
    - topo, centro: bússola com o rumo em graus (o placar de times some no BR; vivos e zona foram para os cantos)
    - topo, direita: vivos (duplas, no modo em dupla) e os seus abates
@@ -16847,6 +16849,18 @@ const BRH_PX = 3.2; // pixels por grau na bússola
 function brhCss() {
   const s = document.createElement('style'); s.textContent = `
 #hud.brhud .score{display:none}
+#hud.mphud .score{position:static;transform:none;margin-top:8px;display:grid;grid-template-columns:auto auto;grid-template-areas:"a m" "b t" "l l";column-gap:14px;row-gap:2px;align-items:center;justify-content:start}
+#hud.mphud .score .row{display:flex;align-items:center;gap:8px;font:800 24px/1 var(--hud,system-ui)}
+#hud.mphud .score .row.a{grid-area:a}#hud.mphud .score .row.b{grid-area:b}
+#hud.mphud .score .row span{display:none}
+#hud.mphud .score .row b{order:-1;min-width:1.6em;text-align:right;text-shadow:0 1px 3px #000d}
+#hud.mphud .score .track2{width:86px;height:6px;background:#0008}
+#hud.mphud .score .row.a i{background:#3aa0ff}#hud.mphud .score .row.b i{background:#ff4d4d}
+#hud.mphud #timer{grid-area:t;font:700 16px/1 var(--hud,system-ui);text-shadow:0 1px 3px #000d}
+#hud.mphud .score .lim{grid-area:l;font-size:11px;opacity:.75}
+#brhModo{grid-area:m;font:700 12px/1 var(--hud,system-ui);letter-spacing:.05em;text-transform:uppercase;text-shadow:0 1px 3px #000d}
+#hud.mphud #hp{opacity:1!important}
+#hud.mphud #hp::before{content:"+";font:900 22px/1 var(--hud,system-ui);text-shadow:0 1px 2px #000c}
 #brhRumo{position:absolute;left:50%;top:calc(var(--hud-top) + 2px);transform:translateX(-50%);width:min(46vw,620px);height:42px;overflow:hidden;pointer-events:none;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);font:600 13px/1 var(--hud,system-ui);color:#e9ecef;text-shadow:0 1px 2px #000c}
 #brhRumo .faixa{position:absolute;left:50%;top:0;height:100%;will-change:transform}
@@ -16871,7 +16885,6 @@ function brhCss() {
 #brhBolsa span{display:flex;align-items:center;gap:5px}
 #brhBolsa svg{width:17px;height:17px}
 #brhBolsa .zero{opacity:.4}
-#brhArma{font:700 13px/1 var(--hud,system-ui);letter-spacing:.06em;text-transform:uppercase;color:#e9ecefcc;text-shadow:0 1px 2px #000c;text-align:right;margin-bottom:4px}
 #hud.brhud #pickup{padding:9px 16px 10px;background:linear-gradient(90deg,#14171cf2,#14171cd9);border:1px solid #ffffff22;border-left:3px solid #ffc43d;border-radius:4px;box-shadow:0 6px 24px #0008;text-shadow:none}
 #hud.brhud #pickup::after{left:3px;bottom:0;height:3px}
 `; document.head.appendChild(s);
@@ -16907,25 +16920,33 @@ function brhMonta() {
   const bolsa = document.createElement('div'); bolsa.id = 'brhBolsa';
   bolsa.innerHTML = `<span title="Placas na bolsa">${brhSvg(BRH_ICONE.placa, '#4aa3ff')}<em></em></span><span title="Curas na bolsa">${brhSvg(BRH_ICONE.cura, '#5fd38a')}<em></em></span>`;
   const hp = $('hp'); if (hp) { hp.prepend(nome); hp.append(bolsa); }
-  const arma = document.createElement('div'); arma.id = 'brhArma';
-  const mag = $('mag'); if (mag && mag.parentElement) mag.parentElement.prepend(arma);
-  Object.assign(BRH, { raiz: hud, rumo, faixa, grau, canto, vivos: canto.children[0].lastChild, abates: canto.children[1].lastChild, zona, zonaN: zona.firstChild, zonaT: zona.lastChild, nome, bolsa, arma });
+  Object.assign(BRH, { raiz: hud, rumo, faixa, grau, canto, vivos: canto.children[0].lastChild, abates: canto.children[1].lastChild, zona, zonaN: zona.firstChild, zonaT: zona.lastChild, nome, bolsa, placar: hud.querySelector('.score'), modo: undefined });
   return true;
 }
 function brhTxt(el, chave, v) { if (BRH.cache[chave] !== v) { BRH.cache[chave] = v; el.textContent = v; } }
-function brhLiga(on) {
-  if (BRH.on === on) return; BRH.on = on; BRH.cache = {};
-  BRH.raiz.classList.toggle('brhud', on);
-  for (const el of [BRH.rumo, BRH.grau, BRH.canto, BRH.zona, BRH.nome, BRH.bolsa, BRH.arma]) if (el) el.style.display = on ? '' : 'none';
+function brhLiga(modo) {
+  if (BRH.modo === modo) return; BRH.modo = modo; BRH.on = modo === 'br'; BRH.cache = {};
+  BRH.raiz.classList.toggle('brhud', modo === 'br'); BRH.raiz.classList.toggle('mphud', modo === 'mp');
+  for (const el of [BRH.canto, BRH.zona, BRH.nome, BRH.bolsa]) if (el) el.style.display = modo === 'br' ? '' : 'none';
+  for (const el of [BRH.rumo, BRH.grau]) if (el) el.style.display = modo ? '' : 'none';
+  // nos outros modos o placar vai para debaixo do minimapa (e volta para o lugar dele fora disso)
+  const P = BRH.placar, mm = BRH.raiz.querySelector('.mm');
+  if (P && mm) {
+    if (!BRH.placarCasa) BRH.placarCasa = { pai: P.parentElement, depois: P.nextSibling };
+    if (modo === 'mp') mm.appendChild(P); else if (P.parentElement !== BRH.placarCasa.pai) BRH.placarCasa.pai.insertBefore(P, BRH.placarCasa.depois);
+    if (!BRH.modoEl) { BRH.modoEl = document.createElement('div'); BRH.modoEl.id = 'brhModo'; P.appendChild(BRH.modoEl); }
+    BRH.modoEl.style.display = modo === 'mp' ? '' : 'none';
+  }
 }
 function brhPasso() {
   if (!brhMonta()) return;
-  const e = PL.ent, on = !!(BR.on && e && (MATCH.state === 'playing' || MATCH.state === 'paused'));
-  brhLiga(on); if (!on) return;
+  const e = PL.ent, jogando = !!(e && (MATCH.state === 'playing' || MATCH.state === 'paused'));
+  brhLiga(!jogando ? null : BR.on ? 'br' : 'mp'); if (!jogando) return;
   // rumo: yaw 0 olha para -z (norte); virar à direita diminui o yaw
   const g = ((-e.yaw * 180 / Math.PI) % 360 + 360) % 360, gi = Math.round(g) % 360;
   BRH.faixa.style.transform = `translateX(${(-g * BRH_PX).toFixed(1)}px)`;
   brhTxt(BRH.grau, 'g', String(gi));
+  if (!BR.on) { const M = typeof MODES !== 'undefined' && MODES[MATCH.mode]; if (BRH.modoEl) brhTxt(BRH.modoEl, 'm', M ? M.name : ''); return; }
   const vivos = BR.duo && typeof brDupla === 'function' ? new Set(brVivos().map(brDupla)).size : brVivos().length;
   brhTxt(BRH.vivos, 'v', String(vivos)); brhTxt(BRH.abates, 'k', String(e.kills || 0));
   const z = BR.z;
@@ -16938,8 +16959,6 @@ function brhPasso() {
   const b = e.brBolsa || {}, pl = b.colete || 0, cu = b.cura || 0;
   brhTxt(BRH.bolsa.children[0].lastChild, 'bp', String(pl)); BRH.bolsa.children[0].classList.toggle('zero', !pl);
   brhTxt(BRH.bolsa.children[1].lastChild, 'bc', String(cu)); BRH.bolsa.children[1].classList.toggle('zero', !cu);
-  const w = e.arms && typeof armsW === 'function' ? armsW(e) : null;
-  brhTxt(BRH.arma, 'a', w && w.def ? w.def.name : '');
 }
 {
   const hud0 = updateHud;

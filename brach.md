@@ -1,12 +1,11 @@
-# Tiro: marcações, espólios e suprimentos no Battle Royale
+# Tiro: escolher acessórios encontrados no Battle Royale
 
-O Battle Royale ganha quatro recursos para ajudar nas decisões durante a partida, na Favela Grande e no Danger Zone:
+Os acessórios encontrados no chão não são mais equipados automaticamente. Ao chegar perto, aparece no canto superior direito uma janela pequena com imagem, nome e a arma que receberá a peça. O jogador escolhe equipar pela tecla de ação, **E**, ou pelo botão de usar no tablet. No controle, a mesma ação é feita segurando o botão de pegar.
 
-- **Marcação em dupla:** Z marca um destino, X marca perigo e V marca um item na direção da mira. No tablet, os três botões fazem o mesmo. A marca fica no local apontado e aparece para a dupla na tela e no minimapa; não acompanha inimigos.
-- **Mochila de espólios:** quem é eliminado deixa uma mochila com munição de reserva, curas, placas e granadas que carregava. A arma continua caindo no chão com o carregador. Perto da mochila, os botões ou as teclas 6 a 9 pegam cada tipo de item. No salão, o anfitrião decide cada retirada para evitar que dois jogadores levem o mesmo item.
-- **Locais com mais itens:** até três regiões com construções e armas recebem mais curas e placas e aparecem como pontos amarelos no minimapa. A escolha usa os pontos de armas do próprio mapa, sem editar as construções.
-- **Curas e placas guardadas:** o jogador recolhe os itens para a bolsa e decide quando usar, pelas teclas 4 e 5 ou pelos botões na tela. Robôs continuam usando os itens quando os recolhem.
+As imagens das miras usam os próprios modelos do jogo e são preparadas no menu, sem renderizar outra cena durante a partida. Enquanto a imagem não está pronta, e para as demais peças, a janela mostra uma ilustração leve. A peça continua no chão se não houver encaixe compatível disponível.
 
-A bolsa tem limite de três curas e três placas. Uma mochila preserva os itens que não cabem; granadas continuam limitadas a um tipo por vez. O retorno da dupla começa sem os itens deixados na eliminação.
+O botão de ação também aparece no tablet quando o parceiro está caído. Se houver um parceiro caído e um acessório ao alcance, levantar o parceiro tem prioridade; no teclado, continua sendo necessário segurar E para reanimar.
 
-Conferência: montagem do jogo e `node --check` nos arquivos alterados e no script montado. Não joguei a partida; o funcionamento em tablet e salão ainda precisa ser conferido jogando.
+No salão, o anfitrião decide a retirada do acessório, e a peça só desaparece das outras máquinas depois da confirmação. O acessório continua tentando a arma em mãos primeiro e, se necessário, a outra arma, sem substituir uma peça já equipada.
+
+Conferido com a montagem do jogo e `node --check` nos arquivos alterados e no script montado. Não joguei a partida: a janela, o tablet e a interação em rede precisam ser conferidos jogando.

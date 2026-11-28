@@ -495,6 +495,8 @@ if (IATE_ATIVO) {
   h = troca(h, "if(!window.WebGLRenderingContext)", () => aviao + "\nif(!window.WebGLRenderingContext)", { todas: false, nome: "battle royale: avião" });
   const tatica = fs.readFileSync(path.join(__dirname, "tiro-br-tatica.js"), "utf8");
   h = troca(h, "if(!window.WebGLRenderingContext)", () => tatica + "\nif(!window.WebGLRenderingContext)", { todas: false, nome: "battle royale: tática e saque" });
+  const acessorios = fs.readFileSync(path.join(__dirname, "tiro-br-acessorios.js"), "utf8");
+  h = troca(h, "if(!window.WebGLRenderingContext)", () => acessorios + "\nif(!window.WebGLRenderingContext)", { todas: false, nome: "battle royale: escolher acessórios" });
 }
 
 // o perfil da Vila (servidor/jogos/tiro-perfil.js): roda antes do jogo, para o progresso do servidor já estar no navegador

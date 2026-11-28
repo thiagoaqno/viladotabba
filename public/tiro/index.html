@@ -11915,6 +11915,105 @@ function kcCidEscada(M, nome, x0, x1, z0, z1, h) {
   kcGuarda(M, x1 - 0.03, z0 - 2.4, x1 - 0.03, z0, h);
 }
 
+/* ---------- construções com interiores e escadas ----------
+   A frente fica em +z. As paredes são segmentadas ao redor de portas e
+   janelas; os vidros e as rampas de escada são registrados para o jogo. */
+const KC_INT_PAREDE = [0.79, 0.78, 0.73], KC_INT_LAJE = [0.6, 0.6, 0.57];
+kcTex(['kcIntCasaInterna', 'kcIntApartamento', 'kcIntSobradoTerraco', 'kcIntComercio', 'kcIntPousada', 'kcIntSaude', 'kcIntDeposito', 'kcIntEscola'], ['plaster2', 'concrete', 'wood', 'paint', 'brick']);
+
+function kcIntMuro(M, eixo, d0, d1, a0, a1, y0, y1, aberturas, cor) {
+  M.color(cor); kcParede(M, 'plaster2', eixo, d0, d1, a0, a1, y0, y1, aberturas);
+}
+// Paredes de frente e de fundos: as portas do térreo abrem para fora e as
+// janelas têm vidros quebráveis, em vez de um bloco invisível fechando o vão.
+function kcIntFace(M, nome, x0, x1, z, y, porta, cor) {
+  const cx = (x0 + x1) / 2, janelas = [[x0 + 0.5, x0 + 2], [x1 - 2, x1 - 0.5]];
+  const buracos = janelas.map(([a, b]) => [a, b, y + 0.95, y + 2.05]);
+  if (porta) buracos.push([cx - 0.9, cx + 0.9, y, y + 2.2]);
+  kcIntMuro(M, 'x', z, z + 0.15, x0, x1, y, y + 2.8, buracos, cor);
+  for (const [a, b] of janelas) kcCidVidro(nome, a, b, y + 0.95, 1.1, z + 0.075);
+  const cls = M.cls; M.cls = 1; M.color([0.88, 0.88, 0.83]);
+  for (const [a, b] of janelas) {
+    M.boxB('paint', a - 0.04, a, y + 0.91, y + 2.09, z + 0.15, z + 0.18);
+    M.boxB('paint', b, b + 0.04, y + 0.91, y + 2.09, z + 0.15, z + 0.18);
+    M.boxB('paint', a - 0.04, b + 0.04, y + 2.05, y + 2.09, z + 0.15, z + 0.18);
+    M.boxB('concrete', a - 0.08, b + 0.08, y + 0.88, y + 0.95, z + 0.15, z + 0.22);
+  }
+  M.cls = cls;
+}
+function kcIntDivisoria(M, x, z0, z1, y) {
+  kcIntMuro(M, 'z', x - 0.075, x + 0.075, z0, z1, y, y + 2.8, [[-0.9, 0.9, y, y + 2.2]], KC_INT_PAREDE);
+}
+function kcIntPiso(M, x0, x1, z0, z1, y) { kcCidB(M, 'concrete', KC_INT_LAJE, x0, x1, y - 0.15, y, z0, z1); }
+
+// Edifício de dois pisos. Na versão interna, a laje é feita em quatro trechos
+// ao redor da escada: a cabeça não bate num piso inteiro ao subir. Na externa,
+// o patamar encontra uma abertura na parede lateral do andar de cima.
+function kcIntEdificio(M, nome, C) {
+  KC_ESCADAS[nome] = []; KC_VIDROS[nome] = []; M.local(1);
+  const interno = !!C.interno, largura = C.largura, Z = C.profundidade / 2;
+  const x0 = -(largura + (interno ? 0 : 2.4)) / 2, x1 = x0 + largura, cx = (x0 + x1) / 2;
+  const cor = C.cor || KC_INT_PAREDE;
+  kcIntFace(M, nome, x0, x1, Z - 0.15, 0, true, cor);
+  kcIntFace(M, nome, x0, x1, -Z, 0, true, KC_INT_PAREDE);
+  for (const x of [x0, x1 - 0.15]) kcCidB(M, 'plaster2', KC_INT_PAREDE, x, x + 0.15, 0, 2.8, -Z, Z);
+  if (C.divisoria) kcIntDivisoria(M, cx - 1.5, -Z + 0.15, Z - 0.15, 0);
+  if (interno) {
+    const a = x1 - 2.65, b = x1 - 0.35;
+    kcIntPiso(M, x0, a, -Z, Z, 2.95); kcIntPiso(M, b, x1, -Z, Z, 2.95);
+    kcIntPiso(M, a, b, -Z, -2.1, 2.95); kcIntPiso(M, a, b, 3.15, Z, 2.95);
+    kcEscadaF(M, nome, x1 - 2.5, x1 - 0.5, -2, 3, 'z', 2.95, 0, [[x1 - 2.45, -2], [x1 - 2.45, 3]]);
+    kcGuarda(M, a + 0.03, -2.1, a + 0.03, 3.15, 2.95);
+  } else {
+    kcIntPiso(M, x0, x1, -Z, C.mezanino ? 0.65 : Z, 2.95);
+    kcEscadaF(M, nome, x1, x1 + 2.4, 0, 5, 'z', 2.95, 0, [[x1 + 2.35, 0], [x1 + 2.35, 5]]);
+    kcPatamar(M, x1, x1 + 2.4, -2.4, 0, 2.95); kcGuarda(M, x1 + 2.35, -2.4, x1 + 2.35, 0, 2.95);
+  }
+  // Os terraços deixam aberta a parte da frente; o resto tem teto e janelas.
+  const frenteQuarto = C.terraco ? 1 : Z;
+  kcIntFace(M, nome, x0, x1, -Z, 2.95, false, KC_INT_PAREDE);
+  kcIntFace(M, nome, x0, x1, frenteQuarto - 0.15, 2.95, !!C.terraco, cor);
+  kcCidB(M, 'plaster2', KC_INT_PAREDE, x0, x0 + 0.15, 2.95, 5.75, -Z, frenteQuarto);
+  if (interno) kcCidB(M, 'plaster2', KC_INT_PAREDE, x1 - 0.15, x1, 2.95, 5.75, -Z, frenteQuarto);
+  else kcIntMuro(M, 'z', x1 - 0.15, x1, -Z, frenteQuarto, 2.95, 5.75, [[-2.25, -0.35, 2.95, 5.15]], KC_INT_PAREDE);
+  if (C.divisoria && !C.mezanino) kcIntDivisoria(M, cx - 1.5, -Z + 0.15, frenteQuarto - 0.15, 2.95);
+  kcIntPiso(M, x0, x1, -Z, frenteQuarto, 5.9);
+  if (C.terraco) kcMureta(M, x0, x1, 2.95, frenteQuarto, Z, 0.85, 'sol');
+  if (C.mezanino) kcMureta(M, x0, x1, 2.95, 0.5, 0.65, 0.85, 's');
+  // Mobiliário baixo deixa circulação ao centro e dá cobertura dentro da sala.
+  if (C.balcao) kcCidCaixa(M, x0 + 0.5, x0 + 2.5, Z - 2, Z - 1.2, 0, 0.95);
+  if (C.armarios) for (const z of [-Z + 1, -Z + 2.5]) kcCidCaixa(M, x1 - 1.2, x1 - 0.3, z, z + 1, 0, 1.2);
+  if (C.placa) {
+    M.cls = 1; M.color(C.faixa || [0.3, 0.43, 0.52]); M.boxB('paint', x0 + 0.3, x1 - 0.3, 2.48, 2.77, Z, Z + 0.03);
+    kcCidTexto(M, C.placa, cx, 2.52, Z + 0.031, largura - 1, 0.2); M.cls = 0;
+  }
+}
+
+// Casa com escada interna, 8 x 5,9 x 10 m: dois pisos e saídas na frente e nos fundos.
+PF.kcIntCasaInterna = () => prefab('kcIntCasaInterna', (M) => kcIntEdificio(M, 'kcIntCasaInterna', { largura: 8, profundidade: 10, interno: true, cor: [0.85, 0.72, 0.47] }));
+KC_BR.kcIntCasaInterna = { dentro: [[-2, 0.1, 0], [0, 3.05, -3.4]], laje: [] };
+// Apartamentos com escada interna, 12 x 5,9 x 10 m: salas divididas nos dois pisos.
+PF.kcIntApartamento = () => prefab('kcIntApartamento', (M) => kcIntEdificio(M, 'kcIntApartamento', { largura: 12, profundidade: 10, interno: true, divisoria: true, cor: [0.72, 0.77, 0.67] }));
+KC_BR.kcIntApartamento = { dentro: [[-4, 0.1, 0], [2, 0.1, 0], [-3, 3.05, -3]], laje: [] };
+// Sobrado com terraço, 10,4 x 5,9 x 10 m: escada lateral e parte superior descoberta.
+PF.kcIntSobradoTerraco = () => prefab('kcIntSobradoTerraco', (M) => kcIntEdificio(M, 'kcIntSobradoTerraco', { largura: 8, profundidade: 10, terraco: true, cor: [0.67, 0.76, 0.78] }));
+KC_BR.kcIntSobradoTerraco = { dentro: [[-2, 0.1, 0], [-2, 3.05, -3]], laje: [[-1, 3.05, 3]] };
+// Comércio com andar superior, 14,4 x 5,9 x 10 m: balcão e duas salas por piso.
+PF.kcIntComercio = () => prefab('kcIntComercio', (M) => kcIntEdificio(M, 'kcIntComercio', { largura: 12, profundidade: 10, divisoria: true, balcao: true, placa: 'COMERCIO', cor: [0.78, 0.69, 0.56] }));
+KC_BR.kcIntComercio = { dentro: [[-4, 0.1, -3], [2, 0.1, -3], [-1, 3.05, -3]], laje: [] };
+// Pousada de bairro, 12,4 x 5,9 x 10 m: quartos divididos e terraço.
+PF.kcIntPousada = () => prefab('kcIntPousada', (M) => kcIntEdificio(M, 'kcIntPousada', { largura: 10, profundidade: 10, divisoria: true, terraco: true, placa: 'POUSADA', cor: [0.78, 0.68, 0.66] }));
+KC_BR.kcIntPousada = { dentro: [[-4, 0.1, -3], [1, 0.1, -3], [-1, 3.05, -3]], laje: [[0, 3.05, 3]] };
+// Clínica, 16,4 x 5,9 x 12 m: salas nos dois andares, balcão e armários.
+PF.kcIntSaude = () => prefab('kcIntSaude', (M) => kcIntEdificio(M, 'kcIntSaude', { largura: 14, profundidade: 12, divisoria: true, balcao: true, armarios: true, placa: 'SAUDE', cor: [0.7, 0.8, 0.74] }));
+KC_BR.kcIntSaude = { dentro: [[-5, 0.1, -4], [2, 0.1, -3], [-1, 3.05, -3]], laje: [] };
+// Depósito, 18,4 x 5,9 x 12 m: salão de pé-direito alto e mezanino no fundo.
+PF.kcIntDeposito = () => prefab('kcIntDeposito', (M) => kcIntEdificio(M, 'kcIntDeposito', { largura: 16, profundidade: 12, mezanino: true, armarios: true, placa: 'DEPOSITO', cor: [0.66, 0.65, 0.59] }));
+KC_BR.kcIntDeposito = { dentro: [[-4, 0.1, 3], [3, 0.1, 2], [0, 3.05, -3]], laje: [] };
+// Escola, 16,4 x 5,9 x 12 m: salas divididas e escada externa para o segundo piso.
+PF.kcIntEscola = () => prefab('kcIntEscola', (M) => kcIntEdificio(M, 'kcIntEscola', { largura: 14, profundidade: 12, divisoria: true, placa: 'ESCOLA', cor: [0.74, 0.76, 0.66] }));
+KC_BR.kcIntEscola = { dentro: [[-5, 0.1, -4], [2, 0.1, -3], [-1, 3.05, -3]], laje: [] };
+
 // supermercado, aproximadamente 20 x 3,4 x 16 m: salão, prateleiras, caixas e depósito no fundo.
 PF.kcComSupermercado = () => prefab('kcComSupermercado', (M) => {
   KC_VIDROS.kcComSupermercado = []; M.local(1);
@@ -13077,7 +13176,7 @@ const ED_GRUPOS = ['Favela', 'Rural', 'Centro comercial', 'Bairros', 'Aeroporto'
 const ED_GRUPO_LISTA = {
   'Rural': /^kcRur/,
   'Centro comercial': /^kcCom/,
-  'Bairros': /^kcBai/,
+  'Bairros': /^kc(?:Bai|Int)/,
   'Aeroporto': /^kcA[A-Z]/,
   'Praça e esporte': /^kc(Praca|Quadra|CampoFutebol|Arquibancada|BancoPraca|ArvoreCanteiro|GuardaSol|VasoPlanta|Arbusto|Bananeira)/,
   'Veículos': /^(kc(CarroVelho|Van|Moto$|CarroQueimado)|car$|truck$|busWreck$|boxcar$|snowplow$)/,
@@ -13129,6 +13228,7 @@ function edCatalogo(aba) {
 const ED_MINI = { cache: new Map(), fila: [], r: null, cena: null, cam: null, W: 160, H: 120 };
 const ED_NOMES_RURAIS = { kcRurCarroca: 'Carroça', kcRurCasaSede: 'Casa sede', kcRurCeleiro: 'Celeiro', kcRurCerca: 'Cerca', kcRurCurral: 'Curral', kcRurEstrada: 'Estrada de terra', kcRurFardo: 'Fardo', kcRurFardos: 'Fardos empilhados', kcRurGalinheiro: 'Galinheiro', kcRurMilho: 'Plantação de milho', kcRurPauAPique: 'Casa de pau a pique', kcRurPoco: 'Poço', kcRurPomar: 'Árvore de pomar', kcRurPorteira: 'Porteira', kcRurTorreAgua: 'Torre de água', kcRurTrator: 'Trator velho' };
 const ED_NOMES_CIDADE = { kcComGaleria: 'Galeria de lojas', kcComSupermercado: 'Supermercado', kcComPosto: 'Posto de gasolina', kcComEstacionamento: 'Estacionamento', kcComCarro: 'Carro estacionado', kcComBanco: 'Agência bancária', kcComFarmacia: 'Farmácia', kcComLanchonete: 'Lanchonete', kcComRoupas: 'Loja de roupas', kcComPredio4: 'Prédio comercial de quatro andares', kcComPassarela: 'Passarela de pedestres', kcComPlaca: 'Placa de loja', kcComPlacaServico: 'Placa de serviço', kcBaiEscola: 'Escola e quadra', kcBaiIgreja: 'Igreja', kcBaiSaude: 'Posto de saúde', kcBaiEstacao: 'Estação de trem', kcBaiViaduto: 'Viaduto', kcBaiRampaViaduto: 'Rampa do viaduto', kcBaiCondominio: 'Condomínio', kcBaiLavaRapido: 'Lava-rápido' };
+Object.assign(ED_NOMES_CIDADE, { kcIntCasaInterna: 'Casa com escada interna', kcIntApartamento: 'Apartamentos com escada interna', kcIntSobradoTerraco: 'Sobrado com terraço', kcIntComercio: 'Comércio com andar superior', kcIntPousada: 'Pousada de bairro', kcIntSaude: 'Clínica com salas', kcIntDeposito: 'Depósito com mezanino', kcIntEscola: 'Escola de dois andares' });
 const ED_NOMES_RUA = { kcRuaTotem: 'Totem de anúncios', kcRuaCarrinhoFeira: 'Carrinho de feira', kcRuaHortifruti: 'Caixas de hortifruti', kcRuaSofa: 'Sofá descartado', kcRuaGeladeira: 'Geladeira velha', kcRuaLavadora: 'Máquina de lavar', kcRuaArmario: 'Armário descartado', kcRuaMesaVirada: 'Mesa virada', kcRuaCarrinhoMercado: 'Carrinho de mercado', kcRuaLixeiraColetiva: 'Lixeira coletiva', kcRuaCanteiro: 'Canteiro de calçada', kcRuaPilhaTelhas: 'Pilha de telhas', kcRuaCarrinhoMao: 'Carrinho de mão', kcRuaSacosCimento: 'Sacos de cimento', kcRuaBetoneira: 'Betoneira', kcRuaTapumeMadeira: 'Tapume de madeira', kcRuaChurrasqueira: 'Churrasqueira de rua', kcRuaBancadaOficina: 'Bancada de oficina', kcRuaTransformador: 'Transformador de rua', kcRuaCarrinhoReciclagem: 'Carrinho de reciclagem' };
 const edNomeBonito = (n) => ED_NOMES_RURAIS[n] || ED_NOMES_CIDADE[n] || ED_NOMES_RUA[n] || n.replace(/^kc/, '').replace(/([a-z])([A-Z0-9])/g, '$1 $2').replace(/^./, (c) => c.toUpperCase());
 function edMiniPedir(tpl, img) {

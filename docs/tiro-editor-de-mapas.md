@@ -760,6 +760,23 @@ Estes prefabs precisam de parâmetros e ainda não entram pelo editor: `cyClimbe
 | `treeFern` | 3.9x3.6x3.8 |
 | `truck` | 3.1x3.1x7.6 |
 | `twig` | 0.6x0.0x0.1 |
+
+## Construções com interiores e escadas
+
+As peças `kcInt...` aparecem em **Prefabs → Bairros**. Todas têm portas abertas no térreo, janelas com vidros quebráveis e acesso ao segundo piso. As duas primeiras têm escada interna com abertura na laje; as demais têm escada lateral e patamar. O sobrado e a pousada oferecem terraços, e o depósito tem mezanino voltado para o salão. As escadas viram rampas para jogadores e robôs: gire essas peças somente de 90 em 90 graus.
+
+| Nome | Tamanho aproximado (larg x alt x prof, m) | O que é |
+|---|---|---|
+| `kcIntCasaInterna` | 8 x 5,9 x 10,1 | Casa de dois pisos com escada interna |
+| `kcIntApartamento` | 12 x 5,9 x 10,1 | Apartamentos com salas divididas e escada interna |
+| `kcIntSobradoTerraco` | 10,4 x 5,9 x 10,1 | Sobrado com escada lateral e terraço |
+| `kcIntComercio` | 14,4 x 5,9 x 10,1 | Comércio com balcão e salas no andar de cima |
+| `kcIntPousada` | 12,4 x 5,9 x 10,1 | Pousada com quartos divididos e terraço |
+| `kcIntSaude` | 16,4 x 5,9 x 12,1 | Clínica com salas, balcão e armários |
+| `kcIntDeposito` | 18,4 x 5,9 x 12,1 | Depósito com salão alto e mezanino |
+| `kcIntEscola` | 16,4 x 5,9 x 12,1 | Escola com salas em dois andares |
+
+Os pontos `KC_BR` são sugestões locais para quem montar o mapa; eles não colocam armas automaticamente.
 | `urn` | 1.0x1.8x1.1 |
 | `waterTank` | 1.3x1.4x1.1 |
 | `weed` | 0.4x0.2x0.4 |

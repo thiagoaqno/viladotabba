@@ -1,14 +1,9 @@
-# Tiro: novas miras inspiradas nas referências
+# Tiro: construções entráveis com escadas e janelas
 
-O catálogo de acessórios ganha miras compactas, híbridas e lunetas inspiradas nas imagens enviadas pelo Thiago. Elas aparecem no armeiro e também no sorteio de acessórios do Battle Royale.
+O editor ganha oito prefabs no grupo **Bairros**: casa, apartamentos, sobrado com terraço, comércio, pousada, clínica, depósito com mezanino e escola. Todos têm interior no térreo, entradas na frente e nos fundos, janelas com vidros quebráveis e acesso ao piso superior.
 
-- As compactas servem a armas de curto alcance compatíveis; as variantes menores também podem ser usadas em pistolas.
-- As híbridas são para fuzis de assalto e alternam entre a mira próxima e a ampliação. As lunetas de precisão indicadas como exclusivas ficam para L96, SVD e Barrett; outras lunetas também podem ser usadas em fuzis de assalto.
-- As lunetas com dois aumentos e as híbridas alternam com **B** no teclado, configurável em Controles, ou pelo botão **Alternar mira** no tablet.
-- A SZ Heatsource e a Drexsom destacam por calor os pontos visíveis de soldados. O destaque verifica paredes e fumaça e usa uma sobreposição 2D leve, sem outra câmera ou renderização da cena.
+A casa e os apartamentos têm escada interna e abertura na laje; os demais usam escada lateral com patamar. Sobrado e pousada têm terraços; o depósito tem um mezanino sobre parte do salão. Algumas peças também incluem divisórias, balcão ou armários para dar cobertura no interior.
 
-Os modelos usam as peças e materiais já existentes no jogo: as compactas variam em formato e retículo, e as híbridas combinam a ótica ampliada com um visor próximo. Nos fuzis de precisão, as novas lunetas mantêm o corpo físico da luneta original da arma e mudam a ampliação e o retículo; não são reproduções exatas dos modelos das fotos. O efeito térmico é uma representação aproximada de calor, não uma simulação térmica do cenário inteiro.
+As escadas são registradas para a navegação de jogadores e robôs, e devem ser giradas de 90 em 90 graus. O guia do editor lista as medidas. As peças são independentes do pacote de conjunto habitacional do PR #1106 e não alteram mapas existentes.
 
-O PR separado [#1104](https://github.com/thiagoaqno/viladotabba/pull/1104) controla a escolha manual do acessório encontrado no chão. Até ele entrar na `main`, permanece o comportamento de equipar automaticamente ao passar pelo acessório.
-
-Conferido com a montagem do jogo e `node --check` nos arquivos alterados e no script montado. As miras, a alternância e o efeito térmico ainda precisam ser conferidos jogando, inclusive no tablet e no salão.
+Conferido com a montagem do jogo e `node --check` nos arquivos alterados e no script montado. Não abri o editor nem joguei: aparência, colisões, subida das escadas e navegação dos robôs ainda precisam ser conferidas no jogo.

@@ -1,12 +1,14 @@
-# Tiro: marcações, espólios e suprimentos no Battle Royale
+# Tiro: novas miras inspiradas nas referências
 
-O Battle Royale ganha quatro recursos para ajudar nas decisões durante a partida, na Favela Grande e no Danger Zone:
+O catálogo de acessórios ganha miras compactas, híbridas e lunetas inspiradas nas imagens enviadas pelo Thiago. Elas aparecem no armeiro e também no sorteio de acessórios do Battle Royale.
 
-- **Marcação em dupla:** Z marca um destino, X marca perigo e V marca um item na direção da mira. No tablet, os três botões fazem o mesmo. A marca fica no local apontado e aparece para a dupla na tela e no minimapa; não acompanha inimigos.
-- **Mochila de espólios:** quem é eliminado deixa uma mochila com munição de reserva, curas, placas e granadas que carregava. A arma continua caindo no chão com o carregador. Perto da mochila, os botões ou as teclas 6 a 9 pegam cada tipo de item. No salão, o anfitrião decide cada retirada para evitar que dois jogadores levem o mesmo item.
-- **Locais com mais itens:** até três regiões com construções e armas recebem mais curas e placas e aparecem como pontos amarelos no minimapa. A escolha usa os pontos de armas do próprio mapa, sem editar as construções.
-- **Curas e placas guardadas:** o jogador recolhe os itens para a bolsa e decide quando usar, pelas teclas 4 e 5 ou pelos botões na tela. Robôs continuam usando os itens quando os recolhem.
+- As compactas servem a armas de curto alcance compatíveis; as variantes menores também podem ser usadas em pistolas.
+- As híbridas são para fuzis de assalto e alternam entre a mira próxima e a ampliação. As lunetas de precisão indicadas como exclusivas ficam para L96, SVD e Barrett; outras lunetas também podem ser usadas em fuzis de assalto.
+- As lunetas com dois aumentos e as híbridas alternam com **B** no teclado, configurável em Controles, ou pelo botão **Alternar mira** no tablet.
+- A SZ Heatsource e a Drexsom destacam por calor os pontos visíveis de soldados. O destaque verifica paredes e fumaça e usa uma sobreposição 2D leve, sem outra câmera ou renderização da cena.
 
-A bolsa tem limite de três curas e três placas. Uma mochila preserva os itens que não cabem; granadas continuam limitadas a um tipo por vez. O retorno da dupla começa sem os itens deixados na eliminação.
+Os modelos usam as peças e materiais já existentes no jogo: as compactas variam em formato e retículo, e as híbridas combinam a ótica ampliada com um visor próximo. Nos fuzis de precisão, as novas lunetas mantêm o corpo físico da luneta original da arma e mudam a ampliação e o retículo; não são reproduções exatas dos modelos das fotos. O efeito térmico é uma representação aproximada de calor, não uma simulação térmica do cenário inteiro.
 
-Conferência: montagem do jogo e `node --check` nos arquivos alterados e no script montado. Não joguei a partida; o funcionamento em tablet e salão ainda precisa ser conferido jogando.
+O PR separado [#1104](https://github.com/thiagoaqno/viladotabba/pull/1104) controla a escolha manual do acessório encontrado no chão. Até ele entrar na `main`, permanece o comportamento de equipar automaticamente ao passar pelo acessório.
+
+Conferido com a montagem do jogo e `node --check` nos arquivos alterados e no script montado. As miras, a alternância e o efeito térmico ainda precisam ser conferidos jogando, inclusive no tablet e no salão.

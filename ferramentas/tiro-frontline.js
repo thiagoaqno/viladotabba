@@ -426,6 +426,10 @@ if (IATE_ATIVO) {
 // funções da partida). Aqui ficam só os pontos que o jogo testa por 'ffa' antes da partida (menu, salão, robôs do host), o
 // tamanho do salão (12 no battle royale, NET_MAX segue 8 nos outros), os 11 robôs do solo, o fim e a classificação.
 {
+  // Ampliação das novas miras: o mesmo campo de visão da câmera também atende ao modo alternativo.
+  h = troca(h, "Settings.fov*lerp(1,d.adsFov,smoothstep(0,1,VM.ads))", "Settings.fov*lerp(1,miraNovaFov(d),smoothstep(0,1,VM.ads))", { nome: "miras: ampliação" });
+  const miras = fs.readFileSync(path.join(__dirname, "tiro-miras.js"), "utf8");
+  h = troca(h, "if(!window.WebGLRenderingContext)", () => miras + "\nif(!window.WebGLRenderingContext)", { todas: false, nome: "novas miras" });
   const br = fs.readFileSync(path.join(__dirname, "tiro-br.js"), "utf8");
   h = troca(h, "NET.cfg.mode==='ffa'", "brSolo(NET.cfg.mode)", { min: 3, nome: "BR: salão como cada um por si" });
   h = troca(h, "NET.cfg.mode!=='ffa'", "!brSolo(NET.cfg.mode)", { min: 0, nome: "BR: sem trocar de equipe" });

@@ -17018,72 +17018,127 @@ function brAnimPasso(dt) {
   brLimpa = function () { brAnimPara(false); return limpa0(); };
 }
 
-/* HUD do battle royale e dos outros modos (2026-11-28, pelas referências do Thiago).
-   Nos outros modos (classe "mphud"): bússola no topo, o placar (números, barras, nome do modo e tempo) embaixo do minimapa
-   e a vida sempre à mostra com um +. Na dominação, A-B-C em losangos embaixo da bússola e, no mundo,
-   cada ponto com DEFENDER/CAPTURAR/EM DISPUTA em cima (azul é seu, vermelho do outro time, amarelo em disputa).
-   Só vale com BR.on: a classe "brhud" no #hud troca o visual, e fora do BR tudo volta como era.
-   - topo, centro: bússola com o rumo em graus (o placar de times some no BR; vivos e zona foram para os cantos)
-   - topo, direita: vivos (duplas, no modo em dupla) e os seus abates
-   - embaixo do minimapa: número da fase da zona e o tempo (vermelho enquanto fecha)
-   - embaixo, esquerda: nome, vida e colete, com as placas e curas que estão na bolsa
-   - embaixo, direita: nome da arma em cima da munição
-   - meio: o aviso de pegar vira um cartão escuro
-   Nenhum número inventado: tudo vem do estado do jogo (BR.z, brVivos, PL.ent). */
-const BRH = { on: false, raiz: null, rumo: null, faixa: null, grau: null, vivos: null, abates: null, zona: null, zonaN: null, zonaT: null, nome: null, bolsa: null, arma: null, cache: {} };
-const BRH_PX = 3.2; // pixels por grau na bússola
+/* HUD novo do Tiro (2026-11-28, refeito pelas referências do Thiago: "tá MUITO diferente da referência").
+   Vale em toda partida no computador (classe "hn" no #hud; no celular só a bússola e a dominação, o resto do celular
+   fica como era). Tudo é o HUD do jogo reorganizado por CSS; os números vêm do próprio jogo (nada inventado).
+   - topo, centro: bússola larga, marcas a cada 5°, números a cada 15°, o rumo em amarelo entre dois traços;
+   - embaixo do minimapa (modos normais): emblema, os dois placares grandes empilhados, as barras azul e vermelha
+     ao lado, e na frente o nome do modo e o tempo;
+   - meio da esquerda: lista de abates sem fundo, nomes em azul (seu time) e vermelho (o outro), silhueta da arma no meio;
+   - embaixo, esquerda: "+" e a barra de vida branca em dois gomos;
+   - embaixo, direita: silhueta da arma, o pente grande em cima da reserva, um traço, e as granadas;
+   - dominação: A-B-C em losangos embaixo da bússola, e DEFENDER/CAPTURAR/EM DISPUTA em cima de cada ponto;
+   - battle royale: vivos e abates no canto de cima, fase e tempo da zona embaixo do minimapa, nome, vida, colete e
+     a bolsa (placas e curas) embaixo à esquerda. */
+const BRH = { modo: undefined, raiz: null, cache: {} };
+const BRH_PX = 4.2; // pixels por grau na bússola
+const BRH_ARMA = { // silhuetas (viewBox 0 0 64 20), uma por tipo de arma
+  ar: 'M1 8h11V6h3l1-2h9l1 2h12v1h13v2h12v2H51v1H39l-1 1h-4l-2 6h-5l2-6h-6l-1 2h-3l-1-2H12v1H2z',
+  smg: 'M6 8h9V5h3l1-1h8l1 1h10v2h8v2h7v2h-7v1H35l-1 1h-3l-1 6h-4l1-6h-6l-1 2h-3l-1-3H15v2H7z',
+  shotgun: 'M1 9h12V7h22v1h27v3H40v2H28l-1 1h-3l-1 3h-4l1-3h-7v-1H2z',
+  sniper: 'M1 8h10V7h4V5h2l1-2h12l1 2h1v2h31v2H40v2H30l-1 1h-3l-1 5h-4l1-5h-6l-1 1H12v1H2z',
+  pistol: 'M18 5h26v5H30l-1 2h-2l-2 6h-6l2-7h-3z',
+  lmg: 'M1 8h11V6h3l1-2h9l1 2h12v1h15v2h10v2H52v1H40l-1 1h-2v4h-9v-4h-2l-1 2h-4l-1-2H12v1H2z',
+  faca: 'M14 9h20l14-3 8 2-8 4H34v1H14z',
+};
+function brhSvgArma(cat) { return `<svg viewBox="0 0 64 20" aria-hidden="true"><path d="${BRH_ARMA[cat] || BRH_ARMA.ar}"/></svg>`; }
+function brhCatDe(def) {
+  if (!def) return 'ar';
+  const c = (def.base && def.base.cat) || def.cat || '';
+  return c === 'ar' || c === 'smg' || c === 'shotgun' || c === 'sniper' || c === 'pistol' || c === 'lmg' ? c : 'ar';
+}
 function brhCss() {
   const s = document.createElement('style'); s.textContent = `
-#hud.brhud .score{display:none}
-#hud.mphud .score{position:static;transform:none;margin-top:8px;display:grid;grid-template-columns:auto auto;grid-template-areas:"a m" "b t" "l l";column-gap:14px;row-gap:2px;align-items:center;justify-content:start}
-#hud.mphud .score .row{display:flex;align-items:center;gap:8px;font:800 24px/1 var(--hud,system-ui)}
-#hud.mphud .score .row.a{grid-area:a}#hud.mphud .score .row.b{grid-area:b}
-#hud.mphud .score .row span{display:none}
-#hud.mphud .score .row b{order:-1;min-width:1.6em;text-align:right;text-shadow:0 1px 3px #000d}
-#hud.mphud .score .track2{width:86px;height:6px;background:#0008}
-#hud.mphud .score .row.a i{background:#3aa0ff}#hud.mphud .score .row.b i{background:#ff4d4d}
-#hud.mphud #timer{grid-area:t;font:700 16px/1 var(--hud,system-ui);text-shadow:0 1px 3px #000d}
-#hud.mphud .score .lim{grid-area:l;font-size:11px;opacity:.75}
-#hud.mphud #domRow{position:fixed;left:50%;top:calc(var(--hud-top) + 50px);transform:translateX(-50%);margin:0;gap:22px;padding:0 4px;
-  background:linear-gradient(#ffffff80,#ffffff80) center/100% 2px no-repeat}
-#hud.mphud #domRow span,#hud.mphud .dpm b{width:30px;height:30px;border:0;border-radius:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#1d2128;color:#fff;font:800 14px/1 var(--hud,system-ui);text-shadow:none;animation:none}
-#hud.mphud #domRow span.ally,#hud.mphud .dpm.ally b{background:#2f8fff;color:#fff}
-#hud.mphud #domRow span.enemy,#hud.mphud .dpm.enemy b{background:#e0413a;color:#fff}
-#hud.mphud #domRow span.hot,#hud.mphud .dpm.hot b{background:#ffc43d;color:#1b1406}
+/* ---------- bússola (todos) ---------- */
+#brhRumo{position:absolute;left:50%;top:calc(var(--hud-top) - 4px);transform:translateX(-50%);width:min(44vw,700px);height:40px;overflow:hidden;pointer-events:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 calc(50% - 46px),transparent calc(50% - 44px),transparent calc(50% + 44px),#000 calc(50% + 46px),#000 86%,transparent 100%);
+  mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 calc(50% - 46px),transparent calc(50% - 44px),transparent calc(50% + 44px),#000 calc(50% + 46px),#000 86%,transparent 100%);
+  font:600 13px/1 var(--hud,system-ui);color:#fff;text-shadow:0 1px 2px #000}
+#brhRumo .faixa{position:absolute;left:50%;top:0;height:100%;will-change:transform}
+#brhRumo .t{position:absolute;top:2px;width:1px;height:5px;background:#ffffffb0;box-shadow:0 0 1px #000}
+#brhRumo .t.m{height:8px;background:#fff}
+#brhRumo .r{position:absolute;top:15px;transform:translateX(-50%);opacity:.85}
+#brhRumo .r.c{opacity:1;font-weight:800;font-size:14px}
+#brhGrau{position:absolute;left:50%;top:calc(var(--hud-top) - 2px);transform:translateX(-50%);width:76px;text-align:center;pointer-events:none;padding:6px 0 4px;font:800 24px/1 var(--hud,system-ui);color:#ffc43d;text-shadow:0 1px 3px #000c}
+#brhGrau::before,#brhGrau::after{content:"";position:absolute;top:3px;bottom:0;width:2px;background:#fff;box-shadow:0 0 2px #000a}
+#brhGrau::before{left:0}#brhGrau::after{right:0}
+/* ---------- placar embaixo do minimapa (modos normais, computador) ---------- */
+#hud.hn.mphud #zone{display:none}
+#hud.hn.mphud .score{left:var(--hx);top:calc(var(--hud-top) + 184 * var(--hu) + 16px);transform:none;grid-template-columns:auto auto auto auto;grid-template-areas:"em sa ba mo" "em sb bb ti";column-gap:12px;row-gap:4px;align-items:center;justify-items:start}
+#hud.hn.mphud .score::before{content:"";grid-area:em;width:46px;height:46px;margin-right:4px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 4 30 18 44 10 36 30 24 44 12 30 4 10 18 18z' fill='none' stroke='white' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M24 14 28 24 24 36 20 24z' fill='white'/%3E%3C/svg%3E");filter:drop-shadow(0 1px 2px #000c)}
+#hud.hn.mphud .score .row{display:contents}
+#hud.hn.mphud .score .row span{display:none}
+#hud.hn.mphud .score .row b{font:800 32px/1 var(--hud,system-ui);color:#fff;text-shadow:0 1px 3px #000c;justify-self:end;min-width:1.4em;text-align:right}
+#hud.hn.mphud .score .row.a b{grid-area:sa}#hud.hn.mphud .score .row.b b{grid-area:sb}
+#hud.hn.mphud .score .track2{width:96px;height:7px;margin:0;background:#00000080;box-shadow:none}
+#hud.hn.mphud .score .row.a .track2{grid-area:ba}#hud.hn.mphud .score .row.b .track2{grid-area:bb}
+#hud.hn.mphud .score .row.a i{background:#2f8fff;transform-origin:left}#hud.hn.mphud .score .row.b i{background:#e0413a;transform-origin:left}
+#hud.hn.mphud #timer{grid-area:ti;display:block;min-width:0;padding:0;background:none;font:700 17px/1 var(--hud,system-ui);color:#fff;text-shadow:0 1px 3px #000c}
+#hud.hn.mphud .score .lim{display:none}
+#brhModo{grid-area:mo;font:700 13px/1 var(--hud,system-ui);letter-spacing:.04em;text-transform:uppercase;color:#fff;text-shadow:0 1px 3px #000c}
+/* ---------- lista de abates (computador) ---------- */
+#hud.hn #killfeed{top:auto;bottom:34vh;gap:6px}
+#hud.hn .kf{background:none;box-shadow:none;padding:0;gap:10px;align-items:center;font:600 15px/1.2 var(--hud,system-ui);text-shadow:0 1px 2px #000}
+#hud.hn .kf span{color:#fff}#hud.hn .kf span.ally{color:#3aa0ff}#hud.hn .kf span.enemy{color:#ff4d4d}
+#hud.hn .kf.me span.ally,#hud.hn .kf.me span.enemy{font-weight:800}
+#hud.hn .kf i{display:flex;align-items:center;gap:6px;color:#fff}
+#hud.hn .kf i svg{width:44px;height:14px;fill:#fff;filter:drop-shadow(0 1px 1px #000)}
+#hud.hn .kf em{color:#ffc43d;font-size:12px}
+/* ---------- vida (computador) ---------- */
+#hud.hn #hp{opacity:1!important;gap:10px}
+#hud.hn #hp::before{content:"+";font:900 26px/1 var(--hud,system-ui);color:#fff;text-shadow:0 1px 2px #000c}
+#hud.hn #hpN{display:none}
+#hud.hn .hpbar{width:210px;height:7px;background:#ffffff2e;box-shadow:0 1px 3px #0008}
+#hud.hn .hpbar::after{background:linear-gradient(90deg,transparent calc(50% - 2px),#000c calc(50% - 2px),#000c calc(50% + 2px),transparent calc(50% + 2px))}
+#hud.hn #hpFill{background:#fff}
+#hud.hn #hp.crit #hpFill{background:#ff4d4d}
+/* ---------- munição (computador) ---------- */
+#hud.hn .ammo{display:flex;align-items:center;gap:18px;background:none;padding:0 4px 0 0;margin:0}
+#hud.hn #wname,#hud.hn #pips{display:none}
+#brhIcone{display:none}
+#hud.hn #brhIcone{display:block}
+#hud.hn #brhIcone svg{width:150px;height:46px;fill:#fff;filter:drop-shadow(0 1px 2px #000c)}
+#hud.hn .ammo .nums{flex-direction:column;align-items:center;gap:2px}
+#hud.hn #mag{font:800 40px/1 var(--hud,system-ui);text-shadow:0 1px 3px #000c}
+#hud.hn #reserve{font:700 24px/1 var(--hud,system-ui);color:#ffffffa8;text-shadow:0 1px 3px #000c}
+#hud.hn #reserve::before{display:none}
+#hud.hn #nades{padding:4px 0 4px 18px;border-left:2px solid #ffffff99;gap:10px;min-height:44px;align-items:center}
+#hud.hn #nades:empty{display:none}
+/* ---------- dominação (todos) ---------- */
+#hud.mphud #domRow{position:fixed;left:50%;top:calc(var(--hud-top) + 46px);transform:translateX(-50%);margin:0;gap:26px;padding:0 4px;
+  background:linear-gradient(#ffffff90,#ffffff90) center/100% 2px no-repeat}
+#hud.mphud #domRow span,#hud.mphud .dpm b{position:relative;isolation:isolate;width:32px;height:32px;border:0;border-radius:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#fff;color:#fff;font:800 14px/1 var(--hud,system-ui);text-shadow:none;animation:none;box-shadow:none}
+#hud.mphud #domRow span::before,#hud.mphud .dpm b::before{content:"";position:absolute;inset:2px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#1d2128;z-index:-1}
+#hud.mphud #domRow span.ally::before,#hud.mphud .dpm.ally b::before{background:#2f8fff}
+#hud.mphud #domRow span.enemy::before,#hud.mphud .dpm.enemy b::before{background:#e0413a}
+#hud.mphud #domRow span.hot::before,#hud.mphud .dpm.hot b::before{background:#ffc43d}
+#hud.mphud #domRow span.hot,#hud.mphud .dpm.hot b{color:#1b1406}
 #hud.mphud .dpm{filter:drop-shadow(0 1px 2px #000c)}
-#hud.mphud .dpm b{width:34px;height:34px;font-size:16px}
-#hud.mphud .dpm::before{display:block;margin-bottom:4px;font:800 12px/1 var(--hud,system-ui);letter-spacing:.06em;color:#fff;content:"CAPTURAR"}
+#hud.mphud .dpm b{width:36px;height:36px;font-size:17px}
+#hud.mphud .dpm::before{display:block;margin-bottom:5px;font:800 13px/1 var(--hud,system-ui);letter-spacing:.05em;color:#fff;content:"CAPTURAR"}
 #hud.mphud .dpm.ally::before{content:"DEFENDER"}
 #hud.mphud .dpm.hot::before{content:"EM DISPUTA";color:#ffc43d}
-#hud.mphud .dpm i{color:#fff;font-weight:700}
-#brhModo{grid-area:m;font:700 12px/1 var(--hud,system-ui);letter-spacing:.05em;text-transform:uppercase;text-shadow:0 1px 3px #000d}
-#hud.mphud #hp{opacity:1!important}
-#hud.mphud #hp::before{content:"+";font:900 22px/1 var(--hud,system-ui);text-shadow:0 1px 2px #000c}
-#brhRumo{position:absolute;left:50%;top:calc(var(--hud-top) + 2px);transform:translateX(-50%);width:min(46vw,620px);height:42px;overflow:hidden;pointer-events:none;
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);font:600 13px/1 var(--hud,system-ui);color:#e9ecef;text-shadow:0 1px 2px #000c}
-#brhRumo .faixa{position:absolute;left:50%;top:0;height:100%;will-change:transform}
-#brhRumo .t{position:absolute;top:4px;width:1px;height:7px;background:#e9ecefaa}
-#brhRumo .t.g{height:11px;background:#fff}
-#brhRumo .r{position:absolute;top:17px;transform:translateX(-50%);opacity:.8}
-#brhRumo .r.c{opacity:1;font-weight:800}
-#brhGrau{position:absolute;left:50%;top:calc(var(--hud-top) + 2px);transform:translateX(-50%);pointer-events:none;padding:2px 9px 3px;font:800 19px/1.1 var(--hud,system-ui);color:#ffc43d;text-shadow:0 1px 2px #000c;
-  border-left:1px solid #fff8;border-right:1px solid #fff8;background:#0007}
-#brhCanto{position:absolute;right:var(--hx,18px);top:var(--hud-top);display:flex;gap:16px;pointer-events:none;font:700 20px/1 var(--hud,system-ui);color:#fff;text-shadow:0 1px 3px #000d}
-#brhCanto span{display:flex;align-items:center;gap:6px}
-#brhCanto svg{width:22px;height:22px;fill:#fff;filter:drop-shadow(0 1px 2px #000c)}
-#brhZona{display:flex;align-items:center;gap:8px;margin-top:6px;font:700 17px/1 var(--hud,system-ui);color:#fff;text-shadow:0 1px 3px #000d;pointer-events:none}
-#brhZona b{display:grid;place-items:center;width:24px;height:24px;border:2px solid #ff4d4d;border-radius:50%;font-size:13px;color:#fff;background:#0008}
+#hud.mphud .dpm i{margin-top:5px;color:#fff;font:700 14px/1 var(--hud,system-ui)}
+/* ---------- battle royale ---------- */
+#hud.brhud .score,#hud.brhud #zone{display:none}
+#brhCanto{position:absolute;right:var(--hxr,var(--hx,18px));top:var(--hud-top);display:flex;gap:20px;pointer-events:none;font:800 22px/1 var(--hud,system-ui);color:#fff;text-shadow:0 1px 3px #000d}
+#brhCanto span{display:flex;align-items:center;gap:7px}
+#brhCanto svg{width:24px;height:24px;fill:#fff;filter:drop-shadow(0 1px 2px #000c)}
+#brhZona{display:flex;align-items:center;gap:9px;margin-top:10px;font:700 19px/1 var(--hud,system-ui);color:#fff;text-shadow:0 1px 3px #000d;pointer-events:none}
+#brhZona b{display:grid;place-items:center;width:26px;height:26px;border:2px solid #ff4d4d;border-radius:50%;font-size:14px;color:#fff;background:#0009}
 #brhZona.fecha i{color:#ff6b6b}
 #brhZona.fim{display:none}
-#hud.brhud #hp{opacity:1!important;flex-direction:column;align-items:flex-start;gap:4px;min-width:min(30vw,240px)}
-#hud.brhud #hp .hpbar{width:100%}
-#brhNome{font:700 15px/1.1 var(--hud,system-ui);color:#fff;text-shadow:0 1px 2px #000c;display:flex;align-items:center;gap:7px}
-#brhNome i{font-style:normal;display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 3px;border-radius:3px;background:#ffc43d;color:#1b1406;font-size:12px}
-#brhBolsa{display:flex;gap:12px;margin-top:3px;font:700 15px/1 var(--hud,system-ui);color:#fff;text-shadow:0 1px 2px #000c}
-#brhBolsa span{display:flex;align-items:center;gap:5px}
-#brhBolsa svg{width:17px;height:17px}
+#hud.brhud #hp{flex-direction:column;align-items:flex-start;gap:5px}
+#hud.brhud #hp::before{display:none}
+#hud.brhud .hpbar{width:220px}
+#hud.brhud .hpbar+.hpbar{height:5px;background:#ffffff26}
+#brhNome{font:700 16px/1.1 var(--hud,system-ui);color:#fff;text-shadow:0 1px 2px #000c;display:flex;align-items:center;gap:8px}
+#brhNome i{font-style:normal;display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 3px;border-radius:3px;background:#ffc43d;color:#1b1406;font-size:12px}
+#brhBolsa{display:flex;gap:14px;margin-top:4px;font:700 16px/1 var(--hud,system-ui);color:#fff;text-shadow:0 1px 2px #000c}
+#brhBolsa span{display:flex;align-items:center;gap:6px}
+#brhBolsa svg{width:20px;height:20px}
 #brhBolsa .zero{opacity:.4}
-#hud.brhud #pickup{padding:9px 16px 10px;background:linear-gradient(90deg,#14171cf2,#14171cd9);border:1px solid #ffffff22;border-left:3px solid #ffc43d;border-radius:4px;box-shadow:0 6px 24px #0008;text-shadow:none}
+#hud.brhud #pickup{padding:10px 18px 11px;background:linear-gradient(90deg,#14171cf2,#14171cd9);border:1px solid #ffffff22;border-left:3px solid #ffc43d;border-radius:3px;box-shadow:0 6px 24px #0008;text-shadow:none}
 #hud.brhud #pickup::after{left:3px;bottom:0;height:3px}
 `; document.head.appendChild(s);
 }
@@ -17098,14 +17153,15 @@ function brhMonta() {
   if (BRH.raiz) return true;
   const hud = $('hud'); if (!hud) return false;
   brhCss();
-  // bússola: duas voltas de marcas, para o rumo nunca chegar na ponta da faixa
+  // bússola: marcas de 5 em 5 graus em duas voltas (o rumo nunca chega na ponta da faixa)
   const rumo = document.createElement('div'); rumo.id = 'brhRumo';
   const faixa = document.createElement('div'); faixa.className = 'faixa';
   const nomes = { 0: 'N', 45: 'NE', 90: 'L', 135: 'SE', 180: 'S', 225: 'SO', 270: 'O', 315: 'NO' };
   let html = '';
-  for (let g = -360; g <= 360; g += 15) {
-    const x = g * BRH_PX, n = ((g % 360) + 360) % 360, card = nomes[n];
-    html += `<i class="t${card ? ' g' : ''}" style="left:${x}px"></i><b class="r${card ? ' c' : ''}" style="left:${x}px">${card || n}</b>`;
+  for (let g = -360; g <= 360; g += 5) {
+    const x = g * BRH_PX, n = ((g % 360) + 360) % 360, card = nomes[n], quinze = n % 15 === 0;
+    html += `<i class="t${quinze ? ' m' : ''}" style="left:${x}px"></i>`;
+    if (card || quinze) html += `<b class="r${card ? ' c' : ''}" style="left:${x}px">${card || n}</b>`;
   }
   faixa.innerHTML = html; rumo.appendChild(faixa);
   const grau = document.createElement('div'); grau.id = 'brhGrau';
@@ -17118,41 +17174,42 @@ function brhMonta() {
   const bolsa = document.createElement('div'); bolsa.id = 'brhBolsa';
   bolsa.innerHTML = `<span title="Placas na bolsa">${brhSvg(BRH_ICONE.placa, '#4aa3ff')}<em></em></span><span title="Curas na bolsa">${brhSvg(BRH_ICONE.cura, '#5fd38a')}<em></em></span>`;
   const hp = $('hp'); if (hp) { hp.prepend(nome); hp.append(bolsa); }
-  Object.assign(BRH, { raiz: hud, rumo, faixa, grau, canto, vivos: canto.children[0].lastChild, abates: canto.children[1].lastChild, zona, zonaN: zona.firstChild, zonaT: zona.lastChild, nome, bolsa, placar: hud.querySelector('.score'), modo: undefined });
+  const icone = document.createElement('div'); icone.id = 'brhIcone';
+  const ammo = hud.querySelector('.ammo'); if (ammo) ammo.prepend(icone);
+  const placar = hud.querySelector('.score'), modo = document.createElement('div'); modo.id = 'brhModo'; if (placar) placar.appendChild(modo);
+  Object.assign(BRH, { raiz: hud, rumo, faixa, grau, canto, vivos: canto.children[0].lastChild, abates: canto.children[1].lastChild, zona, zonaN: zona.firstChild, zonaT: zona.lastChild, nome, bolsa, icone, modoEl: modo });
   return true;
 }
 function brhTxt(el, chave, v) { if (BRH.cache[chave] !== v) { BRH.cache[chave] = v; el.textContent = v; } }
-function brhLiga(modo) {
-  if (BRH.modo === modo) return; BRH.modo = modo; BRH.on = modo === 'br'; BRH.cache = {};
-  BRH.raiz.classList.toggle('brhud', modo === 'br'); BRH.raiz.classList.toggle('mphud', modo === 'mp');
-  for (const el of [BRH.canto, BRH.zona, BRH.nome, BRH.bolsa]) if (el) el.style.display = modo === 'br' ? '' : 'none';
-  for (const el of [BRH.rumo, BRH.grau]) if (el) el.style.display = modo ? '' : 'none';
-  // nos outros modos o placar vai para debaixo do minimapa (e volta para o lugar dele fora disso)
-  const P = BRH.placar, mm = BRH.raiz.querySelector('.mm');
-  if (P && mm) {
-    if (!BRH.placarCasa) BRH.placarCasa = { pai: P.parentElement, depois: P.nextSibling };
-    if (modo === 'mp') mm.appendChild(P); else if (P.parentElement !== BRH.placarCasa.pai) BRH.placarCasa.pai.insertBefore(P, BRH.placarCasa.depois);
-    if (!BRH.modoEl) { BRH.modoEl = document.createElement('div'); BRH.modoEl.id = 'brhModo'; P.appendChild(BRH.modoEl); }
-    BRH.modoEl.style.display = modo === 'mp' ? '' : 'none';
-  }
+function brhLiga(modo, pc) {
+  const chave = modo + '|' + pc; if (BRH.modo === chave) return; BRH.modo = chave; BRH.cache = {};
+  const R = BRH.raiz;
+  R.classList.toggle('brhud', modo === 'br'); R.classList.toggle('mphud', modo === 'mp'); R.classList.toggle('hn', !!modo && pc);
+  for (const el of [BRH.canto, BRH.zona, BRH.nome, BRH.bolsa]) el.style.display = modo === 'br' ? '' : 'none';
+  for (const el of [BRH.rumo, BRH.grau]) el.style.display = modo ? '' : 'none';
+  BRH.modoEl.style.display = modo === 'mp' && pc ? '' : 'none';
 }
 function brhPasso() {
   if (!brhMonta()) return;
   const e = PL.ent, jogando = !!(e && (MATCH.state === 'playing' || MATCH.state === 'paused'));
-  brhLiga(!jogando ? null : BR.on ? 'br' : 'mp'); if (!jogando) return;
+  const pc = !document.body.classList.contains('touch');
+  brhLiga(!jogando ? null : BR.on ? 'br' : 'mp', pc); if (!jogando) return;
   // rumo: yaw 0 olha para -z (norte); virar à direita diminui o yaw
-  const g = ((-e.yaw * 180 / Math.PI) % 360 + 360) % 360, gi = Math.round(g) % 360;
+  const g = ((-e.yaw * 180 / Math.PI) % 360 + 360) % 360;
   BRH.faixa.style.transform = `translateX(${(-g * BRH_PX).toFixed(1)}px)`;
-  brhTxt(BRH.grau, 'g', String(gi));
-  if (!BR.on) { const M = typeof MODES !== 'undefined' && MODES[MATCH.mode]; if (BRH.modoEl) brhTxt(BRH.modoEl, 'm', M ? M.name : ''); return; }
+  brhTxt(BRH.grau, 'g', String(Math.round(g) % 360));
+  // silhueta da arma na mão
+  const w = e.arms && typeof armsW === 'function' ? armsW(e) : null, cat = PL.knifeOut ? 'faca' : brhCatDe(w && w.def);
+  if (BRH.cache.cat !== cat) { BRH.cache.cat = cat; BRH.icone.innerHTML = brhSvgArma(cat); }
+  if (!BR.on) { const M = typeof MODES !== 'undefined' && MODES[MATCH.mode]; brhTxt(BRH.modoEl, 'm', M ? M.name : ''); return; }
   const vivos = BR.duo && typeof brDupla === 'function' ? new Set(brVivos().map(brDupla)).size : brVivos().length;
   brhTxt(BRH.vivos, 'v', String(vivos)); brhTxt(BRH.abates, 'k', String(e.kills || 0));
   const z = BR.z;
   if (z) {
     BRH.zona.classList.toggle('fecha', z.estado === 'fechando'); BRH.zona.classList.toggle('fim', z.estado === 'fim');
-    brhTxt(BRH.zonaN, 'zn', String(z.fase + 1)); brhTxt(BRH.zonaT, 'zt', z.estado === 'fim' ? '' : (z.estado === 'fechando' ? 'fechando ' : '') + fmtTime(z.falta));
+    brhTxt(BRH.zonaN, 'zn', String(z.fase + 1)); brhTxt(BRH.zonaT, 'zt', z.estado === 'fim' ? '' : fmtTime(z.falta));
   }
-  const nome = e.name || (typeof NET !== 'undefined' && NET.name) || 'Você';
+  const nome = e.name || 'Você';
   if (BRH.cache.n !== nome) { BRH.cache.n = nome; BRH.nome.innerHTML = `<i>${BR.duo ? 'D' : '1'}</i>${esc(nome)}`; }
   const b = e.brBolsa || {}, pl = b.colete || 0, cu = b.cura || 0;
   brhTxt(BRH.bolsa.children[0].lastChild, 'bp', String(pl)); BRH.bolsa.children[0].classList.toggle('zero', !pl);
@@ -17160,7 +17217,18 @@ function brhPasso() {
 }
 {
   const hud0 = updateHud;
-  updateHud = function (...args) { const r = hud0(...args); try { brhPasso(); } catch (_) { /* o HUD do BR nunca derruba o jogo */ } return r; };
+  updateHud = function (...args) { const r = hud0(...args); try { brhPasso(); } catch (_) { /* o HUD novo nunca derruba o jogo */ } return r; };
+  // a lista de abates: a silhueta da arma no lugar do nome (o nome fica no title, para quem passar o mouse)
+  const kf0 = addKillfeed;
+  addKillfeed = function (a, v, weapon, head) {
+    const r = kf0(a, v, weapon, head);
+    try {
+      const el = $('killfeed').lastElementChild, i = el && el.querySelector('i');
+      const id = typeof WEAPON_ID_BY_NAME !== 'undefined' && WEAPON_ID_BY_NAME[weapon], def = id && WEAPONS[id];
+      if (i && def) { const em = i.querySelector('em'); i.title = weapon; i.innerHTML = brhSvgArma(brhCatDe(def)) + (em ? em.outerHTML : ''); }
+    } catch (_) { /* fica o nome */ }
+    return r;
+  };
 }
 
 if(!window.WebGLRenderingContext)$('loadMsg').textContent=_t('WebGL est indisponible sur ce navigateur.');else if(!pwaGate(boot))boot();

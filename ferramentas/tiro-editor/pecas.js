@@ -2918,6 +2918,198 @@ kcTex(['kcRuaCanteiro', 'kcRuaCarrinhoMao'], ['dirt']);
 kcTex(['kcRuaChurrasqueira'], ['brick']);
 kcTex(['kcRuaPilhaTelhas'], ['rooftiles']);
 
+/* ---------- coberturas do centro de São Paulo ----------
+   Peças fechadas de comércio, mobiliário urbano e cargas. Origem no centro
+   inferior, frente em +z. Detalhes pintados são visuais; os corpos bloqueiam
+   jogadores e tiros. Nenhuma peça depende de luz ou textura nova. */
+const KC_CSP = { metal: [0.43, 0.45, 0.46], escuro: [0.17, 0.19, 0.2], concreto: [0.62, 0.62, 0.59], madeira: [0.57, 0.41, 0.27], azul: [0.23, 0.37, 0.53], verde: [0.25, 0.42, 0.32], vermelho: [0.67, 0.2, 0.16] };
+kcTex(['kcCspBancaJornal', 'kcCspBancaFlores', 'kcCspBancaLivros', 'kcCspQuiosqueCafe', 'kcCspAbrigoOnibus', 'kcCspTapumeChapa', 'kcCspPortaoComercio', 'kcCspPainelAnuncios', 'kcCspPainelMetro', 'kcCspPainelObra', 'kcCspCabinePortaria', 'kcCspArmarioTelecom', 'kcCspPainelRele'], ['steel', 'paint', 'corrugated']);
+kcTex(['kcCspParedeGrafite', 'kcCspMuretaMetro', 'kcCspMuretaViaduto', 'kcCspBancoJardim', 'kcCspFloreiraLarga', 'kcCspFloreiraRedonda', 'kcCspBaseArvore', 'kcCspPilhaPiso'], ['concrete', 'paint']);
+kcTex(['kcCspPilhaMudanca', 'kcCspCargaLivros', 'kcCspCaixasEntrega', 'kcCspBancaJornais'], ['wood', 'boards', 'cardboard']);
+kcTex(['kcCspCacambaObra', 'kcCspCarrinhoPipoca', 'kcCspCarrinhoCafe', 'kcCspCarrinhoPastel', 'kcCspColetaLixo'], ['steel', 'paint', 'rubber']);
+kcTex(['kcCspBancaJornal', 'kcCspPortaoComercio', 'kcCspCabinePortaria'], ['steel', 'paint', 'rollshutter']);
+kcTex(['kcCspBancaFlores'], ['wood', 'boards', 'paint']);
+kcTex(['kcCspQuiosqueCafe'], ['steel', 'wood', 'paint']);
+kcTex(['kcCspFloreiraLarga'], ['concrete', 'lawn']);
+kcTex(['kcCspFloreiraRedonda'], ['concrete', 'dirt']);
+kcTex(['kcCspBaseArvore', 'kcCspPilhaPiso'], ['concrete', 'wood']);
+kcTex(['kcCspCacambaObra'], ['steel', 'concrete']);
+kcTex(['kcCspColetaLixo'], ['plastic']);
+function kcCspB(M, mat, cor, x0, x1, y0, y1, z0, z1, tipo = 'concrete') { kcRuaB(M, mat, cor, x0, x1, y0, y1, z0, z1, tipo); }
+function kcCspFaixa(M, texto, x0, x1, y0, y1, z, cor) {
+  const c = M.cls; M.cls = 1; M.color(cor); M.boxB('paint', x0, x1, y0, y1, z, z + 0.01);
+  kcCidTexto(M, texto, (x0 + x1) / 2, y0 + 0.04, z + 0.011, x1 - x0 - 0.12, y1 - y0 - 0.08); M.cls = c;
+}
+function kcCspFechado(M, w, h, d, cor) { kcCspB(M, 'steel', cor, -w / 2, w / 2, 0, h, -d / 2, d / 2, 'metal'); }
+function kcCspRodas(M, xs, z, r) { for (const x of xs) for (const zz of [-z, z]) kcRuaRoda(M, x, zz, r, 0.12); }
+
+// Banca de jornal fechada, 2,4 x 2,1 x 1,2 m: estrutura e porta de enrolar sólidas.
+PF.kcCspBancaJornal = () => prefab('kcCspBancaJornal', (M) => {
+  M.local(1); kcCspFechado(M, 2.4, 2.1, 1.2, KC_CSP.verde);
+  M.cls = 1; M.color([0.63, 0.65, 0.63]); M.boxB('rollshutter', -0.98, 0.98, 0.15, 1.68, 0.6, 0.61);
+  M.color(KC_CSP.escuro); for (const x of [-1.08, 1.04]) M.boxB('steel', x, x + 0.04, 0, 1.72, 0.61, 0.63); M.cls = 0;
+  kcCspFaixa(M, 'JORNAL', -1.08, 1.08, 1.73, 2.04, 0.61, KC_CSP.verde);
+});
+// Banca de flores com painel alto e canteiros baixos, 2,2 x 2,05 x 1,2 m.
+PF.kcCspBancaFlores = () => prefab('kcCspBancaFlores', (M) => {
+  M.local(1); kcCspB(M, 'wood', KC_CSP.madeira, -1.1, 1.1, 0, 0.85, -0.6, 0.6, 'wood');
+  kcCspB(M, 'boards', KC_CSP.verde, -1.1, 1.1, 0.85, 2.05, -0.6, -0.4, 'wood');
+  M.cls = 1; for (const [x, cor] of [[-0.7, [0.75, 0.31, 0.28]], [0, [0.8, 0.7, 0.25]], [0.7, [0.55, 0.35, 0.65]]]) { M.color(cor); M.boxB('paint', x - 0.25, x + 0.25, 0.85, 1.1, -0.2, 0.3); } M.cls = 0;
+  kcCspFaixa(M, 'FLORES', -1.0, 1.0, 1.72, 2, -0.39, KC_CSP.verde);
+});
+// Banca de livros com estante fechada, 2,2 x 2,05 x 0,9 m.
+PF.kcCspBancaLivros = () => prefab('kcCspBancaLivros', (M) => {
+  M.local(1); kcCspFechado(M, 2.2, 2.05, 0.9, KC_CSP.madeira);
+  M.cls = 1; for (let i = 0; i < 8; i++) { const x = -0.95 + i * 0.24; M.color(i % 2 ? KC_CSP.azul : [0.65, 0.3, 0.19]); M.boxB('paint', x, x + 0.2, 0.85, 1.42, 0.45, 0.46); } M.cls = 0;
+  kcCspFaixa(M, 'LIVROS', -0.95, 0.95, 1.68, 1.98, 0.46, KC_CSP.azul);
+});
+// Quiosque de café fechado, 2,2 x 2,1 x 1,4 m, com balcão frontal.
+PF.kcCspQuiosqueCafe = () => prefab('kcCspQuiosqueCafe', (M) => {
+  M.local(1); M.save().move(0, 0, -0.1); kcCspFechado(M, 2.2, 2.1, 1.2, [0.43, 0.32, 0.25]);
+  kcCspB(M, 'wood', KC_CSP.madeira, -1.1, 1.1, 0, 0.95, 0.6, 0.8, 'wood');
+  kcCspFaixa(M, 'CAFE', -0.95, 0.95, 1.73, 2.02, 0.61, [0.4, 0.26, 0.17]); M.restore();
+});
+// Abrigo de ônibus, 2,8 x 2,15 x 1,2 m: fundo e laterais fechados, frente aberta.
+PF.kcCspAbrigoOnibus = () => prefab('kcCspAbrigoOnibus', (M) => {
+  M.local(1); kcCspB(M, 'steel', KC_CSP.metal, -1.4, 1.4, 0, 2.05, -0.6, -0.45, 'metal');
+  for (const x of [-1.4, 1.25]) kcCspB(M, 'steel', KC_CSP.metal, x, x + 0.15, 0, 2.05, -0.45, 0.6, 'metal');
+  kcCspB(M, 'steel', KC_CSP.escuro, -1.4, 1.4, 2.05, 2.15, -0.6, 0.6, 'metal');
+  kcCspFaixa(M, 'ONIBUS', -1.1, 1.1, 1.72, 1.98, -0.44, KC_CSP.azul);
+});
+// Tapume de chapa ondulada, 3 x 2,05 x 0,2 m: chapa e montantes colidem.
+PF.kcCspTapumeChapa = () => prefab('kcCspTapumeChapa', (M) => {
+  M.local(1); kcCspB(M, 'corrugated', [0.58, 0.59, 0.58], -1.5, 1.5, 0, 2, -0.06, 0.06, 'metal');
+  for (const x of [-1.45, -0.05, 1.35]) kcCspB(M, 'steel', KC_CSP.escuro, x, x + 0.1, 0, 2.05, -0.1, 0.1, 'metal');
+});
+// Parede de concreto com grafite, 3 x 2 x 0,3 m: muro sólido e pintura visual.
+PF.kcCspParedeGrafite = () => prefab('kcCspParedeGrafite', (M) => {
+  M.local(1); kcCspB(M, 'concrete', KC_CSP.concreto, -1.5, 1.5, 0, 2, -0.15, 0.15);
+  M.cls = 1; for (const [a, b, y, cor] of [[-1.2, -0.55, 0.55, KC_CSP.azul], [-0.45, 0.25, 0.8, KC_CSP.vermelho], [0.35, 1.18, 0.5, KC_CSP.verde]]) { M.color(cor); M.boxB('paint', a, b, y, y + 0.65, 0.15, 0.16); } M.cls = 0;
+});
+// Porta de comércio fechada, 2,8 x 2,1 x 0,3 m: porta e molduras sólidas.
+PF.kcCspPortaoComercio = () => prefab('kcCspPortaoComercio', (M) => {
+  M.local(1); kcCspB(M, 'rollshutter', [0.56, 0.57, 0.56], -1.4, 1.4, 0, 2, -0.08, 0.08, 'metal');
+  for (const x of [-1.4, 1.26]) kcCspB(M, 'steel', KC_CSP.escuro, x, x + 0.14, 0, 2.1, -0.15, 0.15, 'metal');
+  kcCspB(M, 'steel', KC_CSP.escuro, -1.4, 1.4, 2, 2.1, -0.15, 0.15, 'metal');
+});
+// Painel de anúncios de calçada, 2 x 2,1 x 0,55 m: painel e base sólidos.
+PF.kcCspPainelAnuncios = () => prefab('kcCspPainelAnuncios', (M) => {
+  M.local(1); kcCspB(M, 'concrete', KC_CSP.concreto, -1, 1, 0, 0.2, -0.275, 0.275);
+  kcCspB(M, 'steel', KC_CSP.escuro, -0.9, 0.9, 0.2, 2.1, -0.1, 0.1, 'metal');
+  M.cls = 1; M.color([0.8, 0.73, 0.58]); M.boxB('paint', -0.8, 0.8, 0.4, 1.9, 0.1, 0.11); M.color(KC_CSP.azul); M.boxB('paint', -0.65, 0.65, 1.2, 1.7, 0.11, 0.12); M.cls = 0;
+});
+// Painel informativo de estação, 2,4 x 2,05 x 0,4 m: corpo fechado e sinalização.
+PF.kcCspPainelMetro = () => prefab('kcCspPainelMetro', (M) => {
+  M.local(1); kcCspB(M, 'steel', KC_CSP.azul, -1.2, 1.2, 0, 2.05, -0.2, 0.2, 'metal');
+  M.cls = 1; M.color([0.82, 0.83, 0.8]); M.boxB('paint', -1.05, 1.05, 0.3, 1.52, 0.2, 0.21); M.cls = 0;
+  kcCspFaixa(M, 'METRO', -1.05, 1.05, 1.58, 1.98, 0.21, KC_CSP.azul);
+});
+// Painel de obra, 2,8 x 2,1 x 0,4 m: base e cartaz opaco apoiado no chão.
+PF.kcCspPainelObra = () => prefab('kcCspPainelObra', (M) => {
+  M.local(1); kcCspB(M, 'concrete', KC_CSP.concreto, -1.4, 1.4, 0, 0.45, -0.2, 0.2);
+  kcCspB(M, 'steel', [0.75, 0.75, 0.7], -1.35, 1.35, 0.45, 2.1, -0.1, 0.1, 'metal');
+  kcCspFaixa(M, 'OBRAS', -1.15, 1.15, 1.58, 1.98, 0.11, [0.68, 0.49, 0.12]);
+});
+// Cabine de portaria fechada, 2 x 2,1 x 1,2 m: parede sólida e veneziana fechada.
+PF.kcCspCabinePortaria = () => prefab('kcCspCabinePortaria', (M) => {
+  M.local(1); kcCspFechado(M, 2, 2.1, 1.2, [0.57, 0.59, 0.56]);
+  M.cls = 1; M.color([0.32, 0.34, 0.34]); M.boxB('rollshutter', -0.75, 0.75, 1.05, 1.68, 0.6, 0.61); M.cls = 0;
+  kcCspFaixa(M, 'PORTARIA', -0.9, 0.9, 1.75, 2.02, 0.61, KC_CSP.azul);
+});
+// Armários de telecomunicações, 2 x 2 x 0,8 m: dois gabinetes sólidos.
+PF.kcCspArmarioTelecom = () => prefab('kcCspArmarioTelecom', (M) => {
+  M.local(1); for (const x of [-1, 0]) kcCspB(M, 'steel', [0.56, 0.57, 0.54], x, x + 1, 0, 2, -0.4, 0.4, 'metal');
+  M.cls = 1; M.color(KC_CSP.escuro); for (const x of [-0.8, 0.2]) for (const y of [0.4, 0.6, 0.8]) M.boxB('dark', x, x + 0.6, y, y + 0.035, 0.4, 0.41); M.cls = 0;
+});
+// Painel elétrico de rua, 2,2 x 2,05 x 0,9 m: base e gabinete sólido.
+PF.kcCspPainelRele = () => prefab('kcCspPainelRele', (M) => {
+  M.local(1); kcCspB(M, 'concrete', KC_CSP.concreto, -1.1, 1.1, 0, 0.15, -0.45, 0.45);
+  kcCspB(M, 'steel', [0.42, 0.48, 0.42], -1.05, 1.05, 0.15, 2.05, -0.4, 0.4, 'metal');
+  M.cls = 1; M.color([0.84, 0.67, 0.14]); M.boxB('paint', 0.4, 0.8, 1.4, 1.75, 0.4, 0.41); M.cls = 0;
+});
+// Pilha de mudança, 2,2 x 2 x 1 m: caixas fechadas de alturas diferentes.
+PF.kcCspPilhaMudanca = () => prefab('kcCspPilhaMudanca', (M) => {
+  M.local(1); for (const [x0, x1, y0, y1, cor] of [[-1.1, 0, 0, 0.7, [0.65, 0.5, 0.34]], [0, 1.1, 0, 0.7, [0.7, 0.56, 0.38]], [-1.1, 0, 0.7, 1.35, [0.7, 0.56, 0.38]], [0, 1.1, 0.7, 1.35, [0.62, 0.47, 0.31]], [-0.65, 0.65, 1.35, 2, [0.7, 0.56, 0.38]]]) kcCspB(M, 'cardboard', cor, x0, x1, y0, y1, -0.5, 0.5, 'wood');
+});
+
+// Mureta de estação, 3 x 0,9 x 0,4 m: concreto com faixa visual de orientação.
+PF.kcCspMuretaMetro = () => prefab('kcCspMuretaMetro', (M) => {
+  M.local(1); kcCspB(M, 'concrete', KC_CSP.concreto, -1.5, 1.5, 0, 0.9, -0.2, 0.2);
+  M.cls = 1; M.color(KC_CSP.azul); M.boxB('paint', -1.45, 1.45, 0.65, 0.75, 0.2, 0.21); M.cls = 0;
+});
+// Mureta de viaduto, 2,8 x 1 x 0,45 m, com base alargada.
+PF.kcCspMuretaViaduto = () => prefab('kcCspMuretaViaduto', (M) => {
+  M.local(1); kcCspB(M, 'concrete', [0.55, 0.55, 0.53], -1.4, 1.4, 0, 0.2, -0.225, 0.225);
+  kcCspB(M, 'concrete', KC_CSP.concreto, -1.4, 1.4, 0.2, 1, -0.15, 0.15);
+});
+// Banco de jardim, 2,6 x 0,85 x 1 m: base e encosto de concreto sólidos.
+PF.kcCspBancoJardim = () => prefab('kcCspBancoJardim', (M) => {
+  M.local(1); kcCspB(M, 'concrete', KC_CSP.concreto, -1.3, 1.3, 0, 0.48, -0.5, 0.5);
+  kcCspB(M, 'concrete', KC_CSP.concreto, -1.3, 1.3, 0.48, 0.85, -0.5, -0.3);
+});
+// Floreira larga de pedra, 2,6 x 1 x 1 m: base sólida e plantas visuais.
+PF.kcCspFloreiraLarga = () => prefab('kcCspFloreiraLarga', (M) => {
+  M.local(1); kcCspB(M, 'concrete', [0.57, 0.57, 0.54], -1.3, 1.3, 0, 0.8, -0.5, 0.5);
+  M.cls = 1; M.color([0.27, 0.43, 0.26]); for (const x of [-0.8, 0, 0.8]) { M.save().move(x, 0.8, 0); M.cyl('lawn', 0.2, 0.2, 8); M.restore(); } M.cls = 0;
+});
+// Floreira redonda, 1,8 x 0,9 x 1,8 m: base cilíndrica sólida e terra visual.
+PF.kcCspFloreiraRedonda = () => prefab('kcCspFloreiraRedonda', (M) => {
+  M.local(1); M.color(KC_CSP.concreto); M.cyl('concrete', 0.9, 0.85, 16);
+  // Faixas aproximam o círculo sem criar as quinas da caixa envolvente.
+  for (let i = 0; i < 12; i++) { const z0 = -0.9 + i * 0.15, z1 = z0 + 0.15, z = Math.max(Math.abs(z0), Math.abs(z1)) - 0.03, x = Math.sqrt(Math.max(0, 0.9 ** 2 - z ** 2)); if (x > 0.01) M.col(-x, x, 0, 0.85, z0, z1, 'concrete'); }
+  M.cls = 1; M.color([0.32, 0.25, 0.18]); M.save().move(0, 0.85, 0); M.cyl('dirt', 0.78, 0.05, 16); M.restore(); M.cls = 0;
+});
+// Base quadrada de árvore, 2 x 0,9 x 2 m: alvenaria e pequeno tronco sólido.
+PF.kcCspBaseArvore = () => prefab('kcCspBaseArvore', (M) => {
+  M.local(1); kcCspB(M, 'concrete', [0.55, 0.56, 0.55], -1, 1, 0, 0.75, -1, 1);
+  kcCspB(M, 'wood', [0.39, 0.29, 0.2], -0.15, 0.15, 0.75, 0.9, -0.15, 0.15, 'wood');
+});
+// Caçamba baixa de obra com entulho, 2,8 x 1 x 1,4 m: carga e laterais sólidas.
+PF.kcCspCacambaObra = () => prefab('kcCspCacambaObra', (M) => {
+  M.local(1); kcCspB(M, 'steel', [0.66, 0.46, 0.12], -1.4, 1.4, 0, 0.82, -0.7, 0.7, 'metal');
+  kcCspB(M, 'concrete', [0.53, 0.48, 0.41], -1.25, 1.25, 0.82, 1, -0.55, 0.55);
+});
+// Carrinho de pipoca, 1,8 x 1,1 x 1,1 m: corpo e rodas sólidos, panela decorativa.
+PF.kcCspCarrinhoPipoca = () => prefab('kcCspCarrinhoPipoca', (M) => {
+  M.local(1); kcCspB(M, 'steel', KC_CSP.vermelho, -0.9, 0.9, 0, 1, -0.45, 0.45, 'metal'); kcCspRodas(M, [-0.65, 0.65], 0.49, 0.16);
+  M.cls = 1; M.color([0.78, 0.79, 0.75]); M.boxB('steel', -0.4, 0.4, 1, 1.1, -0.25, 0.25); M.cls = 0;
+});
+// Carrinho de café, 1,8 x 1,1 x 1,1 m: corpo sólido e garrafas decorativas.
+PF.kcCspCarrinhoCafe = () => prefab('kcCspCarrinhoCafe', (M) => {
+  M.local(1); kcCspB(M, 'steel', [0.47, 0.34, 0.24], -0.9, 0.9, 0, 0.95, -0.45, 0.45, 'metal'); kcCspRodas(M, [-0.65, 0.65], 0.49, 0.16);
+  M.cls = 1; M.color([0.72, 0.72, 0.69]); for (const x of [-0.4, 0.1, 0.55]) { M.save().move(x, 0.95, 0); M.cyl('steel', 0.1, 0.15, 8); M.restore(); } M.cls = 0;
+});
+// Carrinho de pastel, 2 x 1,05 x 1,1 m: bancada fechada e rodas sólidas.
+PF.kcCspCarrinhoPastel = () => prefab('kcCspCarrinhoPastel', (M) => {
+  M.local(1); kcCspB(M, 'steel', [0.66, 0.58, 0.37], -1, 1, 0, 0.95, -0.45, 0.45, 'metal'); kcCspRodas(M, [-0.7, 0.7], 0.49, 0.16);
+  kcCspB(M, 'steel', [0.64, 0.65, 0.64], -1, 1, 0.95, 1.05, -0.45, 0.45, 'metal');
+});
+// Banca baixa de jornais, 2 x 0,9 x 0,9 m: móvel e pilhas de papel sólidas.
+PF.kcCspBancaJornais = () => prefab('kcCspBancaJornais', (M) => {
+  M.local(1); kcCspB(M, 'wood', KC_CSP.madeira, -1, 1, 0, 0.65, -0.45, 0.45, 'wood');
+  for (const x of [-0.8, -0.25, 0.3]) kcCspB(M, 'cardboard', [0.74, 0.72, 0.66], x, x + 0.5, 0.65, 0.9, -0.35, 0.35, 'wood');
+});
+// Carga de livros em caixas, 2 x 0,95 x 1 m: duas caixas e livros empilhados.
+PF.kcCspCargaLivros = () => prefab('kcCspCargaLivros', (M) => {
+  M.local(1); for (const x of [-1, 0]) kcCspB(M, 'wood', KC_CSP.madeira, x, x + 1, 0, 0.65, -0.5, 0.5, 'wood');
+  for (const x of [-0.8, -0.2, 0.4]) kcCspB(M, 'cardboard', x < 0 ? KC_CSP.azul : [0.58, 0.28, 0.2], x, x + 0.5, 0.65, 0.95, -0.42, 0.42, 'wood');
+});
+// Caixas de entrega, 2,1 x 1 x 1 m: três volumes fechados.
+PF.kcCspCaixasEntrega = () => prefab('kcCspCaixasEntrega', (M) => {
+  M.local(1); for (const x of [-1.05, 0]) kcCspB(M, 'cardboard', [0.67, 0.5, 0.32], x, x + 1.05, 0, 0.5, -0.5, 0.5, 'wood');
+  kcCspB(M, 'cardboard', [0.72, 0.56, 0.36], -0.65, 0.65, 0.5, 1, -0.45, 0.45, 'wood');
+});
+// Pilha de pisos de calçada, 2,2 x 0,9 x 1,2 m: blocos sobre base de madeira.
+PF.kcCspPilhaPiso = () => prefab('kcCspPilhaPiso', (M) => {
+  M.local(1); kcCspB(M, 'wood', KC_CSP.madeira, -1.1, 1.1, 0, 0.15, -0.6, 0.6, 'wood');
+  for (let i = 0; i < 3; i++) kcCspB(M, 'concrete', i % 2 ? [0.57, 0.57, 0.54] : KC_CSP.concreto, -1.05, 1.05, 0.15 + i * 0.25, 0.4 + i * 0.25, -0.55, 0.55);
+});
+// Coleta de lixo, 2,2 x 1 x 1 m: dois recipientes e sacos fechados.
+PF.kcCspColetaLixo = () => prefab('kcCspColetaLixo', (M) => {
+  M.local(1); for (const x of [-1.1, 0.1]) kcCspB(M, 'plastic', [0.24, 0.29, 0.25], x, x + 1, 0, 0.8, -0.5, 0.5, 'metal');
+  for (const x of [-0.95, 0.25]) kcCspB(M, 'plastic', KC_CSP.escuro, x, x + 0.7, 0.8, 1, -0.38, 0.38, 'wood');
+});
+
 // totem de anúncios, 1,8 x 2,2 x 0,6 m: base e painel sólidos, sem propaganda real.
 PF.kcRuaTotem = () => prefab('kcRuaTotem', (M) => {
   M.local(1); kcRuaB(M, 'concrete', KC_RUA.concreto, -0.9, 0.9, 0, 0.2, -0.3, 0.3);

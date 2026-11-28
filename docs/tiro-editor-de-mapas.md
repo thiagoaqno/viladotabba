@@ -290,6 +290,43 @@ As 20 peças `kcRua...` aparecem em **Prefabs → Cobertura**, com a origem no c
 | `kcRuaTransformador` | 2 x 1,9 x 1,1 | Gabinete elétrico em base de concreto |
 | `kcRuaCarrinhoReciclagem` | 2,4 x 1,6 x 1,5 | Carrinho de reciclagem com caixas |
 
+### Coberturas do centro de São Paulo
+
+As 30 peças `kcCsp...` ficam em **Prefabs → Cobertura**. As primeiras têm corpo ou painel alto; as demais oferecem cobertura baixa para jogar agachado. As medidas são aproximadas e incluem detalhes e rodas. Corpos, paredes e cargas têm colisão; placas, pinturas, flores e pequenos objetos são decorativos. O abrigo de ônibus tem frente aberta e colide no fundo, nas laterais e na cobertura. Para manter as colisões alinhadas, gire as peças de 90 em 90 graus.
+
+| Nome | Tamanho (larg x alt x prof, m) | O que é |
+|---|---|---|
+| `kcCspBancaJornal` | 2,4 x 2,1 x 1,23 | Banca de jornal fechada |
+| `kcCspBancaFlores` | 2,2 x 2,05 x 1,2 | Banca de flores com painel alto e balcão |
+| `kcCspBancaLivros` | 2,2 x 2,05 x 0,92 | Banca de livros fechada |
+| `kcCspQuiosqueCafe` | 2,2 x 2,1 x 1,4 | Quiosque de café fechado com balcão |
+| `kcCspAbrigoOnibus` | 2,8 x 2,15 x 1,2 | Abrigo de ônibus com frente aberta |
+| `kcCspTapumeChapa` | 3 x 2,05 x 0,2 | Tapume de chapa com montantes |
+| `kcCspParedeGrafite` | 3 x 2 x 0,31 | Parede de concreto com pintura |
+| `kcCspPortaoComercio` | 2,8 x 2,1 x 0,3 | Porta de enrolar fechada |
+| `kcCspPainelAnuncios` | 2 x 2,1 x 0,55 | Painel de anúncios com base |
+| `kcCspPainelMetro` | 2,4 x 2,05 x 0,43 | Painel informativo de estação |
+| `kcCspPainelObra` | 2,8 x 2,1 x 0,4 | Painel de obra sobre base de concreto |
+| `kcCspCabinePortaria` | 2 x 2,1 x 1,23 | Cabine de portaria fechada |
+| `kcCspArmarioTelecom` | 2 x 2 x 0,81 | Dois armários de telecomunicações |
+| `kcCspPainelRele` | 2,2 x 2,05 x 0,9 | Painel elétrico sobre base de concreto |
+| `kcCspPilhaMudanca` | 2,2 x 2 x 1 | Caixas de mudança empilhadas |
+| `kcCspMuretaMetro` | 3 x 0,9 x 0,41 | Mureta com faixa de estação |
+| `kcCspMuretaViaduto` | 2,8 x 1 x 0,45 | Mureta de concreto com base larga |
+| `kcCspBancoJardim` | 2,6 x 0,85 x 1 | Banco de concreto com encosto |
+| `kcCspFloreiraLarga` | 2,6 x 1 x 1 | Floreira de pedra com plantas |
+| `kcCspFloreiraRedonda` | 1,8 x 0,9 x 1,8 | Floreira cilíndrica de concreto |
+| `kcCspBaseArvore` | 2 x 0,9 x 2 | Base quadrada com tronco curto |
+| `kcCspCacambaObra` | 2,8 x 1 x 1,4 | Caçamba baixa com entulho |
+| `kcCspCarrinhoPipoca` | 1,8 x 1,1 x 1,1 | Carrinho fechado de pipoca |
+| `kcCspCarrinhoCafe` | 1,8 x 1,1 x 1,1 | Carrinho fechado de café |
+| `kcCspCarrinhoPastel` | 2 x 1,05 x 1,1 | Carrinho fechado de pastel |
+| `kcCspBancaJornais` | 2 x 0,9 x 0,9 | Banca baixa com pilhas de jornais |
+| `kcCspCargaLivros` | 2 x 0,95 x 1 | Caixas e livros empilhados |
+| `kcCspCaixasEntrega` | 2,1 x 1 x 1 | Caixas de entrega fechadas |
+| `kcCspPilhaPiso` | 2,2 x 0,9 x 1,2 | Pisos de calçada empilhados |
+| `kcCspColetaLixo` | 2,2 x 1 x 1 | Recipientes e sacos de lixo |
+
 ### Prédios de favela com escada
 
 Três destes prédios trazem escada de verdade: o jogo transforma a escada da peça em rampa, e o jogador e os bots sobem. As

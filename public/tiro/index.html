@@ -15947,14 +15947,17 @@ function brTatUI() {
   const root = document.createElement('div'); root.style.cssText = 'position:fixed;left:12px;top:28%;z-index:40;color:white;font:600 12px sans-serif;pointer-events:none;display:none';
   const linha = () => { const el = document.createElement('div'); el.style.cssText = 'display:flex;flex-wrap:wrap;max-width:calc(100vw - 24px);gap:4px;margin-bottom:4px;pointer-events:auto'; root.appendChild(el); return el; };
   const bolsa = linha(), pings = linha(), mala = linha();
+  // (2026-11-28) no computador a bolsa e as marcações viram teclas (a bolsa aparece embaixo, junto da vida: tiro-br-hud.js);
+  // os botões ficam só no celular. A mochila de saque sai do canto e vira o cartão de pegar, embaixo da mira.
+  root.id = 'brTatRaiz'; bolsa.id = 'brTatBolsa'; pings.id = 'brTatPings'; mala.id = 'brTatMala'; mala.classList.add('brPega');
   const cura = brTatBotao('', () => brTatUsa('cura')), placa = brTatBotao('', () => brTatUsa('colete'));
   bolsa.append(cura, placa);
   for (const [tipo, nome] of [['ir', 'Ir [Z]'], ['inimigo', 'Inimigo [X]'], ['item', 'Item [V]']]) pings.appendChild(brTatBotao(nome, () => brTatMarcar(tipo)));
   const titulo = document.createElement('span'); titulo.style.cssText = 'align-self:center;background:rgba(18,25,34,.88);padding:6px;border-radius:4px'; titulo.textContent = 'Mochila:'; mala.appendChild(titulo);
   for (const [tipo, nome] of [['ammo', 'Munição [6]'], ['cura', 'Cura [7]'], ['colete', 'Placa [8]'], ['granada', 'Granada [9]']]) mala.appendChild(brTatBotao(nome, () => brTatPedir(tipo)));
-  document.body.appendChild(root);
+  document.body.appendChild(root); document.body.appendChild(mala);
   const marca = document.createElement('div'); marca.style.cssText = 'position:fixed;z-index:39;pointer-events:none;display:none;color:white;text-shadow:0 1px 4px black;font:700 13px sans-serif;text-align:center;transform:translate(-50%,-100%)'; document.body.appendChild(marca);
-  const legenda = document.createElement('div'); legenda.style.cssText = 'display:inline-block;background:rgba(18,25,34,.88);padding:5px;color:#ffd15b;border-radius:4px'; legenda.textContent = '● Mais itens no minimapa'; root.appendChild(legenda);
+  const legenda = document.createElement('div'); legenda.style.cssText = 'display:inline-block;background:rgba(18,25,34,.88);padding:5px;color:#ffd15b;border-radius:4px'; legenda.textContent = '● Mais itens no minimapa'; legenda.id = 'brTatLegenda'; root.appendChild(legenda);
   return BR_TAT.ui = { root, pings, mala, cura, placa, marca, legenda };
 }
 function brTatUsa(tipo) {
@@ -16069,7 +16072,7 @@ function brTatAtualiza() {
   const tc = `Cura [4]: ${b.cura}`, tp = `Placa [5]: ${b.colete}`;
   if (ui.cura.textContent !== tc) ui.cura.textContent = tc; if (ui.placa.textContent !== tp) ui.placa.textContent = tp;
   const m = ativo && brTatMalaPerto(); ui.mala.style.display = m ? 'flex' : 'none';
-  if (m) { const t = `Mochila · cura ${m.cura} · placa ${m.colete} · granada ${m.granada}`; if (ui.mala.firstChild.textContent !== t) ui.mala.firstChild.textContent = t; }
+  if (m) { const t = `Mochila de inimigo · cura ${m.cura} · placa ${m.colete} · granada ${m.granada}`; if (ui.mala.firstChild.textContent !== t) ui.mala.firstChild.textContent = t; }
   if (BR_TAT.pedido && MATCH.time > BR_TAT.pedido) BR_TAT.pedido = false;
   const marca = BR_TAT.marcas.get('dupla');
   if (!ativo || !BR.duo || !marca || marca.ate <= MATCH.time) { ui.marca.style.display = 'none'; if (marca && marca.ate <= MATCH.time) BR_TAT.marcas.delete('dupla'); return; }
@@ -16203,13 +16206,18 @@ function brAcIlustra(id) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 75"><rect width="100" height="75" rx="6" fill="#1d242b"/><g fill="#bcc6cc" stroke="#697881" stroke-width="1.5">${formas[grupo] || formas.mun}</g></svg>`;
   return BR_AC.desenhos[id] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }
+// (2026-11-28) o cartão de pegar fica embaixo da mira, no mesmo desenho do cartão das vantagens e da mochila
+// (classe brPega, estilo em tiro-br-hud.js); antes era uma caixa no canto direito que se confundia com o HUD.
+// O elemento da descrição faltava aqui: escrever nele dava erro a cada quadro e travava o jogo perto da peça.
 function brAcUI() {
   if (BR_AC.ui) return BR_AC.ui;
-  const el = document.createElement('div'); el.style.cssText = 'position:fixed;right:12px;top:18%;z-index:40;display:none;pointer-events:none;width:190px;max-width:40vw;padding:7px;background:rgba(15,22,28,.9);border:1px solid rgba(206,224,230,.55);border-radius:6px;color:white;font:12px/1.25 system-ui,sans-serif';
-  const img = document.createElement('img'); img.alt = ''; img.style.cssText = 'display:block;width:100%;height:70px;object-fit:contain;background:#181b14;border-radius:4px';
-  const nome = document.createElement('div'); nome.style.cssText = 'font-weight:700;margin-top:5px;overflow-wrap:anywhere';
-  const acao = document.createElement('div'); acao.style.cssText = 'color:#d0dbe0;margin-top:2px';
-  el.append(img, nome, acao); document.body.appendChild(el); return BR_AC.ui = { el, img, nome, acao };
+  const el = document.createElement('div'); el.className = 'brPega'; el.style.display = 'none';
+  const img = document.createElement('img'); img.alt = ''; img.className = 'brPegaImg';
+  const texto = document.createElement('div'); texto.className = 'brPegaTexto';
+  const nome = document.createElement('b'); const tipo = document.createElement('small'); tipo.textContent = 'Acessório';
+  const descricao = document.createElement('p'); const acao = document.createElement('div'); acao.className = 'brPegaAcao';
+  texto.append(nome, tipo, descricao); el.append(img, texto, acao); document.body.appendChild(el);
+  return BR_AC.ui = { el, img, nome, descricao, acao };
 }
 function brAcAtualiza() {
   const c = brAcPerto(), ui = brAcUI(); if (!c) { ui.el.style.display = 'none'; return; }
@@ -16217,7 +16225,7 @@ function brAcAtualiza() {
   const imagem = BR_AC.fotos[c.att] || brAcIlustra(c.att), nome = attName(c.att, w && (w.def.base || w.def));
   const acao = brCaidoPerto() ? 'Ação: levantar o parceiro' : i < 0 ? (!base || !attFits(base, c.att) ? `Não serve na ${base ? base.name : 'arma atual'}` : 'Sem encaixe disponível') : inputMode() === 'touch' ? `Toque em usar · ${w.def.name}` : inputMode() === 'pad' ? `Usar · ${w.def.name}` : `E: equipar na ${w.def.name}`;
   if (ui.img.getAttribute('src') !== imagem) ui.img.src = imagem;
-  if (ui.nome.textContent !== nome) ui.nome.textContent = nome; if (ui.descricao.textContent !== ATT[c.att].desc) ui.descricao.textContent = ATT[c.att].desc; if (ui.acao.textContent !== acao) ui.acao.textContent = acao;
+  if (ui.nome.textContent !== nome) ui.nome.textContent = nome; const desc = (ATT[c.att] && ATT[c.att].desc) || ''; if (ui.descricao.textContent !== desc) ui.descricao.textContent = desc; if (ui.acao.textContent !== acao) ui.acao.textContent = acao;
   ui.el.style.display = '';
 }
 function brAcConcede(e, id) {
@@ -16247,7 +16255,7 @@ function brAcUsar(c) {
   const fotos = thumbsStart;
   thumbsStart = function () { fotos(); brAcFotos(); };
   const passo = brUpdate;
-  brUpdate = function (dt) { passo(dt); if (BR.on && MATCH.state === 'playing') brAcAtualiza(); else if (BR_AC.ui) BR_AC.ui.el.style.display = 'none'; };
+  brUpdate = function (dt) { passo(dt); if (BR.on && MATCH.state === 'playing') { try { brAcAtualiza(); } catch (_) { if (BR_AC.ui) BR_AC.ui.el.style.display = 'none'; } } else if (BR_AC.ui) BR_AC.ui.el.style.display = 'none'; };
   const limpa = brLimpa;
   brLimpa = function () { BR_AC.pedido = 0; if (BR_AC.ui) BR_AC.ui.el.style.display = 'none'; return limpa(); };
   const usar = mechaUse;
@@ -16842,18 +16850,18 @@ function tcBrPerto() {
 }
 function tcBrUI() {
   if (TC_BR.ui) return TC_BR.ui;
-  const el = document.createElement('div'); el.id = 'tcVantagemEscolha'; el.style.cssText = 'position:fixed;right:12px;top:18%;z-index:41;display:none;width:190px;max-width:40vw;padding:9px;background:#14241bed;border:1px solid #55c780;border-radius:6px;color:#fff;font:12px/1.35 system-ui';
+  const el = document.createElement('div'); el.id = 'tcVantagemEscolha'; el.className = 'brPega brPegaVant'; el.style.display = 'none';
   document.body.appendChild(el); return TC_BR.ui = el;
 }
 function tcBrMostrar() {
   const el = tcBrUI(), item = tcBrPerto();
   if (!item || brCaidoPerto() || mechaNear()) { el.style.display = 'none'; TC_BR.selecao = null; return; }
   const v = TIRO_CLASSES_CONFIG.vantagens[item.perk], tem = TC_JOGO.vantagens.includes(item.perk);
-  let html = `<svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="#8affb4" stroke-width="1.6">${TC_ICONES[item.perk]}</svg><small>Vantagem · incomum</small><br><b>${tcEsc(v.nome)}</b><div>${tcEsc(v.descricao)}</div>`;
+  let html = `<svg class="brPegaImg" viewBox="0 0 24 24" fill="none" stroke="#8affb4" stroke-width="1.6">${TC_ICONES[item.perk]}</svg><div class="brPegaTexto"><b>${tcEsc(v.nome)}</b><small>Vantagem · incomum <i class="raro r2"></i></small><p>${tcEsc(v.descricao)}</p></div>`;
   if (tem) html += '<small>Você já possui esta vantagem.</small>';
   else if (TC_BR.selecao === item.id) {
     html += '<p>Qual vantagem você quer trocar?</p>' + TC_JOGO.vantagens.map((id, i) => `<button type="button" data-trocar="${i}" style="margin:2px;padding:6px;border-radius:4px;cursor:pointer">${i + 1}: ${tcEsc(TIRO_CLASSES_CONFIG.vantagens[id].nome)}</button>`).join('');
-  } else html += `<small>${inputMode() === 'touch' ? 'Toque em usar' : 'E: equipar vantagem'}</small>`;
+  } else html += `<div class="brPegaAcao">${inputMode() === 'touch' ? 'Toque em usar' : '<kbd>E</kbd> Equipar'}</div>`;
   if (el.innerHTML !== html) el.innerHTML = html;
   el.style.display = '';
 }
@@ -17029,7 +17037,9 @@ function brAnimPasso(dt) {
    - embaixo, direita: silhueta da arma, o pente grande em cima da reserva, um traço, e as granadas;
    - dominação: A-B-C em losangos embaixo da bússola, e DEFENDER/CAPTURAR/EM DISPUTA em cima de cada ponto;
    - battle royale: vivos e abates no canto de cima, fase e tempo da zona embaixo do minimapa, nome, vida, colete e
-     a bolsa (placas e curas) embaixo à esquerda. */
+     a bolsa (placas e curas, com as teclas 5 e 4) embaixo à esquerda. Os avisos de pegar (acessório, vantagem e mochila
+     de inimigo) são um cartão só, embaixo da mira (.brPega).
+   (2026-11-28) a mochila e as marcações do canto de cima saíram do computador: confundiam com itens do chão. */
 const BRH = { modo: undefined, raiz: null, cache: {} };
 const BRH_PX = 4.2; // pixels por grau na bússola
 const BRH_ARMA = { // silhuetas (viewBox 0 0 64 20), uma por tipo de arma
@@ -17138,6 +17148,29 @@ function brhCss() {
 #brhBolsa span{display:flex;align-items:center;gap:6px}
 #brhBolsa svg{width:20px;height:20px}
 #brhBolsa .zero{opacity:.4}
+/* bolsa: placa e cura com a tecla de usar, junto da vida (no computador os botões do canto somem) */
+#brhBolsa kbd{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 3px;border:1px solid #ffffff80;border-radius:3px;font:800 11px/1 var(--hud,system-ui);color:#fff;background:#0007}
+body:not(.touch) #brTatBolsa,body:not(.touch) #brTatPings,#brTatLegenda{display:none!important}
+/* cartão de pegar (acessório, vantagem, mochila de inimigo): embaixo da mira, como na referência */
+.brPega{position:fixed;left:50%;top:calc(50% + 78px);right:auto;transform:translateX(-50%);z-index:41;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"img txt" "acao acao";align-items:center;gap:8px 12px;
+  width:min(360px,86vw);max-width:none;box-sizing:border-box;padding:10px 14px;background:linear-gradient(90deg,#111418f2,#111418d6);border:1px solid #ffffff1f;border-left:3px solid #ffc43d;border-radius:3px;
+  color:#fff;font:13px/1.3 var(--hud,system-ui);box-shadow:0 6px 24px #0009;pointer-events:none}
+.brPega .brPegaImg{grid-area:img;display:block;width:96px;height:52px;object-fit:contain;background:none;border-radius:0}
+.brPega svg.brPegaImg{width:48px;height:48px}
+.brPega .brPegaTexto{grid-area:txt;min-width:0}
+.brPega .brPegaTexto b{display:block;font:800 16px/1.1 var(--hud,system-ui);letter-spacing:.03em;text-transform:uppercase;overflow-wrap:anywhere}
+.brPega .brPegaTexto small{display:flex;align-items:center;gap:8px;margin-top:3px;color:#ffffffa0;font:700 11px/1 var(--hud,system-ui);text-transform:uppercase;letter-spacing:.04em}
+.brPega .brPegaTexto p{margin:5px 0 0;color:#d6dbe0;font-size:12px}
+.brPega .brPegaAcao{grid-area:acao;font:700 13px/1.2 var(--hud,system-ui);color:#fff}
+.brPega kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-right:7px;padding:0 4px;background:#fff;color:#111;border-radius:3px;font:800 12px/1 system-ui}
+.brPega .raro{display:inline-block;width:38px;height:7px;background:repeating-linear-gradient(90deg,#ffffff33 0 8px,transparent 8px 10px)}
+.brPega .raro.r2{background:repeating-linear-gradient(90deg,#5fd38a 0 8px,transparent 8px 10px) 0 0/20px 100% no-repeat,repeating-linear-gradient(90deg,#ffffff33 0 8px,transparent 8px 10px)}
+#tcVantagemEscolha{pointer-events:auto}
+#tcVantagemEscolha button{margin:6px 6px 0 0;padding:6px 10px;border:1px solid #ffffff55;border-radius:3px;background:#ffffff14;color:#fff;font:700 12px system-ui;cursor:pointer}
+#tcVantagemEscolha p:not(.brPegaTexto p){grid-column:1/-1;margin:4px 0 0}
+#brTatMala.brPega{grid-template-columns:none;grid-template-areas:none;flex-wrap:wrap;gap:6px;pointer-events:auto}
+#brTatMala.brPega>span{width:100%;background:none!important;padding:0!important;font:800 14px/1.2 var(--hud,system-ui);text-transform:uppercase;color:#fff!important}
+#brTatMala.brPega>button{background:#ffffff14!important;border:1px solid #ffffff55!important;border-radius:3px!important}
 #hud.brhud #pickup{padding:10px 18px 11px;background:linear-gradient(90deg,#14171cf2,#14171cd9);border:1px solid #ffffff22;border-left:3px solid #ffc43d;border-radius:3px;box-shadow:0 6px 24px #0008;text-shadow:none}
 #hud.brhud #pickup::after{left:3px;bottom:0;height:3px}
 `; document.head.appendChild(s);
@@ -17172,7 +17205,7 @@ function brhMonta() {
   const mm = hud.querySelector('.mm'); (mm || hud).appendChild(zona);
   const nome = document.createElement('div'); nome.id = 'brhNome';
   const bolsa = document.createElement('div'); bolsa.id = 'brhBolsa';
-  bolsa.innerHTML = `<span title="Placas na bolsa">${brhSvg(BRH_ICONE.placa, '#4aa3ff')}<em></em></span><span title="Curas na bolsa">${brhSvg(BRH_ICONE.cura, '#5fd38a')}<em></em></span>`;
+  bolsa.innerHTML = `<span title="Placas na bolsa (tecla 5)">${brhSvg(BRH_ICONE.placa, '#4aa3ff')}<em></em><kbd>5</kbd></span><span title="Curas na bolsa (tecla 4)">${brhSvg(BRH_ICONE.cura, '#5fd38a')}<em></em><kbd>4</kbd></span>`;
   const hp = $('hp'); if (hp) { hp.prepend(nome); hp.append(bolsa); }
   const icone = document.createElement('div'); icone.id = 'brhIcone';
   const ammo = hud.querySelector('.ammo'); if (ammo) ammo.prepend(icone);
@@ -17212,8 +17245,8 @@ function brhPasso() {
   const nome = e.name || 'Você';
   if (BRH.cache.n !== nome) { BRH.cache.n = nome; BRH.nome.innerHTML = `<i>${BR.duo ? 'D' : '1'}</i>${esc(nome)}`; }
   const b = e.brBolsa || {}, pl = b.colete || 0, cu = b.cura || 0;
-  brhTxt(BRH.bolsa.children[0].lastChild, 'bp', String(pl)); BRH.bolsa.children[0].classList.toggle('zero', !pl);
-  brhTxt(BRH.bolsa.children[1].lastChild, 'bc', String(cu)); BRH.bolsa.children[1].classList.toggle('zero', !cu);
+  brhTxt(BRH.bolsa.children[0].querySelector('em'), 'bp', String(pl)); BRH.bolsa.children[0].classList.toggle('zero', !pl);
+  brhTxt(BRH.bolsa.children[1].querySelector('em'), 'bc', String(cu)); BRH.bolsa.children[1].classList.toggle('zero', !cu);
 }
 {
   const hud0 = updateHud;

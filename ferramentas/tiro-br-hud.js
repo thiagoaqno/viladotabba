@@ -9,7 +9,9 @@
    - embaixo, direita: silhueta da arma, o pente grande em cima da reserva, um traço, e as granadas;
    - dominação: A-B-C em losangos embaixo da bússola, e DEFENDER/CAPTURAR/EM DISPUTA em cima de cada ponto;
    - battle royale: vivos e abates no canto de cima, fase e tempo da zona embaixo do minimapa, nome, vida, colete e
-     a bolsa (placas e curas) embaixo à esquerda. */
+     a bolsa (placas e curas, com as teclas 5 e 4) embaixo à esquerda. Os avisos de pegar (acessório, vantagem e mochila
+     de inimigo) são um cartão só, embaixo da mira (.brPega).
+   (2026-11-28) a mochila e as marcações do canto de cima saíram do computador: confundiam com itens do chão. */
 const BRH = { modo: undefined, raiz: null, cache: {} };
 const BRH_PX = 4.2; // pixels por grau na bússola
 const BRH_ARMA = { // silhuetas (viewBox 0 0 64 20), uma por tipo de arma
@@ -118,6 +120,29 @@ function brhCss() {
 #brhBolsa span{display:flex;align-items:center;gap:6px}
 #brhBolsa svg{width:20px;height:20px}
 #brhBolsa .zero{opacity:.4}
+/* bolsa: placa e cura com a tecla de usar, junto da vida (no computador os botões do canto somem) */
+#brhBolsa kbd{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 3px;border:1px solid #ffffff80;border-radius:3px;font:800 11px/1 var(--hud,system-ui);color:#fff;background:#0007}
+body:not(.touch) #brTatBolsa,body:not(.touch) #brTatPings,#brTatLegenda{display:none!important}
+/* cartão de pegar (acessório, vantagem, mochila de inimigo): embaixo da mira, como na referência */
+.brPega{position:fixed;left:50%;top:calc(50% + 78px);right:auto;transform:translateX(-50%);z-index:41;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"img txt" "acao acao";align-items:center;gap:8px 12px;
+  width:min(360px,86vw);max-width:none;box-sizing:border-box;padding:10px 14px;background:linear-gradient(90deg,#111418f2,#111418d6);border:1px solid #ffffff1f;border-left:3px solid #ffc43d;border-radius:3px;
+  color:#fff;font:13px/1.3 var(--hud,system-ui);box-shadow:0 6px 24px #0009;pointer-events:none}
+.brPega .brPegaImg{grid-area:img;display:block;width:96px;height:52px;object-fit:contain;background:none;border-radius:0}
+.brPega svg.brPegaImg{width:48px;height:48px}
+.brPega .brPegaTexto{grid-area:txt;min-width:0}
+.brPega .brPegaTexto b{display:block;font:800 16px/1.1 var(--hud,system-ui);letter-spacing:.03em;text-transform:uppercase;overflow-wrap:anywhere}
+.brPega .brPegaTexto small{display:flex;align-items:center;gap:8px;margin-top:3px;color:#ffffffa0;font:700 11px/1 var(--hud,system-ui);text-transform:uppercase;letter-spacing:.04em}
+.brPega .brPegaTexto p{margin:5px 0 0;color:#d6dbe0;font-size:12px}
+.brPega .brPegaAcao{grid-area:acao;font:700 13px/1.2 var(--hud,system-ui);color:#fff}
+.brPega kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-right:7px;padding:0 4px;background:#fff;color:#111;border-radius:3px;font:800 12px/1 system-ui}
+.brPega .raro{display:inline-block;width:38px;height:7px;background:repeating-linear-gradient(90deg,#ffffff33 0 8px,transparent 8px 10px)}
+.brPega .raro.r2{background:repeating-linear-gradient(90deg,#5fd38a 0 8px,transparent 8px 10px) 0 0/20px 100% no-repeat,repeating-linear-gradient(90deg,#ffffff33 0 8px,transparent 8px 10px)}
+#tcVantagemEscolha{pointer-events:auto}
+#tcVantagemEscolha button{margin:6px 6px 0 0;padding:6px 10px;border:1px solid #ffffff55;border-radius:3px;background:#ffffff14;color:#fff;font:700 12px system-ui;cursor:pointer}
+#tcVantagemEscolha p:not(.brPegaTexto p){grid-column:1/-1;margin:4px 0 0}
+#brTatMala.brPega{grid-template-columns:none;grid-template-areas:none;flex-wrap:wrap;gap:6px;pointer-events:auto}
+#brTatMala.brPega>span{width:100%;background:none!important;padding:0!important;font:800 14px/1.2 var(--hud,system-ui);text-transform:uppercase;color:#fff!important}
+#brTatMala.brPega>button{background:#ffffff14!important;border:1px solid #ffffff55!important;border-radius:3px!important}
 #hud.brhud #pickup{padding:10px 18px 11px;background:linear-gradient(90deg,#14171cf2,#14171cd9);border:1px solid #ffffff22;border-left:3px solid #ffc43d;border-radius:3px;box-shadow:0 6px 24px #0008;text-shadow:none}
 #hud.brhud #pickup::after{left:3px;bottom:0;height:3px}
 `; document.head.appendChild(s);
@@ -152,7 +177,7 @@ function brhMonta() {
   const mm = hud.querySelector('.mm'); (mm || hud).appendChild(zona);
   const nome = document.createElement('div'); nome.id = 'brhNome';
   const bolsa = document.createElement('div'); bolsa.id = 'brhBolsa';
-  bolsa.innerHTML = `<span title="Placas na bolsa">${brhSvg(BRH_ICONE.placa, '#4aa3ff')}<em></em></span><span title="Curas na bolsa">${brhSvg(BRH_ICONE.cura, '#5fd38a')}<em></em></span>`;
+  bolsa.innerHTML = `<span title="Placas na bolsa (tecla 5)">${brhSvg(BRH_ICONE.placa, '#4aa3ff')}<em></em><kbd>5</kbd></span><span title="Curas na bolsa (tecla 4)">${brhSvg(BRH_ICONE.cura, '#5fd38a')}<em></em><kbd>4</kbd></span>`;
   const hp = $('hp'); if (hp) { hp.prepend(nome); hp.append(bolsa); }
   const icone = document.createElement('div'); icone.id = 'brhIcone';
   const ammo = hud.querySelector('.ammo'); if (ammo) ammo.prepend(icone);
@@ -192,8 +217,8 @@ function brhPasso() {
   const nome = e.name || 'Você';
   if (BRH.cache.n !== nome) { BRH.cache.n = nome; BRH.nome.innerHTML = `<i>${BR.duo ? 'D' : '1'}</i>${esc(nome)}`; }
   const b = e.brBolsa || {}, pl = b.colete || 0, cu = b.cura || 0;
-  brhTxt(BRH.bolsa.children[0].lastChild, 'bp', String(pl)); BRH.bolsa.children[0].classList.toggle('zero', !pl);
-  brhTxt(BRH.bolsa.children[1].lastChild, 'bc', String(cu)); BRH.bolsa.children[1].classList.toggle('zero', !cu);
+  brhTxt(BRH.bolsa.children[0].querySelector('em'), 'bp', String(pl)); BRH.bolsa.children[0].classList.toggle('zero', !pl);
+  brhTxt(BRH.bolsa.children[1].querySelector('em'), 'bc', String(cu)); BRH.bolsa.children[1].classList.toggle('zero', !cu);
 }
 {
   const hud0 = updateHud;

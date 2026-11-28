@@ -493,6 +493,8 @@ if (IATE_ATIVO) {
   // o avião da largada do battle royale (2026-11-28): por cima do airdrop, no mesmo script
   const aviao = fs.readFileSync(path.join(__dirname, "tiro-br-aviao.js"), "utf8");
   h = troca(h, "if(!window.WebGLRenderingContext)", () => aviao + "\nif(!window.WebGLRenderingContext)", { todas: false, nome: "battle royale: avião" });
+  const tatica = fs.readFileSync(path.join(__dirname, "tiro-br-tatica.js"), "utf8");
+  h = troca(h, "if(!window.WebGLRenderingContext)", () => tatica + "\nif(!window.WebGLRenderingContext)", { todas: false, nome: "battle royale: tática e saque" });
 }
 
 // o perfil da Vila (servidor/jogos/tiro-perfil.js): roda antes do jogo, para o progresso do servidor já estar no navegador

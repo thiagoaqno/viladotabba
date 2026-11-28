@@ -258,6 +258,7 @@ function brPecasPoe(rnd, pts) {
 function brPrecisa(e, tipo, c) {
   if (tipo === 'peca') return e.isPlayer && brPecaArma(e, c.att) >= 0;
   if (tipo === 'granada') return e.isPlayer ? PL.nades < BR_GRANADA.max && (PL.nades <= 0 || PL.nadeType === c.ntipo) : (e.nades || 0) < 2;
+  if (e.isPlayer && (tipo === 'cura' || tipo === 'colete')) return (e.brBolsa && e.brBolsa[tipo] || 0) < BR_BOLSA_MAX;
   return tipo === 'cura' ? e.health < BR_CAIXAS.cura.max : (e.brColete || 0) < BR_CAIXAS.colete.max;
 }
 /* granadas no chão (2026-11-28, o Thiago: "deve ser possível encontrar granadas pelo mapa"). No battle royale todo mundo começa sem
@@ -290,8 +291,9 @@ function brCaixasUpdate() {
         const B = BR_CAIXAS[c.tipo];
         if (c.tipo === 'peca') { if (!brPecaPor(e, c.att)) continue; sfxMech('pickup'); scene.remove(c.m); L.splice(i, 1); break; }
         if (c.tipo === 'granada') { if (e.isPlayer) { if (PL.nades <= 0) PL.nadeType = c.ntipo; PL.nades++; } else { e.nades = (e.nades || 0) + 1; e.nadeType = c.ntipo; e.nadeOn = true; } }
+        else if (e.isPlayer) { const bolsa = e.brBolsa || (e.brBolsa = { cura: 0, colete: 0 }); bolsa[c.tipo]++; }
         else if (c.tipo === 'cura') e.health = Math.min(B.max, e.health + B.ganho); else e.brColete = Math.min(B.max, (e.brColete || 0) + B.ganho);
-        if (e.isPlayer) { hudMsg(c.tipo === 'granada' ? `Granada (${PL.nades})` : c.tipo === 'cura' ? `+${Math.round(BR_CAIXAS.cura.ganho * BR_VIDA_MOSTRA)} de vida` : `Colete: ${Math.round(e.brColete / 50)} de 3 placas`, 'xp', 1.6); sfxMech('pickup'); }
+        if (e.isPlayer) { hudMsg(c.tipo === 'granada' ? `Granada (${PL.nades})` : c.tipo === 'cura' ? 'Cura guardada' : 'Placa guardada', 'xp', 1.6); sfxMech('pickup'); }
       }
       scene.remove(c.m); L.splice(i, 1); break;
     }

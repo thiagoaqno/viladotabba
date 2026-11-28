@@ -221,14 +221,11 @@ function brCaixasPoe(rnd) {
 function brCaixasTira() { for (const c of BR.caixas || []) scene.remove(c.m); BR.caixas = []; }
 /* Peças de arma no chão. A escolha e a retirada pela tecla de ação ficam em tiro-br-acessorios.js. */
 const BR_PECA_COR = { optic: 0x3a6fd8, canon: 0x55585e, under: 0x6b4a2c, side: 0xc23a2a, mun: 0x3d6b35, stock: 0x26282c };
-function brPecaArma(e, a) { // em qual arma do jogador a peça a entra (a da mão primeiro): índice do slot, ou -1
+function brPecaArma(e, a) { // somente a arma que está na mão
   const A = e.arms; if (!A || !ATT[a]) return -1;
-  for (const i of [A.cur, ...A.slots.map((_, k) => k).filter((k) => k !== A.cur)]) {
-    const w = A.slots[i]; if (!w) continue; const base = w.def.base || w.def, att = w.def.att || [];
-    if (!attFits(base, a) || att.length >= attMax(base) || att.some((x) => attGroup(x) === attGroup(a))) continue;
-    return i;
-  }
-  return -1;
+  const i = A.cur, w = A.slots[i]; if (!w) return -1;
+  const base = w.def.base || w.def, att = w.def.att || [];
+  return attFits(base, a) && att.length < attMax(base) && !att.some((x) => attGroup(x) === attGroup(a)) ? i : -1;
 }
 function brPecaPor(e, a) {
   const i = brPecaArma(e, a); if (i < 0) return false;

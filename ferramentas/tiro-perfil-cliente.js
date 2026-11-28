@@ -7,7 +7,7 @@
    O token fica no navegador (tiro_perfil) e vai no cabeçalho X-Tiro-Token. */
 (function () {
   "use strict";
-  var CH = ["cod_arsenal", "dc_settings", "cod_nick", "dc_grenade", "dc_couteau"], K = "tiro_perfil", PEND = "tiro_perfil_pend", API = "/tiro/perfil";
+  var CH = ["cod_arsenal", "dc_settings", "cod_nick", "dc_grenade", "dc_couteau", "tiro_classes"], K = "tiro_perfil", PEND = "tiro_perfil_pend", API = "/tiro/perfil";
   var ls; try { ls = window.localStorage; } catch (e) { return; }
   var set0 = Storage.prototype.setItem, P = null;
   try { P = JSON.parse(ls.getItem(K) || "null"); } catch (e) { P = null; }

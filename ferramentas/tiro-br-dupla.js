@@ -159,9 +159,9 @@ function brDuplaUpdate(dt) {
       const perto = brPertoCaido(e, p), quieto = MATCH.time - (e.lastShotT || -9) > 0.6;
       if (e.isPlayer && !perto) BR.revLig = false;
       const quer = !e.isPlayer || brSegurandoUso();
-      e.brRevT = perto && quieto && quer ? (e.brRevT || 0) + dt : 0;
+      e.brRevT = perto && quieto && quer ? (e.brRevT || 0) + dt * tcVelSocorro(e) : 0;
       if (e.isPlayer) txt = !perto ? `${p.name} caiu: chegue perto para levantar` : !quieto ? 'Pare de atirar para levantar o parceiro'
-        : quer ? `Levantando ${p.name}: ${Math.max(0, BR_CAIDO.levantar - e.brRevT).toFixed(1)} s` : brTeclaLevantar(p);
+        : quer ? `Levantando ${p.name}: ${(Math.max(0, BR_CAIDO.levantar - e.brRevT) / tcVelSocorro(e)).toFixed(1)} s` : brTeclaLevantar(p);
       if (e.brRevT >= BR_CAIDO.levantar) {
         e.brRevT = 0;
         if (brLocal(p)) brLevantar(p); else netEvent({ k: 'brv', to: netIdOf(p) }, e);

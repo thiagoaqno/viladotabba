@@ -501,6 +501,19 @@ if (IATE_ATIVO) {
   h = troca(h, "if(!window.WebGLRenderingContext)", () => tatica + "\nif(!window.WebGLRenderingContext)", { todas: false, nome: "battle royale: tática e saque" });
   const acessorios = fs.readFileSync(path.join(__dirname, "tiro-br-acessorios.js"), "utf8");
   h = troca(h, "if(!window.WebGLRenderingContext)", () => acessorios + "\nif(!window.WebGLRenderingContext)", { todas: false, nome: "battle royale: escolher acessórios" });
+  // o HUD do battle royale (2026-11-28): bússola, vivos/abates, zona, bolsa e cartão de pegar
+  const brHud = fs.readFileSync(path.join(__dirname, "tiro-br-hud.js"), "utf8");
+  h = troca(h, "if(!window.WebGLRenderingContext)", () => brHud + "\nif(!window.WebGLRenderingContext)", { todas: false, nome: "battle royale: HUD" });
+}
+
+h = troca(h, "const k=PL.holding?0.08:1,t=now;", "const k=(PL.holding?0.08:1)*(tcTemVantagem('olhoAguia')?TIRO_CLASSES_CONFIG.vantagens.olhoAguia.balanco:1),t=now;", { nome: "vantagem olho de águia: balanço" });
+h = troca(h, "const shot=now-o.lastShotT<1.4,", "const shot=now-o.lastShotT<1.4&&!(o.weapon&&o.weapon.silent),", { nome: "supressor: disparo fora do radar" });
+h = troca(h, "(~[a-z.]{0,80}){0,2}", "(~[a-z0-9.]{0,80}){0,2}", { nome: "acessórios com números na rede" });
+// Regras de classes: a configuração e as validações compartilham o escopo do jogo.
+{
+  const dir = path.join(__dirname, "tiro-classes");
+  const classes = ["config.js", "regras.js", "armas.js", "acessorios.js", "interface.js", "jogo.js", "br-vantagens.js"].map((f) => fs.readFileSync(path.join(dir, f), "utf8")).join("\n");
+  h = troca(h, "if(!window.WebGLRenderingContext)", () => classes + "\nif(!window.WebGLRenderingContext)", { todas: false, nome: "regras das classes" });
 }
 
 // o perfil da Vila (servidor/jogos/tiro-perfil.js): roda antes do jogo, para o progresso do servidor já estar no navegador

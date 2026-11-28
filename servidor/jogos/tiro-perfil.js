@@ -14,7 +14,7 @@
 //   GET  /tiro/perfil/elo/nomes?n=a,b         → { ranques: { a: { nome, rotulo } } } (o selo no placar da partida)
 const express = require("express");
 
-const CHAVES = /^(cod_arsenal|dc_settings|cod_nick|dc_grenade|dc_couteau)$/; // o que o perfil.js copia
+const CHAVES = /^(cod_arsenal|dc_settings|cod_nick|dc_grenade|dc_couteau|tiro_classes)$/; // o que o perfil.js copia
 const MAX_DADOS = 200 * 1024;
 const ORIGEM_PC = /^http:\/\/(127\.0\.0\.1|localhost):\d+$/; // o programa de PC (servidor/corrida/corrida-pc.js)
 const pxDe = (s) => { try { return Number(JSON.parse(s).px) || 0; } catch { return 0; } };

@@ -21,7 +21,7 @@ function tcMassa(c, z, yBase, orelha) {
   if (orelha) for (const sx of [-1, 1]) prof(g, M.dark, [[z - 0.006, yBase], [z - 0.005, sy + 0.002, 0.001], [z + 0.005, sy + 0.002, 0.001], [z + 0.006, yBase]], 0.0022, sx * 0.0068, 0.0005, 0.001);
 }
 TC_MOD.trinca = (c) => { // M16A4
-  const { g, M, info } = c, K = M.rubber, sx2 = [-1, 1], by = 0.037, tip = -0.705, sy = 0.104, zr = 0.084;
+  const { g, M, info } = c, K = M.rubber, sx2 = [-1, 1], by = 0.037, tip = -0.628, sy = 0.104, zr = 0.084;
   info.sightY = sy; info.adsZ = zr + 0.19;
   // receptor de cima (flat-top) com trilho, alavanca de manejo, assistente de ferrolho e janela de ejeção
   prof(g, M.metal, [[-0.106, 0.022, 0.002], [-0.106, 0.064, 0.002], [0.098, 0.064, 0.003], [0.104, 0.058, 0.003], [0.104, 0.022, 0.002]], 0.032, 0, 0.003, 0.002);
@@ -41,21 +41,22 @@ TC_MOD.trinca = (c) => { // M16A4
   gripProf(g, M.poly, 0.04, -0.006, 0.077, -0.114, 0.034, 0.031, 0.003);
   for (const sx of sx2) for (let k = 0; k < 6; k++) rb(g, K, sx * 0.0158, -0.03 - k * 0.012, 0.05 + k * 0.004, 0.001, 0.0016, 0.024, 0.0005, 0.33);
   // coronha fixa A2: tubo escondido, tampa de alçapão, chapa de borracha e zarelho
-  prof(g, M.poly, [[0.098, 0.058, 0.004], [0.362, 0.052, 0.004], [0.374, 0.05, 0.002], [0.374, -0.096, 0.004], [0.358, -0.099, 0.006], [0.29, -0.071, 0.01], [0.17, -0.029, 0.01], [0.12, -0.012, 0.006], [0.098, 0.0, 0.004]], 0.038, 0, 0.004, 0.004);
-  for (const sx of sx2) rb(g, M.polyM || M.poly, sx * 0.0192, -0.032, 0.34, 0.0012, 0.085, 0.032, 0.003);
-  rb(g, K, 0, -0.024, 0.378, 0.04, 0.148, 0.008, 0.003);
-  for (let k = 0; k < 7; k++) rb(g, K, 0, 0.04 - k * 0.02, 0.3825, 0.036, 0.0015, 0.0015, 0.0005);
-  part(g, G_TOR, M.metal, 0, -0.088, 0.32, 0.009, 0.009, 0.009, 0, Math.PI / 2, 0);
+  const PS = M.polyM || M.poly;
+  prof(g, PS, [[0.098, 0.057, 0.004], [0.2, 0.055, 0.01], [0.362, 0.052, 0.004], [0.374, 0.05, 0.002], [0.374, -0.07, 0.004], [0.362, -0.073, 0.006], [0.25, -0.04, 0.02], [0.14, -0.012, 0.012], [0.1, 0.002, 0.004]], 0.036, 0, 0.004, 0.004);
+  for (const sx of sx2) rb(g, M.poly, sx * 0.0182, -0.012, 0.345, 0.0012, 0.07, 0.036, 0.004); // tampa do alçapão
+  rb(g, K, 0, -0.011, 0.378, 0.037, 0.12, 0.008, 0.004);
+  for (let k = 0; k < 6; k++) rb(g, M.dark, 0, 0.038 - k * 0.019, 0.3825, 0.033, 0.0015, 0.0015, 0.0005);
+  part(g, G_TOR, M.metal, 0, -0.064, 0.33, 0.008, 0.008, 0.008, 0, Math.PI / 2, 0);
   // anel delta, guarda-mão redondo com nervuras e furos, capa do guarda-mão
   cz(g, M.dark, 0, by, -0.112, 0.0345, 0.016); cz(g, M.dark, 0, by, -0.121, 0.032, 0.004);
-  const rH = 0.031, z0 = -0.126, z1 = -0.462;
+  const rH = 0.031, z0 = -0.126, z1 = -0.4;
   cz(g, M.poly, 0, by, (z0 + z1) / 2, rH, z0 - z1, new THREE.CylinderGeometry(1, 1, 1, 22));
   for (let k = 0; k < 12; k++) { const a = (k + 0.5) * TAU / 12; bx(g, M.poly, Math.sin(a) * rH, by + Math.cos(a) * rH, (z0 + z1) / 2, 0.003, 0.003, z0 - z1 - 0.012, 0, 0, -a); }
-  for (let k = 0; k < 6; k++) for (const a of [-0.5, 0.5]) { const z = -0.17 - k * 0.046; rb(g, M.dark, Math.sin(a) * (rH + 0.0006), by + Math.cos(a) * (rH + 0.0006), z, 0.007, 0.0016, 0.016, 0.0008, 0, 0, -a); }
+  for (let k = 0; k < 5; k++) for (const a of [-0.5, 0.5]) { const z = -0.16 - k * 0.05; rb(g, M.dark, Math.sin(a) * (rH + 0.0006), by + Math.cos(a) * (rH + 0.0006), z, 0.007, 0.0016, 0.016, 0.0008, 0, 0, -a); }
   cz(g, M.dark, 0, by, z1 - 0.006, 0.026, 0.012);
   // cano, base da massa de mira (A-frame), baioneta, zarelho dianteiro e quebra-chamas gaiola
-  cz(g, M.metal, 0, by, (tip + z1) / 2, 0.0078, z1 - tip); cz(g, M.metal, 0, by, -0.6, 0.0066, 0.002);
-  const zf = -0.505;
+  cz(g, M.metal, 0, by, (tip + z1) / 2, 0.0078, z1 - tip);
+  const zf = -0.445;
   rb(g, M.dark, 0, by, zf, 0.024, 0.026, 0.03, 0.004);
   prof(g, M.dark, [[zf - 0.016, by + 0.01, 0.002], [zf + 0.016, by + 0.01, 0.002], [zf + 0.009, 0.083, 0.003], [zf - 0.009, 0.083, 0.003]], 0.013, 0, 0.002, 0.002);
   rb(g, M.dark, 0, 0.0865, zf, 0.02, 0.007, 0.012, 0.002);
@@ -68,20 +69,20 @@ TC_MOD.trinca = (c) => { // M16A4
     cz(g, K, 0, by, tip - 0.0001, 0.0062, 0.0006);
   }
   if (!c.optic) tcAlca(c, zr, 0.0745, IRON.hole.rifle);
-  info.butt = [0, -0.024, 0.382];
+  info.butt = [0, -0.011, 0.382];
   info.magHome.set(0, -0.021, -0.112); info.buildMag = (parent, ext) => curvedMag(parent, M, 5, 0.112 * ext, 0.026, 0.062, 0.28, M.gray);
   info.magAxis = new V3(0, -0.99, -0.12); info.magGrip = new V3(0, -0.07, -0.012);
-  info.gripR.set(0, -0.03, 0.062); info.gripL.set(0, by, -0.27);
+  info.gripR.set(0, -0.03, 0.062); info.gripL.set(0, by, -0.25);
   info.mount.optic = { y: 0.071, z: -0.004, len: 0.19, D: 0.2675 };
   info.mount.muzzle = { x: 0, y: by, z: tip, r: 0.0078 };
-  if (c.A.under) rail(g, M, 0, by - rH + 0.0006, -0.3, 0.12); info.mount.under = { y: by - rH - 0.0034, z: -0.3, len: 0.12 };
-  if (c.A.side) rail(g, M, -(rH + 0.0016), by, -0.33, 0.07, true); info.mount.side = { x: -(rH + 0.0056), y: by, z: -0.33 };
+  if (c.A.under) rail(g, M, 0, by - rH + 0.0006, -0.28, 0.11); info.mount.under = { y: by - rH - 0.0034, z: -0.28, len: 0.11 };
+  if (c.A.side) rail(g, M, -(rH + 0.0016), by, -0.31, 0.07, true); info.mount.side = { x: -(rH + 0.0056), y: by, z: -0.31 };
   info.muzzle.position.set(0, by, tip - 0.01); info.eject.position.set(0.02, 0.043, 0.0);
-  info.gripDef = { R: [{ c: [0, -0.04, 0.06], h: [0.0155, 0.052, 0.022], r: 0.01, rx: -0.33 }, { c: [0, 0.006, -0.03], h: [0.015, 0.017, 0.12], r: 0.006 }], L: [{ c: [0, by, -0.29], h: [rH, rH, 0.1], r: rH - 0.002 }] };
+  info.gripDef = { R: [{ c: [0, -0.04, 0.06], h: [0.0155, 0.052, 0.022], r: 0.01, rx: -0.33 }, { c: [0, 0.006, -0.03], h: [0.015, 0.017, 0.12], r: 0.006 }], L: [{ c: [0, by, -0.26], h: [rH, rH, 0.09], r: rH - 0.002 }] };
   info.trigDef = { at: [0.004, -0.023, -0.016], xTip: -0.004, guard: [{ c: [0, -0.03, -0.01], h: [0.0045, 0.0045, 0.046], r: 0.002 }] };
 };
 TC_MOD.vespa = (c) => { // MAC-10
-  const { g, M, info } = c, K = M.rubber, B = M.blued || M.metal, sx2 = [-1, 1], by = 0.03, tip = -0.228, sy = 0.075, zr = 0.084;
+  const { g, M, info } = c, K = M.rubber, B = M.blued || M.metal, sx2 = [-1, 1], by = 0.03, tip = -0.215, sy = 0.075, zr = 0.084;
   info.sightY = sy; info.adsZ = zr + 0.17;
   // caixa estampada (duas metades com a costura), canaleta e botão de manejo em cima
   prof(g, B, [[-0.172, -0.012, 0.003], [-0.172, 0.05, 0.005], [0.1, 0.05, 0.005], [0.1, -0.012, 0.003]], 0.05, 0, 0.003, 0.004);
@@ -98,17 +99,17 @@ TC_MOD.vespa = (c) => { // MAC-10
   rb(g, M.dark, 0, -0.026, -0.02, 0.005, 0.022, 0.0045, 0.0015, 0.2);
   // cano rosqueado (para supressor), bucha e alça de tecido na frente
   cz(g, B, 0, by, -0.176, 0.0105, 0.008);
-  if (!c.A.muzzle) { cz(g, M.metal, 0, by, (tip - 0.176) / 2, 0.0088, 0.176 - tip + 0.0); for (let k = 0; k < 10; k++) cz(g, M.dark, 0, by, -0.186 - k * 0.0038, 0.0094, 0.0012); cz(g, K, 0, by, tip - 0.0001, 0.0052, 0.0006); }
-  else cz(g, M.metal, 0, by, -0.19, 0.0088, 0.02);
+  cz(g, M.metal, 0, by, (tip - 0.176) / 2, 0.0088, -0.176 - tip);
+  if (!c.A.muzzle) { for (let k = 0; k < 8; k++) cz(g, M.dark, 0, by, -0.184 - k * 0.0038, 0.0094, 0.0012); cz(g, K, 0, by, tip - 0.0001, 0.0052, 0.0006); }
   guard(g, M.olive || K, -0.17, -0.128, -0.012, -0.056, 0.006, 0.002, 0.018);
   // coronha de arame recolhida: duas hastes, dobradiça e a chapa dobrada atrás
-  for (const sx of sx2) { cz(g, M.metal, sx * 0.0262, 0.004, 0.2, 0.0038, 0.2); cz(g, M.dark, sx * 0.0262, 0.004, 0.102, 0.0055, 0.008); }
-  rb(g, M.dark, 0, 0.004, 0.302, 0.06, 0.012, 0.008, 0.003);
-  rb(g, B, 0, -0.032, 0.306, 0.056, 0.07, 0.005, 0.004); rb(g, K, 0, -0.032, 0.31, 0.05, 0.064, 0.004, 0.004);
+  for (const sx of sx2) { cz(g, M.metal, sx * 0.0262, 0.004, 0.16, 0.0038, 0.12); cz(g, M.dark, sx * 0.0262, 0.004, 0.102, 0.0055, 0.008); }
+  rb(g, M.dark, 0, 0.004, 0.222, 0.06, 0.012, 0.008, 0.003);
+  rb(g, B, 0, -0.032, 0.226, 0.056, 0.07, 0.005, 0.004); rb(g, K, 0, -0.032, 0.23, 0.05, 0.064, 0.004, 0.004);
   // mira: massa com orelhas na frente, alça de abertura atrás
   tcMassa(c, -0.158, 0.05, true);
   if (!c.optic) tcAlca(c, zr, 0.054, IRON.hole.smg); else rail(g, M, 0, 0.0535, -0.035, 0.19);
-  info.butt = [0, -0.012, 0.314];
+  info.butt = [0, -0.012, 0.234];
   info.magHome.set(0, -0.128, 0.056);
   info.buildMag = (parent, ext) => { rb(parent, M.dark, 0, 0.05 - 0.055 * ext, 0, 0.028, 0.11 * ext, 0.032, 0.003); rb(parent, B, 0, -0.005 - 0.11 * (ext - 1), 0, 0.034, 0.008, 0.044, 0.003); };
   info.magAxis = new V3(0, -1, 0.07); info.magGrip = new V3(0, -0.01, 0.0);
@@ -126,7 +127,7 @@ TC_MOD.bacamarte = (c) => { // Coach Gun, dois canos lado a lado
   info.sightY = sy; info.adsZ = 0.078; // o olho na báscula (no print, com 0,16 a coronha tomava a metade de baixo da tela)
   // báscula, alavanca de abrir, trava no topo, dobradiça e dois gatilhos
   prof(g, B, [[-0.07, 0.008, 0.002], [-0.07, 0.045, 0.003], [0.036, 0.045, 0.004], [0.062, 0.03, 0.01], [0.062, 0.0, 0.004], [0.022, -0.013, 0.006], [-0.07, -0.013, 0.004]], 0.045, 0, 0.003, 0.003);
-  for (const sx of sx2) rb(g, M.steel, sx * 0.0228, 0.016, -0.01, 0.0012, 0.03, 0.07, 0.006);
+  for (const sx of sx2) rb(g, M.dark, sx * 0.0228, 0.016, -0.01, 0.0012, 0.03, 0.07, 0.006);
   cy(g, M.dark, 0, -0.006, -0.066, 0.006, 0.047, 0, 0, Math.PI / 2);
   rb(g, M.blued || M.dark, 0.006, 0.0465, 0.048, 0.008, 0.003, 0.04, 0.0012, 0, 0.35, 0);
   rb(g, M.dark, 0, 0.0455, 0.074, 0.007, 0.002, 0.014, 0.0008);
@@ -143,22 +144,22 @@ TC_MOD.bacamarte = (c) => { // Coach Gun, dois canos lado a lado
   prof(g, W, [[-0.072, 0.024, 0.002], [-0.072, -0.004, 0.006], [-0.26, -0.002, 0.012], [-0.29, 0.012, 0.008], [-0.29, 0.024, 0.002]], 0.05, 0, 0.004, 0.004);
   rb(g, M.steel, 0, -0.004, -0.2, 0.012, 0.004, 0.018, 0.002);
   // coronha de madeira com empunhadura de pistola, tampa e soleira de borracha
-  prof(g, W, [[0.058, 0.042, 0.003], [0.12, 0.04, 0.01], [0.36, 0.03, 0.01], [0.372, 0.028, 0.003], [0.372, -0.114, 0.004], [0.357, -0.117, 0.006], [0.2, -0.06, 0.02], [0.138, -0.074, 0.01], [0.118, -0.092, 0.006], [0.09, -0.094, 0.006], [0.072, -0.03, 0.01], [0.058, -0.012, 0.003]], 0.042, 0, 0.004, 0.004);
-  rb(g, M.dark, 0, -0.096, 0.104, 0.034, 0.005, 0.03, 0.003);
-  for (const sx of sx2) for (let k = 0; k < 6; k++) rb(g, M.dark, sx * 0.0212, -0.04 - k * 0.0085, 0.098 + k * 0.002, 0.0008, 0.0012, 0.03, 0.0004, 0.4);
-  rb(g, K, 0, -0.043, 0.377, 0.044, 0.146, 0.01, 0.004);
+  prof(g, W, [[0.058, 0.043, 0.003], [0.14, 0.041, 0.012], [0.36, 0.027, 0.008], [0.372, 0.026, 0.003], [0.372, -0.098, 0.004], [0.36, -0.1, 0.006], [0.25, -0.058, 0.03], [0.165, -0.032, 0.012], [0.142, -0.038, 0.008], [0.128, -0.084, 0.006], [0.098, -0.09, 0.006], [0.08, -0.04, 0.012], [0.062, -0.012, 0.003]], 0.04, 0, 0.004, 0.004);
+  rb(g, M.dark, 0, -0.089, 0.113, 0.032, 0.005, 0.028, 0.003, -0.15);
+  for (const sx of sx2) for (let k = 0; k < 6; k++) rb(g, M.dark, sx * 0.0202, -0.042 - k * 0.0075, 0.104 + k * 0.003, 0.0008, 0.0012, 0.026, 0.0004, 0.3);
+  rb(g, K, 0, -0.036, 0.377, 0.042, 0.126, 0.01, 0.004);
   if (c.optic) rail(g, M, 0, by + rC + 0.005, -0.16, 0.12);
-  info.butt = [0, -0.043, 0.382];
+  info.butt = [0, -0.036, 0.382];
   info.magHome.set(0, by, -0.06);
   info.buildMag = (parent) => { for (const sx of sx2) { cz(parent, SHELL_RED, sx * rC, 0, 0.025, 0.0108, 0.05); cz(parent, M.brass, sx * rC, 0, 0.052, 0.0118, 0.006); } };
   info.magAxis = new V3(0, -1, 0); info.magGrip = new V3(0, 0, 0.03);
-  info.gripR.set(0, -0.05, 0.1); info.gripL.set(0, 0.006, -0.19);
+  info.gripR.set(0, -0.055, 0.108); info.gripL.set(0, 0.006, -0.19);
   info.mount.optic = { y: by + rC + 0.0055, z: -0.16, len: 0.12, D: 0.18 };
   info.mount.muzzle = { x: 0, y: by, z: tip, r: rC * 2 };
   info.mount.under = { y: -0.007, z: -0.2, len: 0.06 };
   info.mount.side = { x: -(2 * rC + 0.001), y: by, z: -0.38 };
   info.muzzle.position.set(0, by, tip - 0.01); info.eject.position.set(0, 0.045, -0.06);
-  info.gripDef = { R: [{ c: [0, -0.055, 0.1], h: [0.0165, 0.045, 0.022], r: 0.01, rx: -0.4 }, { c: [0, 0.02, 0.0], h: [0.022, 0.03, 0.07], r: 0.006 }], L: [{ c: [0, 0.008, -0.19], h: [0.026, 0.018, 0.095], r: 0.01 }] };
+  info.gripDef = { R: [{ c: [0, -0.06, 0.108], h: [0.0165, 0.04, 0.022], r: 0.01, rx: -0.2 }, { c: [0, 0.02, 0.0], h: [0.022, 0.03, 0.07], r: 0.006 }], L: [{ c: [0, 0.008, -0.19], h: [0.026, 0.018, 0.095], r: 0.01 }] };
   info.trigDef = { at: [0.004, -0.025, 0.004], xTip: -0.004, guard: [{ c: [0, -0.042, 0.025], h: [0.0042, 0.0042, 0.038], r: 0.002 }] };
 };
 TC_MOD.muralha = (c) => { // M249
@@ -181,15 +182,15 @@ TC_MOD.muralha = (c) => { // M249
   guard(g, M.dark, -0.04, 0.045, -0.024, -0.052, 0.004);
   rb(g, M.dark, 0, -0.036, -0.006, 0.005, 0.02, 0.004, 0.0015, 0.25);
   // coronha de polímero vazada, soleira de borracha
-  prof(g, M.poly, [[0.1, 0.05, 0.004], [0.362, 0.04, 0.006], [0.374, 0.035, 0.003], [0.374, -0.086, 0.004], [0.358, -0.089, 0.006], [0.25, -0.056, 0.01], [0.15, -0.026, 0.008], [0.1, -0.012, 0.003]], 0.044, 0, 0.004, 0.004,
-    [[[0.17, 0.028, 0.006], [0.3, 0.022, 0.008], [0.3, -0.035, 0.008], [0.19, -0.012, 0.006]]]);
-  rb(g, K, 0, -0.024, 0.378, 0.046, 0.124, 0.008, 0.003);
+  prof(g, M.polyM || M.poly, [[0.1, 0.05, 0.004], [0.362, 0.042, 0.006], [0.374, 0.04, 0.003], [0.374, -0.07, 0.004], [0.36, -0.073, 0.006], [0.26, -0.044, 0.02], [0.15, -0.02, 0.01], [0.1, -0.012, 0.003]], 0.042, 0, 0.004, 0.004,
+    [[[0.15, 0.034, 0.005], [0.33, 0.03, 0.008], [0.33, -0.036, 0.008], [0.27, -0.024, 0.01], [0.16, 0.0, 0.006]]]);
+  rb(g, K, 0, -0.015, 0.378, 0.044, 0.11, 0.008, 0.003);
   // guarda-mão ventilado, escudo térmico furado em cima, cano, bloco de gases e tubo
   prof(g, M.poly, [[-0.172, 0.032, 0.002], [-0.342, 0.032, 0.004], [-0.348, 0.004, 0.006], [-0.172, -0.012, 0.004]], 0.058, 0, 0.004, 0.003);
   for (const sx of sx2) for (let k = 0; k < 6; k++) rb(g, M.dark, sx * 0.0292, 0.012, -0.2 - k * 0.024, 0.0012, 0.012, 0.012, 0.002);
   rb(g, M.metal, 0, by + 0.016, -0.28, 0.03, 0.005, 0.2, 0.002);
   for (let k = 0; k < 8; k++) rb(g, M.dark, 0, by + 0.0187, -0.2 - k * 0.023, 0.016, 0.0012, 0.008, 0.002);
-  cz(g, M.metal, 0, by, (tip - 0.172) / 2, 0.0088, 0.172 - tip);
+  cz(g, M.metal, 0, by, (tip - 0.172) / 2, 0.0088, -0.172 - tip);
   for (let k = 0; k < 6; k++) rb(g, M.dark, 0, by, -0.5 - k * 0.012, 0.0186, 0.0024, 0.006, 0.0008); // aletas
   rb(g, M.dark, 0, by - 0.018, -0.46, 0.02, 0.03, 0.03, 0.004);
   cz(g, M.dark, 0, by - 0.022, -0.4, 0.0062, 0.12);
@@ -198,7 +199,7 @@ TC_MOD.muralha = (c) => { // M249
     0.002, 0.002, [[[-0.196, by + 0.024, 0.003], [-0.199, 0.073, 0.006], [-0.288, 0.073, 0.006], [-0.29, by + 0.024, 0.003]]]);
   // bipé dobrado embaixo do cano: garfo, pernas e sapatas
   rb(g, M.dark, 0, by - 0.012, -0.47, 0.03, 0.012, 0.02, 0.004);
-  for (const sx of sx2) { cz(g, M.dark, sx * 0.012, by - 0.02, -0.56, 0.0048, 0.17); rb(g, K, sx * 0.012, by - 0.02, -0.647, 0.012, 0.01, 0.016, 0.003); }
+  for (const sx of sx2) { cz(g, M.dark, sx * 0.012, by - 0.02, -0.55, 0.0048, 0.15); rb(g, K, sx * 0.012, by - 0.02, -0.627, 0.012, 0.01, 0.016, 0.003); }
   // massa de mira com base e quebra-chamas
   rb(g, M.dark, 0, by + 0.006, -0.6, 0.02, 0.024, 0.024, 0.004);
   prof(g, M.dark, [[-0.612, by + 0.016, 0.002], [-0.588, by + 0.016, 0.002], [-0.594, 0.095, 0.003], [-0.606, 0.095, 0.003]], 0.012, 0, 0.002, 0.002);

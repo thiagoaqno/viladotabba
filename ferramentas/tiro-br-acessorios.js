@@ -73,11 +73,11 @@ function brAcUI() {
 }
 function brAcAtualiza() {
   const c = brAcPerto(), ui = brAcUI(); if (!c) { ui.el.style.display = 'none'; return; }
-  const i = brPecaArma(PL.ent, c.att), w = i >= 0 ? PL.ent.arms.slots[i] : null;
+  const i = brPecaArma(PL.ent, c.att), w = PL.ent.arms.slots[PL.ent.arms.cur], base = w && (w.def.base || w.def);
   const imagem = BR_AC.fotos[c.att] || brAcIlustra(c.att), nome = attName(c.att, w && (w.def.base || w.def));
-  const acao = brCaidoPerto() ? 'Ação: levantar o parceiro' : i < 0 ? 'Sem encaixe disponível' : inputMode() === 'touch' ? `Toque em usar · ${w.def.name}` : inputMode() === 'pad' ? `Usar · ${w.def.name}` : `E: equipar na ${w.def.name}`;
+  const acao = brCaidoPerto() ? 'Ação: levantar o parceiro' : i < 0 ? (!base || !attFits(base, c.att) ? `Não serve na ${base ? base.name : 'arma atual'}` : 'Sem encaixe disponível') : inputMode() === 'touch' ? `Toque em usar · ${w.def.name}` : inputMode() === 'pad' ? `Usar · ${w.def.name}` : `E: equipar na ${w.def.name}`;
   if (ui.img.getAttribute('src') !== imagem) ui.img.src = imagem;
-  if (ui.nome.textContent !== nome) ui.nome.textContent = nome; if (ui.acao.textContent !== acao) ui.acao.textContent = acao;
+  if (ui.nome.textContent !== nome) ui.nome.textContent = nome; if (ui.descricao.textContent !== ATT[c.att].desc) ui.descricao.textContent = ATT[c.att].desc; if (ui.acao.textContent !== acao) ui.acao.textContent = acao;
   ui.el.style.display = '';
 }
 function brAcConcede(e, id) {
@@ -96,7 +96,8 @@ function brAcRecebe(ev) {
   brAcTira(c);
 }
 function brAcUsar(c) {
-  if (!c || brPecaArma(PL.ent, c.att) < 0) return false;
+  if (!c) return false;
+  if (brPecaArma(PL.ent, c.att) < 0) { const w = PL.ent.arms.slots[PL.ent.arms.cur], base = w && (w.def.base || w.def); hudMsg(base && !attFits(base, c.att) ? `Não serve na ${base.name}` : 'Sem encaixe disponível', 'neutral', 2); return true; }
   if (BR_AC.pedido && MATCH.time < BR_AC.pedido) return true;
   if (brMotoHost()) brAcConcede(PL.ent, c.id);
   else { BR_AC.pedido = MATCH.time + 2; netEvent({ k: 'bpPedir', id: c.id }, PL.ent); }
@@ -119,14 +120,14 @@ function brAcUsar(c) {
   touchTick = function () {
     toque(); if (!TC.root || TC.edit || MATCH.state !== 'playing' || !PL.ent.alive) return;
     const caido = brCaidoPerto(), peca = brAcPerto();
-    if (caido || (peca && brPecaArma(PL.ent, peca.att) >= 0 && !mechaNear())) {
+    if (caido || (peca && !mechaNear())) {
       TC.el.pick.classList.remove('gone'); touchPickIcon(false); TC.el.pick.setAttribute('aria-label', caido ? 'Levantar parceiro' : 'Equipar acessório');
     }
   };
   const botaoControle = padReloadUse;
   padReloadUse = function (down) {
     const c = brAcPerto();
-    if (down && (brCaidoPerto() || (c && brPecaArma(PL.ent, c.att) >= 0))) { PAD.useT = 0; return; }
+    if (down && (brCaidoPerto() || c)) { PAD.useT = 0; return; }
     return botaoControle(down);
   };
   const rede = netEventIn;

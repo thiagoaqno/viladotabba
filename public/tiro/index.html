@@ -6666,7 +6666,7 @@ function surfaceAt(p){const g0=RELIEF.on?reliefAt(p.x,p.z):0;if(POOLS.length&&(R
 if(p.y>g0+0.1){for(const c of queryBoxes(p.x,p.z,p.x,p.z))if(Math.abs(c.y1-p.y)<0.05&&p.x>=c.x0&&p.x<=c.x1&&p.z>=c.z0&&p.z<=c.z1)return c.m;return'concrete';}
 return CURMAP.def.surface(p);}
 const STEP_CAM_W=21;function applyCamera(dt,now,scoped){const e=PL.ent,d=curW().def;PL.vpP+=(-180*PL.punchP-16*PL.vpP)*dt;PL.punchP+=PL.vpP*dt;const K=VM.camK;if(K[0]||K[1]||K[2]||K[3]){PL.vpP+=K[0];PL.vpY+=K[1];PL.vrollP+=K[2];PL.fovK=(PL.fovK||0)+K[3];K.fill(0);}
-PL.vpY+=(-180*PL.punchY-16*PL.vpY)*dt;PL.punchY+=PL.vpY*dt;PL.vrollP+=(-150*PL.rollP-15*PL.vrollP)*dt;PL.rollP+=PL.vrollP*dt;PL.vlunge+=(-120*PL.lunge-14*PL.vlunge)*dt;PL.lunge+=PL.vlunge*dt;PL.shake=Math.max(0,PL.shake-dt*1.6);const sh=PL.shake*PL.shake*0.04+PL.suppress*0.004;let sx=0,sy=0;if(scoped){const k=PL.holding?0.08:1,t=now;sx=(Math.sin(t*0.83)*0.0065+Math.sin(t*1.91)*0.003)*k;sy=(Math.sin(t*1.13)*0.005+Math.cos(t*0.57)*0.0035)*k;}
+PL.vpY+=(-180*PL.punchY-16*PL.vpY)*dt;PL.punchY+=PL.vpY*dt;PL.vrollP+=(-150*PL.rollP-15*PL.vrollP)*dt;PL.rollP+=PL.vrollP*dt;PL.vlunge+=(-120*PL.lunge-14*PL.vlunge)*dt;PL.lunge+=PL.vlunge*dt;PL.shake=Math.max(0,PL.shake-dt*1.6);const sh=PL.shake*PL.shake*0.04+PL.suppress*0.004;let sx=0,sy=0;if(scoped){const k=(PL.holding?0.08:1)*(tcTemVantagem('olhoAguia')?TIRO_CLASSES_CONFIG.vantagens.olhoAguia.balanco:1),t=now;sx=(Math.sin(t*0.83)*0.0065+Math.sin(t*1.91)*0.003)*k;sy=(Math.sin(t*1.13)*0.005+Math.cos(t*0.57)*0.0035)*k;}
 const bob=PL.bobA*(1-VM.ads*0.8),sw=e.arms.sprintW;if(scoped&&PL.boltT>0){const k=1-PL.boltT/1.05,w=Math.sin(clamp(k*1.25,0,1)*Math.PI);sy-=w*0.01;sx+=w*0.004;}
 PL.aberr=damp(PL.aberr||0,0,9,dt);const dy=e.pos.y-PL.lastY;PL.lastY=e.pos.y;if(Math.abs(dy)>STEP+0.1){PL.stepOff=0;PL.stepV=0;}
 else if(e.onGround&&PL.lastOn){const x=clamp(PL.stepOff-dy,-STEP-0.1,STEP+0.1),w=STEP_CAM_W,q=PL.stepV+w*x,ex=Math.exp(-w*dt);PL.stepOff=ex*(x+q*dt);PL.stepV=ex*(PL.stepV-w*q*dt);}else{PL.stepOff=damp(PL.stepOff,0,14,dt);PL.stepV=0;}
@@ -7143,7 +7143,7 @@ function clearHitmarker(){$('hitmarker').classList.remove('on','head','kill');}
 function hideDeathScreen(){$('death').classList.remove('show');clearHitmarker();}
 function fmtTime(s){s=Math.max(0,Math.ceil(s));return`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;}
 function drawMinimap(){const cv=$('minimap'),g=HUD.mm,W=240,H=240,scale=MM_ZOOM,now=MATCH.time,C=HUD.mmCol;if(HUD.mmFit){HUD.mmFit=false;const px=clamp(Math.round((cv.clientWidth||200)*Math.min(2,devicePixelRatio||1)),120,600);if(cv.width!==px)cv.width=cv.height=px;}
-const e=PL.ent,yaw=PL.yaw,k0=cv.width/W;g.setTransform(k0,0,0,k0,0,0);g.save();g.clearRect(0,0,W,H);g.fillStyle=HUD.mmBg;g.fillRect(0,0,W,H);g.translate(W/2,H/2+14);g.rotate(yaw);g.translate(-e.pos.x*scale,-e.pos.z*scale);const k=scale/HUD.mmS;g.imageSmoothingEnabled=true;g.drawImage(HUD.mmStatic,HUD.mmX0*scale,HUD.mmZ0*scale,HUD.mmStatic.width*k,HUD.mmStatic.height*k);domMinimap(g,scale,yaw);const arrow=(o,col)=>{g.save();g.translate(o.pos.x*scale,o.pos.z*scale);g.rotate(-o.yaw);g.fillStyle=col;g.beginPath();g.moveTo(0,-6);g.lineTo(4.5,4.5);g.lineTo(0,2.5);g.lineTo(-4.5,4.5);g.closePath();g.fill();g.strokeStyle='rgba(0,0,0,0.75)';g.lineWidth=1;g.stroke();g.restore();};const jam=ksJammed(e.team),sat=satOn(e.team);for(const o of entities){if(!o.alive||o===e||jam)continue;if(allied(o,e))arrow(o,C.ally);else if(sat)arrow(o,C.enemy);else{const shot=now-o.lastShotT<1.4,b=shot?null:uavBlip(o,e,true);if(!shot&&!b)continue;g.globalAlpha=shot?1:b.a;g.fillStyle=C.enemy;g.beginPath();g.arc((shot?o.pos.x:b.x)*scale,(shot?o.pos.z:b.z)*scale,4.2,0,TAU);g.fill();g.strokeStyle='rgba(0,0,0,0.6)';g.lineWidth=1;g.stroke();g.globalAlpha=1;}}
+const e=PL.ent,yaw=PL.yaw,k0=cv.width/W;g.setTransform(k0,0,0,k0,0,0);g.save();g.clearRect(0,0,W,H);g.fillStyle=HUD.mmBg;g.fillRect(0,0,W,H);g.translate(W/2,H/2+14);g.rotate(yaw);g.translate(-e.pos.x*scale,-e.pos.z*scale);const k=scale/HUD.mmS;g.imageSmoothingEnabled=true;g.drawImage(HUD.mmStatic,HUD.mmX0*scale,HUD.mmZ0*scale,HUD.mmStatic.width*k,HUD.mmStatic.height*k);domMinimap(g,scale,yaw);const arrow=(o,col)=>{g.save();g.translate(o.pos.x*scale,o.pos.z*scale);g.rotate(-o.yaw);g.fillStyle=col;g.beginPath();g.moveTo(0,-6);g.lineTo(4.5,4.5);g.lineTo(0,2.5);g.lineTo(-4.5,4.5);g.closePath();g.fill();g.strokeStyle='rgba(0,0,0,0.75)';g.lineWidth=1;g.stroke();g.restore();};const jam=ksJammed(e.team),sat=satOn(e.team);for(const o of entities){if(!o.alive||o===e||jam)continue;if(allied(o,e))arrow(o,C.ally);else if(sat)arrow(o,C.enemy);else{const shot=now-o.lastShotT<1.4&&!(o.weapon&&o.weapon.silent),b=shot?null:uavBlip(o,e,true);if(!shot&&!b)continue;g.globalAlpha=shot?1:b.a;g.fillStyle=C.enemy;g.beginPath();g.arc((shot?o.pos.x:b.x)*scale,(shot?o.pos.z:b.z)*scale,4.2,0,TAU);g.fill();g.strokeStyle='rgba(0,0,0,0.6)';g.lineWidth=1;g.stroke();g.globalAlpha=1;}}
 if(!jam)for(const n of NADES){g.fillStyle=C.acc;g.fillRect(n.p.x*scale-2,n.p.z*scale-2,4,4);}
 g.restore();if(jam)mmJamDraw(g,W,H,now);g.save();g.translate(W/2,H/2+14);g.fillStyle='rgba(255,255,255,0.14)';g.beginPath();g.moveTo(0,0);g.arc(0,0,70,-Math.PI/2-0.6,-Math.PI/2+0.6);g.closePath();g.fill();g.fillStyle=C.acc;g.beginPath();g.moveTo(0,-8);g.lineTo(6,6);g.lineTo(0,3);g.lineTo(-6,6);g.closePath();g.fill();g.strokeStyle='rgba(0,0,0,0.7)';g.lineWidth=1.2;g.stroke();g.restore();const ping=MATCH.uav[e.team]>0&&MATCH.uavPing[e.team],r=ping?(now-ping.t)*UAV.speed*scale:999;if(r<170){g.strokeStyle=`rgba(143,209,106,${(0.7*(1-r/170)).toFixed(3)})`;g.lineWidth=2;g.beginPath();g.arc(W/2,H/2+14,r,0,TAU);g.stroke();}}
 function mmJamDraw(g,W,H,now){if(!HUD.jam){const c=document.createElement('canvas');c.width=c.height=96;const q=c.getContext('2d'),im=q.createImageData(96,96);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=200;}
@@ -7476,7 +7476,7 @@ function netDisposeModel(M){scene.remove(M.root);const free=(g)=>g.traverse((o)=
 function netSetGun(e,key){const M=e.model;M.guns=M.guns||{};if(M.gun){M.guns[M.gunKey]={group:M.gun,muzzle:M.muzzleLocal,kind:M.kind};M.root.remove(M.gun);M.gun=null;}
 const c=M.guns[key];if(c){M.root.add(c.group);M.gun=c.group;M.muzzleLocal=c.muzzle;M.gunKey=key;M.kind=c.kind;M.grips=gripsFor(key);}
 else setSoldierGun(M,key);}
-function netWeaponDef(P){const k=typeof P.g==='string'&&/^[a-z0-9_]{2,16}(~[a-z.]{0,80}){0,2}$/.test(P.g)?P.g:'';return(k&&weaponDefByKey(k))||(hasKey(WEAPONS,P.w)&&weaponDef(P.w))||WEAPONS.m4;}
+function netWeaponDef(P){const k=typeof P.g==='string'&&/^[a-z0-9_]{2,16}(~[a-z0-9.]{0,80}){0,2}$/.test(P.g)?P.g:'';return(k&&weaponDefByKey(k))||(hasKey(WEAPONS,P.w)&&weaponDef(P.w))||WEAPONS.m4;}
 function netRemoveById(id,keep){const e=NET.remotes.get(id);if(!e)return;if(!keep&&NET.on)NET.goneK[e.team]+=e.kills|0;if(!e.remoteBot&&!keep&&MATCH.state!=='menu'){hudMsg(`${_t('{0} a quitté la partie',e.name)}`,'neutral',2);sfxUi('notify');}
 netRemoveRemote(e);NET.remotes.delete(id);NET.seen.delete(id);NET.seenT.delete(id);NET.ak.delete(id);netSentDrop(e);NET.held=NET.held.filter((h)=>h.x!==e);}
 function netRemoteAway(id){const e=NET.remotes.get(id);if(!e)return;e.alive=false;e.pred=false;e.model.rag=null;e.model.root.visible=false;e.health=100;}
@@ -14482,14 +14482,11 @@ function brCaixasPoe(rnd) {
 function brCaixasTira() { for (const c of BR.caixas || []) scene.remove(c.m); BR.caixas = []; }
 /* Peças de arma no chão. A escolha e a retirada pela tecla de ação ficam em tiro-br-acessorios.js. */
 const BR_PECA_COR = { optic: 0x3a6fd8, canon: 0x55585e, under: 0x6b4a2c, side: 0xc23a2a, mun: 0x3d6b35, stock: 0x26282c };
-function brPecaArma(e, a) { // em qual arma do jogador a peça a entra (a da mão primeiro): índice do slot, ou -1
+function brPecaArma(e, a) { // somente a arma que está na mão
   const A = e.arms; if (!A || !ATT[a]) return -1;
-  for (const i of [A.cur, ...A.slots.map((_, k) => k).filter((k) => k !== A.cur)]) {
-    const w = A.slots[i]; if (!w) continue; const base = w.def.base || w.def, att = w.def.att || [];
-    if (!attFits(base, a) || att.length >= attMax(base) || att.some((x) => attGroup(x) === attGroup(a))) continue;
-    return i;
-  }
-  return -1;
+  const i = A.cur, w = A.slots[i]; if (!w) return -1;
+  const base = w.def.base || w.def, att = w.def.att || [];
+  return attFits(base, a) && att.length < attMax(base) && !att.some((x) => attGroup(x) === attGroup(a)) ? i : -1;
 }
 function brPecaPor(e, a) {
   const i = brPecaArma(e, a); if (i < 0) return false;
@@ -15088,9 +15085,9 @@ function brDuplaUpdate(dt) {
       const perto = brPertoCaido(e, p), quieto = MATCH.time - (e.lastShotT || -9) > 0.6;
       if (e.isPlayer && !perto) BR.revLig = false;
       const quer = !e.isPlayer || brSegurandoUso();
-      e.brRevT = perto && quieto && quer ? (e.brRevT || 0) + dt : 0;
+      e.brRevT = perto && quieto && quer ? (e.brRevT || 0) + dt * tcVelSocorro(e) : 0;
       if (e.isPlayer) txt = !perto ? `${p.name} caiu: chegue perto para levantar` : !quieto ? 'Pare de atirar para levantar o parceiro'
-        : quer ? `Levantando ${p.name}: ${Math.max(0, BR_CAIDO.levantar - e.brRevT).toFixed(1)} s` : brTeclaLevantar(p);
+        : quer ? `Levantando ${p.name}: ${(Math.max(0, BR_CAIDO.levantar - e.brRevT) / tcVelSocorro(e)).toFixed(1)} s` : brTeclaLevantar(p);
       if (e.brRevT >= BR_CAIDO.levantar) {
         e.brRevT = 0;
         if (brLocal(p)) brLevantar(p); else netEvent({ k: 'brv', to: netIdOf(p) }, e);
@@ -16123,11 +16120,11 @@ function brAcUI() {
 }
 function brAcAtualiza() {
   const c = brAcPerto(), ui = brAcUI(); if (!c) { ui.el.style.display = 'none'; return; }
-  const i = brPecaArma(PL.ent, c.att), w = i >= 0 ? PL.ent.arms.slots[i] : null;
+  const i = brPecaArma(PL.ent, c.att), w = PL.ent.arms.slots[PL.ent.arms.cur], base = w && (w.def.base || w.def);
   const imagem = BR_AC.fotos[c.att] || brAcIlustra(c.att), nome = attName(c.att, w && (w.def.base || w.def));
-  const acao = brCaidoPerto() ? 'Ação: levantar o parceiro' : i < 0 ? 'Sem encaixe disponível' : inputMode() === 'touch' ? `Toque em usar · ${w.def.name}` : inputMode() === 'pad' ? `Usar · ${w.def.name}` : `E: equipar na ${w.def.name}`;
+  const acao = brCaidoPerto() ? 'Ação: levantar o parceiro' : i < 0 ? (!base || !attFits(base, c.att) ? `Não serve na ${base ? base.name : 'arma atual'}` : 'Sem encaixe disponível') : inputMode() === 'touch' ? `Toque em usar · ${w.def.name}` : inputMode() === 'pad' ? `Usar · ${w.def.name}` : `E: equipar na ${w.def.name}`;
   if (ui.img.getAttribute('src') !== imagem) ui.img.src = imagem;
-  if (ui.nome.textContent !== nome) ui.nome.textContent = nome; if (ui.acao.textContent !== acao) ui.acao.textContent = acao;
+  if (ui.nome.textContent !== nome) ui.nome.textContent = nome; if (ui.descricao.textContent !== ATT[c.att].desc) ui.descricao.textContent = ATT[c.att].desc; if (ui.acao.textContent !== acao) ui.acao.textContent = acao;
   ui.el.style.display = '';
 }
 function brAcConcede(e, id) {
@@ -16146,7 +16143,8 @@ function brAcRecebe(ev) {
   brAcTira(c);
 }
 function brAcUsar(c) {
-  if (!c || brPecaArma(PL.ent, c.att) < 0) return false;
+  if (!c) return false;
+  if (brPecaArma(PL.ent, c.att) < 0) { const w = PL.ent.arms.slots[PL.ent.arms.cur], base = w && (w.def.base || w.def); hudMsg(base && !attFits(base, c.att) ? `Não serve na ${base.name}` : 'Sem encaixe disponível', 'neutral', 2); return true; }
   if (BR_AC.pedido && MATCH.time < BR_AC.pedido) return true;
   if (brMotoHost()) brAcConcede(PL.ent, c.id);
   else { BR_AC.pedido = MATCH.time + 2; netEvent({ k: 'bpPedir', id: c.id }, PL.ent); }
@@ -16169,14 +16167,14 @@ function brAcUsar(c) {
   touchTick = function () {
     toque(); if (!TC.root || TC.edit || MATCH.state !== 'playing' || !PL.ent.alive) return;
     const caido = brCaidoPerto(), peca = brAcPerto();
-    if (caido || (peca && brPecaArma(PL.ent, peca.att) >= 0 && !mechaNear())) {
+    if (caido || (peca && !mechaNear())) {
       TC.el.pick.classList.remove('gone'); touchPickIcon(false); TC.el.pick.setAttribute('aria-label', caido ? 'Levantar parceiro' : 'Equipar acessório');
     }
   };
   const botaoControle = padReloadUse;
   padReloadUse = function (down) {
     const c = brAcPerto();
-    if (down && (brCaidoPerto() || (c && brPecaArma(PL.ent, c.att) >= 0))) { PAD.useT = 0; return; }
+    if (down && (brCaidoPerto() || c)) { PAD.useT = 0; return; }
     return botaoControle(down);
   };
   const rede = netEventIn;
@@ -16185,6 +16183,654 @@ function brAcUsar(c) {
     if (ev.k === 'bpPedir') { if (brMotoHost() && Number.isInteger(ev.id)) brAcConcede(e, ev.id); return; }
     if (!brMotoHost() && e && netIdOf(e) === NET.hostId) brAcRecebe(ev);
   };
+}
+
+/* Valores iniciais do sistema de classes. Os multiplicadores de vantagem e
+   acessório são relativos aos valores da arma original. */
+const TIRO_CLASSES_CONFIG = {
+  pontos: 10,
+  quantidade: 5,
+  limiteNome: 24,
+  limiteCuringas: 2,
+  battleRoyale: { chanceVantagem: 0.2, maxVantagens: 2, raioUso: 1.7, intervaloRede: 3 },
+  limites: { principal: 2, secundaria: 1, vantagens: 2 },
+  equipamentos: { quantidadeLetal: 1, quantidadeTatica: 1 },
+  curingas: {
+    maoCheia: { nome: 'Mão Cheia', descricao: 'Libera o terceiro acessório da arma principal.' },
+    vantagemExtra: { nome: 'Vantagem Extra', descricao: 'Libera a terceira vantagem.' },
+    pistoleiro: { nome: 'Pistoleiro', descricao: 'Libera o segundo acessório da arma secundária.' },
+  },
+  vantagens: {
+    maosRapidas: { nome: 'Mãos Rápidas', descricao: 'Troca, recarga e equipamentos mais rápidos.', velocidade: 1.3 },
+    passosLeves: { nome: 'Passos Leves', descricao: 'Passos mais discretos.', volume: 0.4, alcance: 0.4, alcanceOriginal: 28 },
+    catador: { nome: 'Catador', descricao: 'Recupera munição dos inimigos eliminados.', municaoPentes: 0.5, abatesPorGranada: 3, raioColeta: 1.3, duracaoPacote: 45 },
+    socorrista: { nome: 'Socorrista', descricao: 'Reanima e usa cura mais depressa.', velocidadeReanimar: 1.4, velocidadeCura: 1.4, duracaoCura: 2 },
+    olhoAguia: { nome: 'Olho de Águia', descricao: 'Aponta óticas mais rápido e reduz o balanço.', velocidadeMira: 1.25, balanco: 0.75 },
+    resistente: { nome: 'Resistente', descricao: 'Reduz o balanço da mira ao receber tiros.', balancoDano: 0.5 },
+  },
+  restricoesExistentes: { acog: ['ar'] },
+  acessorios: {
+    red: { nome: 'Ponto Vermelho', grupo: 'optica', categorias: ['ar', 'smg', 'shotgun', 'pistol'], descricao: 'Mira limpa para distâncias curtas.' },
+    holo: { nome: 'Holográfica', grupo: 'optica', categorias: ['ar', 'smg', 'shotgun'], descricao: 'Janela ampla para mirar.' },
+    luneta3: { nome: 'Luneta 3x', grupo: 'optica', categorias: ['ar'], descricao: 'Amplia a visão, mas torna a mira mais lenta.', aumento: 3, tempoMira: 1.16 },
+    xmag: { nome: 'Carregador Estendido', grupo: 'carregador', categorias: ['ar', 'smg', 'sniper', 'shotgun', 'pistol'], descricao: 'Mais munição por carregador; recarga mais lenta.', capacidade: 1.5, tempoRecarga: 1.15 },
+    vgrip: { nome: 'Empunhadura', grupo: 'empunhadura', categorias: ['ar', 'smg'], descricao: 'Reduz o recuo vertical; mira um pouco mais lenta.', recuoVertical: 0.7, tempoMira: 1.05 },
+    sil: { nome: 'Supressor', grupo: 'boca', categorias: ['ar', 'smg', 'sniper', 'pistol'], descricao: 'Disparo discreto, com alcance reduzido.', alcance: 0.85 },
+    laser: { nome: 'Laser', grupo: 'laser', categorias: ['ar', 'smg', 'shotgun', 'pistol'], descricao: 'Melhora o tiro sem mirar; feixe visível.', dispersaoQuadril: 0.68, alcanceFeixe: 30 },
+    nostock: { nome: 'Coronha Leve', grupo: 'coronha', categorias: ['ar', 'smg'], descricao: 'Anda mais rápido mirando, com mais recuo.', velocidadeMirando: 1.1, recuo: 1.12 },
+  },
+  armas: {
+    m4: 'ar', ak47: 'ar', scarh: 'ar', famas: 'ar', trinca: 'ar', muralha: 'ar',
+    mp5: 'smg', mp7: 'smg', ump45: 'smg', vector: 'smg', vespa: 'smg',
+    m1014: 'shotgun', rem870: 'shotgun', aa12: 'shotgun', bacamarte: 'shotgun',
+    l96: 'sniper', svd: 'sniper', m82: 'sniper', m9: 'pistol', usp: 'pistol', glock18: 'pistol', deagle: 'pistol',
+  },
+  novasArmas: {
+    trinca: { nome: 'Trinca', base: 'm4', timbre: 0.92, mecanica: 1850, dano: [33, 24], alcance: [22, 55], rpm: 780, rajada: 3, intervaloRajada: 0.24, pente: 30, reserva: 120, recarga: 2.15, recargaVazia: 2.65, recuo: { v: 0.009, h: 0.004, kick: 0.025, rot: 0.038 }, mira: 0.22, movimento: 0.95, pesoLoot: 2.5 },
+    vespa: { nome: 'Vespa', base: 'vector', timbre: 1.18, mecanica: 2450, dano: [24, 13], alcance: [9, 25], rpm: 1150, pente: 22, reserva: 132, recarga: 1.8, recargaVazia: 2.2, recuo: { v: 0.011, h: 0.009, kick: 0.022, rot: 0.04 }, mira: 0.16, movimento: 1.07, pesoLoot: 2.5 },
+    bacamarte: { nome: 'Bacamarte', base: 'm1014', timbre: 0.8, mecanica: 1320, dano: [29, 6], alcance: [6, 19], rpm: 210, pente: 2, reserva: 24, recarga: 2.5, recargaVazia: 2.7, recuo: { v: 0.055, h: 0.019, kick: 0.09, rot: 0.13 }, mira: 0.24, movimento: 0.99, pesoLoot: 1.5 },
+    muralha: { nome: 'Muralha', base: 'm4', timbre: 0.84, mecanica: 1580, dano: [31, 22], alcance: [23, 60], rpm: 620, pente: 90, reserva: 180, recarga: 4.2, recargaVazia: 4.7, recuo: { v: 0.013, h: 0.006, kick: 0.035, rot: 0.05 }, mira: 0.42, movimento: 0.78, pesoLoot: 0.5 },
+  },
+};
+
+// Uma lista por arma, pronta para receber exceções específicas sem alterar o
+// código de seleção ou os modelos. Os encaixes físicos continuam valendo.
+TIRO_CLASSES_CONFIG.compatibilidade = {};
+for (const [arma, categoria] of Object.entries(TIRO_CLASSES_CONFIG.armas)) {
+  TIRO_CLASSES_CONFIG.compatibilidade[arma] = Object.keys(TIRO_CLASSES_CONFIG.acessorios).filter((id) => TIRO_CLASSES_CONFIG.acessorios[id].categorias.includes(categoria));
+}
+
+/* Regras sem efeitos de interface ou jogo. Uma alteração só é aplicada depois
+   de validada, para nunca descartar automaticamente itens da classe. */
+const TIRO_CLASSES_CHAVE = 'tiro_classes';
+function tcClassePadrao(i) {
+  return { nome: `Classe ${i + 1}`, principal: 'm4', secundaria: 'm9', acessoriosPrincipal: [], acessoriosSecundaria: [], vantagens: [], curingas: [], letal: true, tatica: false };
+}
+function tcEstadoPadrao() {
+  return { versao: 1, selecionada: 0, classes: Array.from({ length: TIRO_CLASSES_CONFIG.quantidade }, (_, i) => tcClassePadrao(i)) };
+}
+function tcPontos(c) {
+  return Number(!!c.principal) + Number(!!c.secundaria) + c.acessoriosPrincipal.length + c.acessoriosSecundaria.length + c.vantagens.length + c.curingas.length + Number(!!c.letal) + Number(!!c.tatica);
+}
+const tcTem = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
+function tcErroClasse(c) {
+  const C = TIRO_CLASSES_CONFIG;
+  if (!c || typeof c !== 'object' || typeof c.nome !== 'string' || !c.nome.trim() || c.nome.length > C.limiteNome) return 'Nome inválido.';
+  const listas = ['acessoriosPrincipal', 'acessoriosSecundaria', 'vantagens', 'curingas'];
+  if (listas.some((k) => !Array.isArray(c[k]) || new Set(c[k]).size !== c[k].length)) return 'Seleção inválida ou repetida.';
+  if (typeof c.letal !== 'boolean' || typeof c.tatica !== 'boolean') return 'Equipamento inválido.';
+  if (c.principal !== null && (!tcTem(C.armas, c.principal) || C.armas[c.principal] === 'pistol')) return 'Arma principal inválida.';
+  if (c.secundaria !== null && (!tcTem(C.armas, c.secundaria) || C.armas[c.secundaria] !== 'pistol')) return 'Arma secundária inválida.';
+  if (c.curingas.some((id) => !tcTem(C.curingas, id)) || c.curingas.length > C.limiteCuringas) return 'São permitidos até dois curingas diferentes.';
+  if (c.vantagens.some((id) => !tcTem(C.vantagens, id)) || c.vantagens.length > C.limites.vantagens + Number(c.curingas.includes('vantagemExtra'))) return 'A classe excede o limite de vantagens.';
+  for (const [arma, ids, limite] of [
+    [c.principal, c.acessoriosPrincipal, C.limites.principal + Number(c.curingas.includes('maoCheia'))],
+    [c.secundaria, c.acessoriosSecundaria, C.limites.secundaria + Number(c.curingas.includes('pistoleiro'))],
+  ]) {
+    if (ids.length > limite) return 'A classe excede o limite de acessórios.';
+    const grupos = new Set();
+    for (const id of ids) {
+      const a = C.acessorios[id];
+      if (!tcTem(C.acessorios, id) || !arma || !C.compatibilidade[arma].includes(id)) return 'Acessório incompatível com a arma.';
+      if (grupos.has(a.grupo)) return 'Dois acessórios ocupam o mesmo encaixe.';
+      grupos.add(a.grupo);
+    }
+  }
+  if (tcPontos(c) > C.pontos) return 'A classe ultrapassa os 10 pontos.';
+  return '';
+}
+function tcEstadoLer(texto) {
+  if (!texto) return tcEstadoPadrao();
+  let lido; try { lido = JSON.parse(texto); } catch (_) { return null; }
+  if (!lido || lido.versao !== 1 || !Array.isArray(lido.classes) || lido.classes.length !== TIRO_CLASSES_CONFIG.quantidade) return null;
+  if (lido.classes.some((c) => tcErroClasse(c))) return null;
+  if (!Number.isInteger(lido.selecionada) || lido.selecionada < 0 || lido.selecionada >= lido.classes.length) return null;
+  return lido;
+}
+
+/* Quatro armas próprias. Geometria simples no sistema nativo de modelos e
+   materiais do Tiro; o catálogo de dano e cadência fica em config.js. */
+function tcModeloArma(c, id) {
+  const { g, M, info } = c, curta = id === 'vespa', dupla = id === 'bacamarte', pesada = id === 'muralha';
+  const frente = curta ? -0.33 : dupla ? -0.55 : pesada ? -0.56 : -0.48;
+  const corpo = pesada ? 0.28 : curta ? 0.19 : 0.24;
+  const largura = pesada ? 0.062 : dupla ? 0.056 : 0.047;
+  // Receptor, empunhadura, guarda-mão e coronha são peças criadas aqui.
+  rb(g, M.metal, 0, 0.035, -0.06, largura, 0.075, corpo, 0.006);
+  rb(g, M.poly, 0, 0.025, (frente - 0.1) / 2, largura * 0.95, 0.052, Math.abs(frente + 0.1) - 0.07, 0.007);
+  gripProf(g, M.poly, 0.045, -0.005, 0.085, -0.115, 0.046, 0.034);
+  guard(g, M.dark, -0.07, 0.04, -0.005, -0.05, 0.005);
+  rb(g, M.dark, 0, -0.025, -0.025, 0.006, 0.044, 0.006, 0.002, 0.2);
+  rb(g, M.poly, 0, 0.01, curta ? 0.13 : 0.18, 0.038, pesada ? 0.08 : 0.06, curta ? 0.15 : 0.24, 0.006);
+  bx(g, M.rubber, 0, 0.01, curta ? 0.205 : 0.3, 0.04, 0.075, 0.012);
+  if (dupla) {
+    for (const x of [-0.013, 0.013]) cz(g, M.dark, x, 0.04, (frente - 0.12) / 2, 0.012, Math.abs(frente + 0.12));
+  } else cz(g, M.dark, 0, 0.035, (frente - 0.12) / 2, pesada ? 0.011 : 0.008, Math.abs(frente + 0.12));
+  if (pesada) { rb(g, M.dark, 0, -0.02, -0.14, 0.09, 0.075, 0.13, 0.008); for (const x of [-0.035, 0.035]) bx(g, M.metal, x, -0.07, frente + 0.12, 0.008, 0.12, 0.008); }
+  if (curta) for (const x of [-0.024, 0.024]) bx(g, M.metal, x, 0.04, -0.095, 0.004, 0.022, 0.11);
+  rail(g, M, 0, 0.075, -0.09, curta ? 0.13 : 0.2);
+  info.sightY = 0.1; info.adsZ = 0.02;
+  if (!c.optic) {
+    for (const x of [-0.01, 0.01]) bx(g, M.sight, x, 0.095, 0.005, 0.006, 0.018, 0.01);
+    bx(g, M.sight, 0, 0.089, frente + 0.08, 0.005, 0.022, 0.006);
+  }
+  info.magHome.set(0, -0.003, -0.12);
+  info.buildMag = (parent, ext) => {
+    if (dupla) { for (const x of [-0.013, 0.013]) cz(parent, M.brass, x, 0, -0.025, 0.009, 0.05); }
+    else rb(parent, M.dark, 0, -0.065 * ext, 0, pesada ? 0.065 : 0.035, 0.13 * ext, pesada ? 0.09 : 0.06, 0.004);
+  };
+  info.magAxis = new V3(0, -1, 0); info.magGrip = new V3(0, -0.06, 0);
+  info.gripR.set(0, -0.05, 0.065); info.gripL.set(0, 0.02, frente + 0.17);
+  info.mount.optic = { y: 0.079, z: -0.09, len: 0.2, D: 0.24 };
+  info.mount.muzzle = { x: 0, y: 0.035, z: frente, r: 0.009 };
+  info.mount.under = { y: -0.002, z: frente + 0.17, len: 0.1 };
+  info.mount.side = { x: -largura / 2, y: 0.025, z: frente + 0.15 };
+  info.muzzle.position.set(0, 0.035, frente - 0.01); info.eject.position.set(0.025, 0.05, -0.04);
+  info.butt = [0, 0.01, curta ? 0.21 : 0.31];
+  info.gripDef = { R: [{ c: [0, -0.07, 0.065], h: [0.017, 0.05, 0.023], r: 0.01 }], L: [{ c: [0, 0.02, frente + 0.17], h: [largura / 2, 0.025, 0.07], r: 0.01 }] };
+}
+for (const [id, cfg] of Object.entries(TIRO_CLASSES_CONFIG.novasArmas)) {
+  const base = WEAPONS[cfg.base], d = Object.assign({}, base);
+  defineGun(id, base.fam, (c) => tcModeloArma(c, id));
+  Object.assign(d, { id, key: id, model: id, name: cfg.nome, sound: id, dmg: cfg.dano.slice(), range: cfg.alcance.slice(), rpm: cfg.rpm, mag: cfg.pente, reserve: cfg.reserva,
+    reload: cfg.recarga, reloadEmpty: cfg.recargaVazia, recoil: { ...cfg.recuo }, adsTime: cfg.mira, move: cfg.movimento, slots: base.slots.slice(), att: [], camo: null, feel: { ...base.feel }, stats: { ...base.stats }, ai: { ...base.ai } });
+  delete d.unlock; d.base = d;
+  if (id === 'trinca') { d.auto = false; d.rajada = cfg.rajada; }
+  if (id === 'bacamarte') { delete d.tube; delete d.shellTime; d.auto = false; d.shell = 'shotgun'; }
+  WEAPONS[id] = d; FEEL[id] = d.feel; WEAPON_ID_BY_NAME[d.name] = id;
+  // Perfil de síntese próprio: a geração é do motor, com parâmetros copiados para não alterar as armas existentes.
+  const audioBase = GUNSND[base.sound] || GUNSND.rifle;
+  GUNSND[id] = JSON.parse(JSON.stringify(audioBase)); GUNSND[id].bank = id; GUNSND[id].alias = undefined;
+  for (const nome of ['crack', 'body', 'knock', 'thump', 'tail']) if (GUNSND[id].dsp[nome]) GUNSND[id].dsp[nome][0] *= cfg.timbre;
+  GUN_CLS[id] = GUNSND[id].cls;
+  BR_ARMAS.push([id, cfg.pesoLoot]);
+}
+{
+  const tiro = ctlShoot;
+  ctlShoot = function (e, agora) {
+    const a = e.arms, w = a && armsW(e), d = w && w.def;
+    if (d && d.id === 'trinca') {
+      if (a.tcRajadaExecutando) a.tcRajadaRestante--;
+      else a.tcRajadaRestante = TIRO_CLASSES_CONFIG.novasArmas.trinca.rajada - 1;
+      const resultado = tiro(e, agora);
+      if (!w.mag) a.tcRajadaRestante = 0;
+      if (!a.tcRajadaRestante) a.fireCd = Math.max(a.fireCd, TIRO_CLASSES_CONFIG.novasArmas.trinca.intervaloRajada);
+      return resultado;
+    }
+    return tiro(e, agora);
+  };
+  const passo = ctlWeapon;
+  ctlWeapon = function (e, dt, agora) {
+    const a = e.arms, w = a && armsW(e);
+    if (a && a.tcRajadaRestante > 0) {
+      if (!e.alive || !w || w.def.id !== 'trinca' || a.reload || a.switching > 0 || !w.mag) a.tcRajadaRestante = 0;
+      else if (a.fireCd <= dt) { e.input.firePressed = true; a.tcRajadaExecutando = true; }
+    }
+    try { return passo(e, dt, agora); } finally { if (a) a.tcRajadaExecutando = false; }
+  };
+}
+
+// As novas armas têm síntese própria, preparada também quando o pacote de
+// sons gravados das armas antigas já foi carregado.
+{
+  const orig = sfxGun, pendentes = new Set();
+  sfxGun = function (kind, pos, who) {
+    if (TIRO_CLASSES_CONFIG.novasArmas[kind] && AU.ready && AU.ctx && !(AU.gunBufs && AU.gunBufs[kind]) && !pendentes.has(kind)) {
+      pendentes.add(kind); gunBuffersBuild(false, [kind]);
+    }
+    return orig(kind, pos, who);
+  };
+}
+
+// Ruídos mecânicos sintetizados para as armas próprias.
+{
+  const original = sfxMech;
+  sfxMech = function (tipo, atraso = 0, pos = null, familia = null) {
+    const w = !pos && PL.ent && PL.ent.arms && armsW(PL.ent), cfg = w && TIRO_CLASSES_CONFIG.novasArmas[w.def.id];
+    if (!cfg || !AU.ready || !['magout', 'magin', 'bolt'].includes(tipo)) return original(tipo, atraso, pos, familia);
+    const t = AU.ctx.currentTime + atraso, saida = auOut(null, 0.06, 0.5), freq = cfg.mecanica;
+    clack(saida, t, freq, 0.48, 0.06, 130);
+    if (tipo !== 'magout') clack(saida, t + 0.055, freq * 1.25, 0.42, 0.055, 140);
+    nz(saida, t + 0.018, 0.07, 'lowpass', freq * 0.4, 350, 1, 0.18);
+  };
+}
+
+/* Conecta os acessórios existentes aos valores e à compatibilidade das classes. */
+{
+  const C = TIRO_CLASSES_CONFIG.acessorios;
+  ATT.luneta3 = { id: 'luneta3', slot: 'optic', name: C.luneta3.nome, lvl: 1, fam: ['rifle'], mods: { ads: C.luneta3.tempoMira }, desc: C.luneta3.descricao };
+  ATT_BUILD.luneta3 = ATT_BUILD.acog;
+  for (const id of ['red', 'holo', 'xmag', 'vgrip', 'sil', 'laser', 'nostock']) {
+    ATT[id].name = C[id].nome; ATT[id].desc = C[id].descricao; ATT[id].lvl = 1;
+  }
+  ATT.red.mods = {}; ATT.holo.mods = {};
+  ATT.xmag.mods = { magx: C.xmag.capacidade, reload: C.xmag.tempoRecarga };
+  ATT.vgrip.mods = { vrec: C.vgrip.recuoVertical, ads: C.vgrip.tempoMira };
+  ATT.sil.mods = { rng: C.sil.alcance, silent: true, flash: 0.1 };
+  ATT.laser.mods = { hip: C.laser.dispersaoQuadril, laser: true };
+  ATT.nostock.mods = { vrec: C.nostock.recuo, hrec: C.nostock.recuo };
+  const encaixa = attFits;
+  attFits = function (base, id) {
+    const a = C[id], restricao = TIRO_CLASSES_CONFIG.restricoesExistentes[id];
+    if (restricao && (!base || !restricao.includes(base.cat))) return false;
+    if (a && (!base || !TIRO_CLASSES_CONFIG.compatibilidade[base.id] || !TIRO_CLASSES_CONFIG.compatibilidade[base.id].includes(id))) return false;
+    return encaixa(base, id);
+  };
+  const derivar = deriveDef;
+  deriveDef = function (base, att, camo, key) {
+    const d = derivar(base, att, camo, key);
+    if (att.includes('luneta3')) d.adsFov = 1 / C.luneta3.aumento;
+    if (att.includes('xmag')) d.mag = Math.round(base.mag * C.xmag.capacidade);
+    return d;
+  };
+  const mover = ctlMove;
+  ctlMove = function (e, dt) {
+    const w = e.arms && armsW(e), d = w && w.def;
+    if (!d || !d.att || !d.att.includes('nostock') || e.arms.adsW <= 0.5) return mover(e, dt);
+    const antes = d.move; d.move = antes * C.nostock.velocidadeMirando;
+    try { return mover(e, dt); } finally { d.move = antes; }
+  };
+}
+
+// Uma peça de coronha fica encostada na extremidade da arma, inclusive nos
+// modelos antigos cujo construtor não recebia a variante de coronha.
+{
+  const montar = attachAll;
+  attachAll = function (c) {
+    montar(c);
+    const b = c.info.butt;
+    if (c.A.stock === 'nostock' && b && b.length === 3) rb(c.g, c.M.dark, b[0], b[1], b[2] - 0.012, 0.045, 0.07, 0.024, 0.003);
+  };
+}
+const TC_LASER = { linhas: new Map(), material: null, origem: new V3(), direcao: new V3() };
+function tcLaserPasso() {
+  const visiveis = new Set();
+  for (const e of entities) {
+    if (e === PL.ent || !e.alive || !e.weapon || !e.weapon.laser || !e.model || !e.model.gun) continue;
+    let linha = TC_LASER.linhas.get(e);
+    if (!linha) {
+      if (!TC_LASER.material) TC_LASER.material = new THREE.LineBasicMaterial({ color: 0xff3535, transparent: true, opacity: 0.72, depthWrite: false });
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
+      linha = new THREE.Line(geo, TC_LASER.material); linha.frustumCulled = false; scene.add(linha); TC_LASER.linhas.set(e, linha);
+    }
+    visiveis.add(e); const p = TC_LASER.origem, d = TC_LASER.direcao;
+    if (e.model.muzzleLocal) e.model.gun.localToWorld(p.copy(e.model.muzzleLocal)); else entEye(e, p);
+    const cp = Math.cos(e.pitch); d.set(-Math.sin(e.yaw) * cp, Math.sin(e.pitch), -Math.cos(e.yaw) * cp);
+    const alcance = TIRO_CLASSES_CONFIG.acessorios.laser.alcanceFeixe, h = rayWorld(p.x, p.y, p.z, d.x, d.y, d.z, alcance), dist = h ? h.t : alcance, a = linha.geometry.attributes.position;
+    a.setXYZ(0, p.x, p.y, p.z); a.setXYZ(1, p.x + d.x * dist, p.y + d.y * dist, p.z + d.z * dist); a.needsUpdate = true;
+  }
+  for (const [e, linha] of TC_LASER.linhas) if (!visiveis.has(e)) { scene.remove(linha); linha.geometry.dispose(); TC_LASER.linhas.delete(e); }
+}
+
+/* Tela de classes: uma alteração inválida é recusada sem descartar outra. */
+const TC_CLASSES = { dados: null, aberta: false, indice: 0, erro: '', raiz: null, botao: null };
+const tcEsc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+function tcCarregar() {
+  try { TC_CLASSES.dados = tcEstadoLer(localStorage.getItem(TIRO_CLASSES_CHAVE)); } catch (_) { TC_CLASSES.dados = null; }
+  if (TC_CLASSES.dados) TC_CLASSES.indice = TC_CLASSES.dados.selecionada;
+}
+function tcSalvar() {
+  try { localStorage.setItem(TIRO_CLASSES_CHAVE, JSON.stringify(TC_CLASSES.dados)); return true; }
+  catch (_) { TC_CLASSES.erro = 'Não foi possível salvar as classes neste aparelho.'; return false; }
+}
+function tcMudar(fn) {
+  const estado = TC_CLASSES.dados; if (!estado) return;
+  const anterior = estado.classes[TC_CLASSES.indice], proxima = JSON.parse(JSON.stringify(anterior));
+  fn(proxima);
+  const erro = tcErroClasse(proxima);
+  if (erro) TC_CLASSES.erro = erro;
+  else { estado.classes[TC_CLASSES.indice] = proxima; TC_CLASSES.erro = ''; if (!tcSalvar()) estado.classes[TC_CLASSES.indice] = anterior; }
+  tcDesenhar();
+}
+function tcAlternar(c, campo, id) {
+  const lista = c[campo], i = lista.indexOf(id);
+  if (i >= 0) lista.splice(i, 1); else lista.push(id);
+}
+function tcNomeArma(id) {
+  const nomes = { trinca: 'Trinca', vespa: 'Vespa', bacamarte: 'Bacamarte', muralha: 'Muralha' };
+  return WEAPONS[id] ? WEAPONS[id].name : nomes[id] || id;
+}
+function tcBotaoItem(campo, id, d, ativa) {
+  const atual = TC_CLASSES.dados.classes[TC_CLASSES.indice], tentativa = JSON.parse(JSON.stringify(atual));
+  tcAlternar(tentativa, campo, id); const erro = tcErroClasse(tentativa);
+  return `<button type="button" class="tc-item${ativa ? ' escolhida' : ''}${erro ? ' impedida' : ''}" data-campo="${campo}" data-id="${tcEsc(id)}" title="${tcEsc(erro || d.descricao || '')}" aria-pressed="${ativa}"><b>${tcEsc(d.nome)}</b><small>${tcEsc(erro || d.descricao || '')}</small></button>`;
+}
+function tcLista(campo, catalogo) {
+  const c = TC_CLASSES.dados.classes[TC_CLASSES.indice];
+  return Object.entries(catalogo).map(([id, d]) => tcBotaoItem(campo, id, d, c[campo].includes(id))).join('');
+}
+function tcArma(campo, rotulo, secundaria) {
+  const c = TC_CLASSES.dados.classes[TC_CLASSES.indice], escolhida = c[campo];
+  const opcoes = Object.entries(TIRO_CLASSES_CONFIG.armas).filter(([, tipo]) => (tipo === 'pistol') === secundaria);
+  return `<label class="tc-arma">${rotulo}<select data-arma="${campo}"><option value="">Nenhuma</option>${opcoes.map(([id]) => `<option value="${tcEsc(id)}"${id === escolhida ? ' selected' : ''}>${tcEsc(tcNomeArma(id))}</option>`).join('')}</select></label>`;
+}
+function tcDesenhar() {
+  const raiz = TC_CLASSES.raiz; if (!raiz || !TC_CLASSES.aberta) return;
+  if (!TC_CLASSES.dados) { raiz.querySelector('.tc-corpo').innerHTML = '<h2>Classes</h2><p>Não foi possível ler as classes salvas. Seus dados foram preservados.</p><button type="button" data-fechar>Fechar</button>'; return; }
+  const e = TC_CLASSES.dados, c = e.classes[TC_CLASSES.indice], cat = TIRO_CLASSES_CONFIG.acessorios;
+  const aptos = (id) => Object.fromEntries(Object.entries(cat).filter(([acessorio]) => id && TIRO_CLASSES_CONFIG.compatibilidade[id].includes(acessorio)));
+  raiz.querySelector('.tc-corpo').innerHTML = `<div class="tc-topo"><h2>Classes</h2><button type="button" data-fechar aria-label="Fechar">✕</button></div>
+    <nav class="tc-abas">${e.classes.map((v, i) => `<button type="button" data-classe="${i}" class="${i === TC_CLASSES.indice ? 'escolhida' : ''}">${tcEsc(v.nome)}</button>`).join('')}</nav>
+    <label>Nome <input data-nome maxlength="${TIRO_CLASSES_CONFIG.limiteNome}" value="${tcEsc(c.nome)}"></label>
+    <p class="tc-pontos"><b>${tcPontos(c)}/${TIRO_CLASSES_CONFIG.pontos}</b> pontos · a faca é grátis</p>
+    <div class="tc-colunas"><section>${tcArma('principal', 'Arma principal', false)}<h3>Acessórios da principal</h3><div class="tc-grade">${tcLista('acessoriosPrincipal', aptos(c.principal))}</div></section>
+    <section>${tcArma('secundaria', 'Arma secundária', true)}<h3>Acessórios da secundária</h3><div class="tc-grade">${tcLista('acessoriosSecundaria', aptos(c.secundaria))}</div></section></div>
+    <h3>Vantagens</h3><div class="tc-grade">${tcLista('vantagens', TIRO_CLASSES_CONFIG.vantagens)}</div>
+    <h3>Curingas</h3><div class="tc-grade">${tcLista('curingas', TIRO_CLASSES_CONFIG.curingas)}</div>
+    <h3>Equipamentos</h3><div class="tc-grade"><button type="button" data-equip="letal" class="tc-item${c.letal ? ' escolhida' : ''}">Granada letal <small>1 ponto</small></button><button type="button" data-equip="tatica" class="tc-item${c.tatica ? ' escolhida' : ''}">Granada tática <small>1 ponto</small></button></div>
+    <p class="tc-erro" role="status">${tcEsc(TC_CLASSES.erro)}</p><button type="button" class="tc-usar" data-usar>${e.selecionada === TC_CLASSES.indice ? 'Classe selecionada' : 'Selecionar esta classe'}</button>
+    <p class="tc-nota">A escolha entra no próximo renascimento. Granada tática: H no teclado ou botão na tela.</p>`;
+}
+function tcAbrir() { TC_CLASSES.aberta = true; TC_CLASSES.erro = ''; TC_CLASSES.raiz.style.display = 'flex'; tcDesenhar(); }
+function tcFechar() { TC_CLASSES.aberta = false; TC_CLASSES.raiz.style.display = 'none'; }
+function tcMontarTela() {
+  if (TC_CLASSES.raiz) return;
+  tcCarregar();
+  const estilo = document.createElement('style'); estilo.textContent = `
+    #tcBotao{position:fixed;left:14px;bottom:60px;z-index:2147482999;font:700 14px system-ui;padding:9px 14px;border-radius:999px;border:1px solid #ffb02088;background:#0f1114e6;color:#fff;cursor:pointer}
+    #tcBotao:hover,#tcTatica:hover,#tcVantagemEscolha button:hover{background:#39432d;border-color:#ffb020}#tcTela{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:2147483002;background:#000b;color:#f1f2f4;font:14px/1.4 system-ui}
+    #tcTela .tc-corpo{box-sizing:border-box;width:min(900px,96vw);max-height:92vh;overflow:auto;padding:20px;background:#181b20;border:1px solid #454a53;border-top:3px solid #ffb020;border-radius:10px;box-shadow:0 10px 40px #000a}
+    #tcTela .tc-topo{display:flex;justify-content:space-between;align-items:center}#tcTela h2,#tcTela h3{margin:8px 0}#tcTela h3{font-size:14px;color:#ffd071}#tcTela button,#tcTela select,#tcTela input{font:inherit;color:#fff;background:#262b33;border:1px solid #49515b;border-radius:6px;padding:8px}
+    #tcTela button,#tcTela select{cursor:pointer}#tcTela button:hover,#tcTela select:hover{border-color:#ffb020;background:#343b45}#tcTela .escolhida{border-color:#ffb020;background:#564019}#tcTela .impedida{opacity:.55}#tcTela .tc-abas{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}#tcTela .tc-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
+    #tcTela .tc-item{text-align:left;min-height:55px}#tcTela small{display:block;color:#c3c8cf;font-size:11px}#tcTela .tc-colunas{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}#tcTela .tc-arma{display:flex;gap:8px;align-items:center}#tcTela .tc-pontos b{color:#ffbf3d}#tcTela .tc-erro{min-height:1.4em;color:#ff8585}#tcTela .tc-usar{background:#d68d14;color:#201404;font-weight:800}#tcTela .tc-nota{color:#b9bfc9}`;
+  document.head.appendChild(estilo);
+  const botao = document.createElement('button'); botao.id = 'tcBotao'; botao.type = 'button'; botao.textContent = 'Classes'; botao.onclick = tcAbrir;
+  const raiz = document.createElement('div'); raiz.id = 'tcTela'; raiz.innerHTML = '<div class="tc-corpo"></div>'; raiz.addEventListener('click', (ev) => {
+    if (ev.target === raiz) { tcFechar(); return; }
+    const b = ev.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-fechar')) return tcFechar();
+    if (!TC_CLASSES.dados) return;
+    if (b.hasAttribute('data-classe')) { TC_CLASSES.indice = +b.dataset.classe; TC_CLASSES.erro = ''; tcDesenhar(); }
+    else if (b.hasAttribute('data-usar')) { const anterior = TC_CLASSES.dados.selecionada; TC_CLASSES.dados.selecionada = TC_CLASSES.indice; if (!tcSalvar()) TC_CLASSES.dados.selecionada = anterior; tcDesenhar(); }
+    else if (b.dataset.campo) tcMudar((c) => tcAlternar(c, b.dataset.campo, b.dataset.id));
+    else if (b.dataset.equip) tcMudar((c) => { c[b.dataset.equip] = !c[b.dataset.equip]; });
+  });
+  raiz.addEventListener('change', (ev) => { if (ev.target.matches('[data-nome]')) { const nome = ev.target.value.replace(/[\u0000-\u001f<>]/g, '').trim(); tcMudar((c) => { c.nome = nome; }); } else if (ev.target.dataset.arma) { const campo = ev.target.dataset.arma, valor = ev.target.value || null; tcMudar((c) => { c[campo] = valor; }); } });
+  for (const tipo of ['keydown', 'keyup', 'keypress']) raiz.addEventListener(tipo, (ev) => { ev.stopPropagation(); if (tipo === 'keydown' && ev.key === 'Escape') tcFechar(); });
+  document.body.append(botao, raiz); TC_CLASSES.botao = botao; TC_CLASSES.raiz = raiz;
+  setInterval(() => { const menu = MATCH.state === 'menu', morto = (MATCH.state === 'playing' || MATCH.state === 'killcam') && PL.ent && !PL.ent.alive; botao.style.display = menu || morto ? '' : 'none'; if (!menu && !morto && TC_CLASSES.aberta) tcFechar(); }, 350);
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tcMontarTela); else tcMontarTela();
+
+/* Aplicação local da classe selecionada ao nascer. Os itens escolhidos no
+   menu ficam pendentes até a próxima chamada de giveLoadout. */
+const TC_JOGO = { vantagens: [], semArma: false, abates: 0, sacos: [], hud: null };
+function tcTemVantagem(id) { return TC_JOGO.vantagens.includes(id); }
+function tcVelSocorro(e) { return e === PL.ent && tcTemVantagem('socorrista') ? TIRO_CLASSES_CONFIG.vantagens.socorrista.velocidadeReanimar : 1; }
+function tcClasseSelecionada() {
+  try { const e = tcEstadoLer(localStorage.getItem(TIRO_CLASSES_CHAVE)); return e && e.classes[e.selecionada]; } catch (_) { return null; }
+}
+function tcEnviarVantagens() {
+  if (MATCH.online && MATCH.state === 'playing' && PL.ent.alive) netEvent({ k: 'tcPv', vantagens: TC_JOGO.vantagens.slice() }, PL.ent);
+}
+function tcSacosLimpar() { for (const s of TC_JOGO.sacos) scene.remove(s.obj); TC_JOGO.sacos = []; }
+function tcSacoCriar(v, granada) {
+  if (!TC_JOGO.geo) TC_JOGO.geo = new THREE.BoxGeometry(0.28, 0.12, 0.22);
+  if (!TC_JOGO.mat) TC_JOGO.mat = new THREE.MeshStandardMaterial({ color: 0x687c49, roughness: 0.8 });
+  const obj = new THREE.Mesh(TC_JOGO.geo, TC_JOGO.mat), p = v.pos.clone(); p.y = groundHeight(p.x, p.z, p.y + 1, 0.2) + 0.06; obj.position.copy(p); scene.add(obj);
+  TC_JOGO.sacos.push({ obj, granada, ate: MATCH.time + TIRO_CLASSES_CONFIG.vantagens.catador.duracaoPacote });
+}
+function tcSacosPasso() {
+  const cfg = TIRO_CLASSES_CONFIG.vantagens.catador;
+  for (let i = TC_JOGO.sacos.length - 1; i >= 0; i--) {
+    const s = TC_JOGO.sacos[i], perto = PL.ent.alive && PL.ent.pos.distanceTo(s.obj.position) < cfg.raioColeta;
+    if (MATCH.time >= s.ate || MATCH.state !== 'playing') { scene.remove(s.obj); TC_JOGO.sacos.splice(i, 1); continue; }
+    if (!perto || !tcTemVantagem('catador')) continue;
+    const w = armsW(PL.ent); if (!w) continue;
+    w.reserve += Math.min(Math.max(0, w.def.reserve - w.reserve), Math.max(1, Math.round(w.def.mag * cfg.municaoPentes)));
+    if (s.granada) PL.nades = Math.min(BR.on ? BR_GRANADA.max : NADE_COUNT, PL.nades + 1);
+    scene.remove(s.obj); TC_JOGO.sacos.splice(i, 1); hudMsg('Catador: munição recuperada', 'xp', 1.4);
+  }
+}
+const TC_ICONES = {
+    maosRapidas: '<path d="M4 12h7l3-6 2 1-1 4h5v5l-3 3H8l-4-3z"/>',
+    passosLeves: '<path d="M8 3c3 0 4 3 3 5l-2 3-4-2zM13 12l4-1 3 4c1 3-2 5-4 4l-5-3z"/>',
+    catador: '<path d="M5 8h14v12H5zM9 8V5h6v3M9 14h6M12 11v6"/>',
+    socorrista: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
+    olhoAguia: '<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    resistente: '<path d="M12 2 20 5v6c0 5-3 8-8 11-5-3-8-6-8-11V5zM8 12l3 3 5-6"/>',
+};
+function tcVantagensHud() {
+  if (!TC_JOGO.hud) {
+    const e = document.createElement('div'); e.id = 'tcVantagens'; e.style.cssText = 'position:fixed;right:18px;bottom:90px;z-index:25;display:flex;gap:5px;pointer-events:none';
+    document.body.appendChild(e); TC_JOGO.hud = e;
+  }
+  const ids = MATCH.state === 'playing' && PL.ent.alive ? TC_JOGO.vantagens : [];
+  const html = ids.map((id) => `<span title="${tcEsc(TIRO_CLASSES_CONFIG.vantagens[id].nome)}" style="width:26px;height:26px;display:inline-grid;place-items:center;border:1px solid #ffb020;border-radius:5px;background:#151a20cc"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#ffd071" stroke-width="1.6">${TC_ICONES[id]}</svg></span>`).join('');
+  if (TC_JOGO.hud.innerHTML !== html) TC_JOGO.hud.innerHTML = html;
+}
+{
+  let proxSync = 0;
+  const iniciar = startMatch;
+  startMatch = function (...args) { tcSacosLimpar(); TC_JOGO.vantagens = []; TC_JOGO.cura = null; TC_JOGO.semArma = false; TC_JOGO.abates = 0; proxSync = 0; return iniciar(...args); };
+  const original = giveLoadout;
+  giveLoadout = function () {
+    const resultado = original();
+    if (BR.on) return resultado;
+    const c = tcClasseSelecionada(); if (!c) return resultado;
+    const defs = [];
+    for (const [id, att] of [[c.principal, c.acessoriosPrincipal], [c.secundaria, c.acessoriosSecundaria]]) {
+      if (!id || !WEAPONS[id]) continue;
+      const salva = ARS.cfg[id], camo = salva && salva.c && CAMOS[salva.c] ? salva.c : null;
+      defs.push(weaponDef(id, att, camo));
+    }
+    TC_JOGO.semArma = !defs.length;
+    if (!defs.length) defs.push(Object.assign({}, WEAPONS.m9, { name: 'Faca', mag: 0, reserve: 0 }));
+    PL.ent.arms = makeArms(defs); PL.nades = c.letal ? TIRO_CLASSES_CONFIG.equipamentos.quantidadeLetal : 0; PL.nadeType = 'frag'; TC_JOGO.taticas = c.tatica ? TIRO_CLASSES_CONFIG.equipamentos.quantidadeTatica : 0; TC_JOGO.taticaAtiva = false;
+    TC_JOGO.vantagens = c.vantagens.slice();
+    vmEquip(defs[0]); VM.lowerTarget = TC_JOGO.semArma ? 1 : 0;
+    if (TC_JOGO.semArma) { PL.knifeOut = true; PL.knifeHold = 0; }
+    return resultado;
+  };
+  const guardar = knifeStow;
+  knifeStow = function (i) { if (TC_JOGO.semArma && !BR.on) return; return guardar(i); };
+  const recarregar = ctlStartReload;
+  ctlStartReload = function (e) {
+    const w = e.arms && armsW(e), d = w && w.def;
+    if (!d || e !== PL.ent || !tcTemVantagem('maosRapidas')) return recarregar(e);
+    const k = TIRO_CLASSES_CONFIG.vantagens.maosRapidas.velocidade, a = d.reload, b = d.reloadEmpty;
+    if (a) d.reload = a / k; if (b) d.reloadEmpty = b / k;
+    try { return recarregar(e); } finally { if (a) d.reload = a; if (b) d.reloadEmpty = b; }
+  };
+  const trocar = ctlSwitch;
+  ctlSwitch = function (e, i, outra) {
+    if (e !== PL.ent || !tcTemVantagem('maosRapidas')) return trocar(e, i, outra);
+    const k = TIRO_CLASSES_CONFIG.vantagens.maosRapidas.velocidade, dur = SWITCH.dur, ponto = SWITCH.swap;
+    SWITCH.dur = dur / k; SWITCH.swap = ponto / k;
+    try { return trocar(e, i, outra); } finally { SWITCH.dur = dur; SWITCH.swap = ponto; }
+  };
+  const armaPasso = ctlWeapon;
+  ctlWeapon = function (e, dt, agora) {
+    const rapido = e === PL.ent && tcTemVantagem('maosRapidas'), w = e.arms && armsW(e), d = w && w.def;
+    if (!rapido) return armaPasso(e, dt, agora);
+    const k = TIRO_CLASSES_CONFIG.vantagens.maosRapidas.velocidade, ponto = SWITCH.swap, shell = d && d.shellTime;
+    SWITCH.swap = ponto / k; if (shell) d.shellTime = shell / k;
+    try { return armaPasso(e, dt, agora); } finally { SWITCH.swap = ponto; if (shell) d.shellTime = shell; }
+  };
+  const deslocar = ctlMove;
+  ctlMove = function (e, dt) {
+    const w = e.arms && armsW(e), d = w && w.def;
+    if (e !== PL.ent || !d || !tcTemVantagem('olhoAguia') || !d.att || !d.att.some((id) => ATT[id] && ATT[id].slot === 'optic') && !d.scope) return deslocar(e, dt);
+    const antes = d.adsTime; d.adsTime = antes / TIRO_CLASSES_CONFIG.vantagens.olhoAguia.velocidadeMira;
+    try { return deslocar(e, dt); } finally { d.adsTime = antes; }
+  };
+  const dano = applyDamage;
+  applyDamage = function (v, ...args) {
+    const antes = [PL.vpP, PL.vpY, PL.vrollP], vida = v === PL.ent ? v.health : 0, resultado = dano(v, ...args);
+    if (v === PL.ent && v.health < vida && tcTemVantagem('resistente')) {
+      const k = TIRO_CLASSES_CONFIG.vantagens.resistente.balancoDano;
+      PL.vpP = antes[0] + (PL.vpP - antes[0]) * k; PL.vpY = antes[1] + (PL.vpY - antes[1]) * k; PL.vrollP = antes[2] + (PL.vrollP - antes[2]) * k;
+    }
+    return resultado;
+  };
+  const passo = sfxStep;
+  sfxStep = function (pos, ganho, superficie) {
+    const e = pos && entities.find((p) => p.isRemote && p.pos === pos), leve = pos ? e && (e.tcVantagens || []).includes('passosLeves') : tcTemVantagem('passosLeves');
+    if (leve) { const cfg = TIRO_CLASSES_CONFIG.vantagens.passosLeves; if (pos && pos.distanceTo(camera.position) > cfg.alcanceOriginal * cfg.alcance) return; ganho = (ganho == null ? 0.3 : ganho) * cfg.volume; }
+    return passo(pos, ganho, superficie);
+  };
+  const eventos = netEventIn;
+  netEventIn = function (e, ev) {
+    if (ev && ev.k === 'tcPv') { if (e && Array.isArray(ev.vantagens)) e.tcVantagens = [...new Set(ev.vantagens.filter((id) => tcTem(TIRO_CLASSES_CONFIG.vantagens, id)))].slice(0, 3); return; }
+    return eventos(e, ev);
+  };
+  const eliminar = killEnt;
+  killEnt = function (v, a, ...resto) {
+    const eraVivo = v && (v.alive || (v.isRemote && v.health > 0)), inimigo = eraVivo && v !== PL.ent && !allied(v, PL.ent);
+    const meuAbate = inimigo && a === PL.ent && tcTemVantagem('catador');
+    if (meuAbate) TC_JOGO.abates++;
+    const r = eliminar(v, a, ...resto);
+    if (inimigo && !v.alive) tcSacoCriar(v, meuAbate && TC_JOGO.abates % TIRO_CLASSES_CONFIG.vantagens.catador.abatesPorGranada === 0);
+    return r;
+  };
+  const playerPasso = updatePlayer;
+  updatePlayer = function (dt, agora) {
+    if (!tcTemVantagem('maosRapidas') || !PL.nadeState) return playerPasso(dt, agora);
+    const k = TIRO_CLASSES_CONFIG.vantagens.maosRapidas.velocidade, tempos = { ...NADE_ANIM };
+    for (const id in tempos) NADE_ANIM[id] = tempos[id] / k;
+    try { return playerPasso(dt, agora); } finally { Object.assign(NADE_ANIM, tempos); }
+  };
+  const hud = updateHud;
+  updateHud = function (...args) { const r = hud(...args); tcVantagensHud(); tcSacosPasso(); tcTaticaPasso(); tcLaserPasso(); if (MATCH.time >= proxSync) { proxSync = MATCH.time + TIRO_CLASSES_CONFIG.battleRoyale.intervaloRede; tcEnviarVantagens(); } return r; };
+}
+
+function tcTaticaUsar() {
+  if (BR.on || !PL.ent.alive || PL.nadeState || !TC_JOGO.taticas) return;
+  const anterior = { nades: PL.nades, tipo: PL.nadeType };
+  PL.nades = TC_JOGO.taticas; PL.nadeType = 'flash'; cookNade();
+  if (!PL.nadeState) { PL.nades = anterior.nades; PL.nadeType = anterior.tipo; return; }
+  TC_JOGO.taticaAtiva = true; TC_JOGO.letalAnterior = anterior; releaseNade();
+}
+function tcTaticaPasso() {
+  if (TC_JOGO.taticaAtiva && !PL.nadeState) { TC_JOGO.taticas = PL.nades; PL.nades = TC_JOGO.letalAnterior.nades; PL.nadeType = TC_JOGO.letalAnterior.tipo; TC_JOGO.taticaAtiva = false; }
+  if (!TC_JOGO.btTatica) {
+    const b = document.createElement('button'); b.id = 'tcTatica'; b.type = 'button'; b.textContent = 'Tática'; b.style.cssText = 'position:fixed;right:13px;bottom:160px;z-index:26;padding:10px;border:1px solid #ffd071;border-radius:8px;background:#222b;color:white;display:none';
+    b.addEventListener('pointerdown', (ev) => { ev.preventDefault(); ev.stopPropagation(); tcTaticaUsar(); }); document.body.appendChild(b); TC_JOGO.btTatica = b;
+  }
+  TC_JOGO.btTatica.style.display = !BR.on && MATCH.state === 'playing' && PL.ent.alive && inputMode() === 'touch' && TC_JOGO.taticas ? '' : 'none';
+}
+addEventListener('keydown', (ev) => { if (ev.code === 'KeyH' && !ev.repeat && MATCH.state === 'playing' && pointerActive() && !CHAT.open && !BR.on) { ev.preventDefault(); tcTaticaUsar(); } });
+
+// Cura do BR leva um tempo curto; dano ou disparo interrompe o uso.
+{
+  const usar = brTatUsa;
+  brTatUsa = function (tipo) {
+    if (tipo !== 'cura') return usar(tipo);
+    const e = PL.ent, b = e.brBolsa;
+    if (!brTatPode() || BR_MOTO.meu || !b || !b.cura || TC_JOGO.cura || e.health >= BR_CAIXAS.cura.max) return;
+    const c = TIRO_CLASSES_CONFIG.vantagens.socorrista, vel = tcTemVantagem('socorrista') ? c.velocidadeCura : 1;
+    TC_JOGO.cura = { fim: MATCH.time + c.duracaoCura / vel, dano: PL.lastDmgT, tiro: e.lastShotT };
+    hudMsg('Usando cura…', 'neutral', c.duracaoCura / vel);
+  };
+  const passo = brUpdate;
+  brUpdate = function (dt) {
+    const r = passo(dt), c = TC_JOGO.cura;
+    if (c && (!brTatPode() || BR_MOTO.meu || PL.lastDmgT !== c.dano || PL.ent.lastShotT !== c.tiro)) { TC_JOGO.cura = null; hudMsg('Cura interrompida', 'neutral', 1.5); }
+    else if (c && MATCH.time >= c.fim) { TC_JOGO.cura = null; usar('cura'); }
+    return r;
+  };
+}
+
+/* Vantagens incomuns do BR: o anfitrião autoriza a retirada e anuncia a troca. */
+const TC_BR = { itens: [], geo: null, material: null, ui: null, selecao: null, proximo: 0, pedido: false };
+function tcBrCria(id, perk, x, y, z) {
+  if (!tcTem(TIRO_CLASSES_CONFIG.vantagens, perk) || TC_BR.itens.some((p) => p.id === id)) return;
+  if (!TC_BR.geo) TC_BR.geo = new THREE.BoxGeometry(0.25, 0.1, 0.25);
+  if (!TC_BR.material) TC_BR.material = new THREE.MeshStandardMaterial({ color: 0x3eae6d, emissive: 0x11652f, emissiveIntensity: 0.2, roughness: 0.6 });
+  const malha = new THREE.Mesh(TC_BR.geo, TC_BR.material); malha.position.set(x, y + 0.05, z); scene.add(malha);
+  TC_BR.itens.push({ id, perk, x, y, z, malha });
+}
+function tcBrRemove(item) { if (!item) return; scene.remove(item.malha); const i = TC_BR.itens.indexOf(item); if (i >= 0) TC_BR.itens.splice(i, 1); }
+function tcBrPerto() {
+  if (!BR.on || MATCH.state !== 'playing' || !PL.ent.alive || PL.ent.brCaido || PL.ent.brQueda || PL.ent.brAviao || BR_MOTO.meu || KS.mode || PILOT.d || MECHA_P.me) return null;
+  let melhor = null, raio = TIRO_CLASSES_CONFIG.battleRoyale.raioUso;
+  for (const item of TC_BR.itens) { const d = hyp(PL.ent.pos.x - item.x, PL.ent.pos.z - item.z); if (d < raio && Math.abs(PL.ent.pos.y - item.y) < 1.3) { melhor = item; raio = d; } }
+  return melhor;
+}
+function tcBrUI() {
+  if (TC_BR.ui) return TC_BR.ui;
+  const el = document.createElement('div'); el.id = 'tcVantagemEscolha'; el.style.cssText = 'position:fixed;right:12px;top:18%;z-index:41;display:none;width:190px;max-width:40vw;padding:9px;background:#14241bed;border:1px solid #55c780;border-radius:6px;color:#fff;font:12px/1.35 system-ui';
+  document.body.appendChild(el); return TC_BR.ui = el;
+}
+function tcBrMostrar() {
+  const el = tcBrUI(), item = tcBrPerto();
+  if (!item || brCaidoPerto() || mechaNear()) { el.style.display = 'none'; TC_BR.selecao = null; return; }
+  const v = TIRO_CLASSES_CONFIG.vantagens[item.perk], tem = TC_JOGO.vantagens.includes(item.perk);
+  let html = `<svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="#8affb4" stroke-width="1.6">${TC_ICONES[item.perk]}</svg><small>Vantagem · incomum</small><br><b>${tcEsc(v.nome)}</b><div>${tcEsc(v.descricao)}</div>`;
+  if (tem) html += '<small>Você já possui esta vantagem.</small>';
+  else if (TC_BR.selecao === item.id) {
+    html += '<p>Qual vantagem você quer trocar?</p>' + TC_JOGO.vantagens.map((id, i) => `<button type="button" data-trocar="${i}" style="margin:2px;padding:6px;border-radius:4px;cursor:pointer">${i + 1}: ${tcEsc(TIRO_CLASSES_CONFIG.vantagens[id].nome)}</button>`).join('');
+  } else html += `<small>${inputMode() === 'touch' ? 'Toque em usar' : 'E: equipar vantagem'}</small>`;
+  if (el.innerHTML !== html) el.innerHTML = html;
+  el.style.display = '';
+}
+function tcBrAplicar(ev) {
+  const item = TC_BR.itens.find((p) => p.id === ev.id); if (!item || item.perk !== ev.perk) return;
+  const local = ev.to === (MATCH.online ? NET.me : 'local');
+  if (local) {
+    if (ev.remover) TC_JOGO.vantagens = TC_JOGO.vantagens.filter((id) => id !== ev.remover);
+    if (!TC_JOGO.vantagens.includes(ev.perk)) TC_JOGO.vantagens.push(ev.perk);
+    TC_BR.pedido = false; TC_BR.selecao = null; hudMsg(TIRO_CLASSES_CONFIG.vantagens[ev.perk].nome + ' equipada', 'xp', 2); sfxMech('pickup');
+  }
+  tcBrRemove(item);
+  if (ev.remover && ev.drop) tcBrCria(ev.drop, ev.remover, ev.x, ev.y, ev.z);
+}
+function tcBrConceder(e, id, remover) {
+  const item = TC_BR.itens.find((p) => p.id === id);
+  if (!brMotoHost() || !item || !e || !e.alive || e.brCaido || e.brQueda || hyp(e.pos.x - item.x, e.pos.z - item.z) > 2.6 || Math.abs(e.pos.y - item.y) > 2) return;
+  const ativas = e === PL.ent ? TC_JOGO.vantagens : (e.tcVantagens || []), limite = TIRO_CLASSES_CONFIG.battleRoyale.maxVantagens;
+  if (ativas.includes(item.perk) || (ativas.length >= limite && !ativas.includes(remover)) || (remover && !ativas.includes(remover))) return;
+  if (e !== PL.ent) { e.tcVantagens = ativas.filter((v) => v !== remover).concat(item.perk); }
+  const ev = { k: 'tcpPego', id, perk: item.perk, to: MATCH.online ? netIdOf(e) : 'local', remover: remover || '', drop: remover ? 'd' + (++TC_BR.proximo) : '', x: item.x, y: item.y, z: item.z };
+  tcBrAplicar(ev); if (MATCH.online) netEvent(ev, PL.ent);
+}
+function tcBrPedir(item, remover) {
+  if (!item || TC_BR.pedido) return;
+  TC_BR.pedido = true;
+  if (brMotoHost()) { tcBrConceder(PL.ent, item.id, remover); TC_BR.pedido = false; }
+  else { netEvent({ k: 'tcpPedir', id: item.id, remover: remover || '' }, PL.ent); setTimeout(() => { TC_BR.pedido = false; }, 2000); }
+}
+function tcBrUsar(item) {
+  if (!item) return false;
+  if (TC_JOGO.vantagens.includes(item.perk)) { hudMsg('Você já possui esta vantagem', 'neutral', 2); return true; }
+  if (TC_JOGO.vantagens.length >= TIRO_CLASSES_CONFIG.battleRoyale.maxVantagens) { TC_BR.selecao = item.id; tcBrMostrar(); return true; }
+  tcBrPedir(item, ''); return true;
+}
+{
+  const colocar = brPecasPoe;
+  brPecasPoe = function (rnd, pts) {
+    colocar(rnd, pts); TC_JOGO.vantagens = []; TC_BR.proximo = 0;
+    const ids = Object.keys(TIRO_CLASSES_CONFIG.vantagens);
+    for (let i = 0; i < pts.length; i++) {
+      if (rnd() >= TIRO_CLASSES_CONFIG.battleRoyale.chanceVantagem) continue;
+      const [x, py, z] = pts[i], px = x + 1, pz = z + 1, y = groundHeight(px, pz, py + 1, 0.2);
+      if (y > py - 3) tcBrCria('p' + i, ids[Math.floor(rnd() * ids.length)], px, y, pz);
+    }
+  };
+  const limpar = brLimpa;
+  brLimpa = function () { for (const item of TC_BR.itens.slice()) tcBrRemove(item); TC_BR.selecao = null; TC_BR.pedido = false; TC_JOGO.vantagens = []; return limpar(); };
+  const usar = mechaUse;
+  mechaUse = function () { const p = tcBrPerto(); if (p && !brCaidoPerto() && !mechaNear() && tcBrUsar(p)) return true; return usar(); };
+  const passo = brUpdate;
+  brUpdate = function (dt) { const r = passo(dt); if (BR.on && MATCH.state === 'playing') tcBrMostrar(); else if (TC_BR.ui) TC_BR.ui.style.display = 'none'; return r; };
+  const toque = touchTick;
+  touchTick = function () { toque(); if (TC.root && !TC.edit && tcBrPerto()) { TC.el.pick.classList.remove('gone'); touchPickIcon(false); TC.el.pick.setAttribute('aria-label', 'Equipar vantagem'); } };
+  const rede = netEventIn;
+  netEventIn = function (e, ev) {
+    if (!BR.on || !ev || (ev.k !== 'tcpPedir' && ev.k !== 'tcpPego')) return rede(e, ev);
+    if (ev.k === 'tcpPedir') { if (brMotoHost() && typeof ev.id === 'string') tcBrConceder(e, ev.id, ev.remover); return; }
+    if (!brMotoHost() && e && netIdOf(e) === NET.hostId) tcBrAplicar(ev);
+  };
+  document.addEventListener('keydown', (ev) => {
+    if (!TC_BR.selecao || !['Digit1', 'Digit2', 'Escape'].includes(ev.code)) return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    if (ev.code === 'Escape') { TC_BR.selecao = null; return; }
+    const item = tcBrPerto(), id = TC_JOGO.vantagens[+ev.code.slice(-1) - 1]; if (item && id) tcBrPedir(item, id);
+  }, true);
+  document.addEventListener('click', (ev) => {
+    const b = ev.target.closest && ev.target.closest('#tcVantagemEscolha [data-trocar]');
+    if (!b || !TC_BR.selecao) return; const item = tcBrPerto(), id = TC_JOGO.vantagens[+b.dataset.trocar]; if (item && id) tcBrPedir(item, id);
+  });
 }
 
 if(!window.WebGLRenderingContext)$('loadMsg').textContent=_t('WebGL est indisponible sur ce navigateur.');else if(!pwaGate(boot))boot();

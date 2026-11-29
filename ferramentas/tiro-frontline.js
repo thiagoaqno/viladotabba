@@ -501,6 +501,26 @@ if (IATE_ATIVO) {
   h = troca(h, "if(!window.WebGLRenderingContext)", () => tatica + "\nif(!window.WebGLRenderingContext)", { todas: false, nome: "battle royale: tática e saque" });
   const acessorios = fs.readFileSync(path.join(__dirname, "tiro-br-acessorios.js"), "utf8");
   h = troca(h, "if(!window.WebGLRenderingContext)", () => acessorios + "\nif(!window.WebGLRenderingContext)", { todas: false, nome: "battle royale: escolher acessórios" });
+
+}
+
+h = troca(h, "const k=PL.holding?0.08:1,t=now;", "const k=(PL.holding?0.08:1)*(tcTemVantagem('olhoAguia')?TIRO_CLASSES_CONFIG.vantagens.olhoAguia.balanco:1),t=now;", { nome: "vantagem olho de águia: balanço" });
+h = troca(h, "const shot=now-o.lastShotT<1.4,", "const shot=now-o.lastShotT<1.4&&!(o.weapon&&o.weapon.silent),", { nome: "supressor: disparo fora do radar" });
+h = troca(h, "(~[a-z.]{0,80}){0,2}", "(~[a-z0-9.]{0,80}){0,2}", { nome: "acessórios com números na rede" });
+// Em limites acima de 60 FPS, a resolução dinâmica também considera a meta
+// escolhida e a frequência real da tela, somente com o tempo da GPU medido.
+// A média distingue um atraso persistente dos quadros pulados pelo limite.
+h = troca(h, "const w=DYN.win.sort((a,b)=>a-b),med=w[15],p90=w[27];DYN.win.length=0;", "const w=DYN.win.sort((a,b)=>a-b),med=w[15],p90=w[27],tcMedia=w.reduce((a,b)=>a+b,0)/w.length;DYN.win.length=0;", { nome: "resolução dinâmica: média dos quadros" });
+h = troca(h, "const slow=med>budget*1.12||p90>budget*1.6||gpuHot;const gpuBound=DYN.gpu?DYN.gpu>budget*0.8&&DYN.gpu>med*0.55:DYN.cpu<med*0.7;", "const tcAlvo=!Settings.eco&&+Settings.fpsMax>60?Math.max(capMs(),VSYNC.ms||0):0,tcLento=!!(tcAlvo&&DYN.gpu&&DYN.gpu>tcAlvo*0.85&&tcMedia>tcAlvo*1.08);const slow=med>budget*1.12||p90>budget*1.6||gpuHot||tcLento;const gpuBound=tcLento||(DYN.gpu?DYN.gpu>budget*0.8&&DYN.gpu>med*0.55:DYN.cpu<med*0.7);", { nome: "resolução dinâmica: meta acima de 60 FPS" });
+h = troca(h, "const roomy=onTime&&(!DYN.gpu||DYN.gpu<budget*0.6);", "const roomy=onTime&&(!DYN.gpu||DYN.gpu<budget*0.6)&&(!tcAlvo||!DYN.gpu||DYN.gpu<tcAlvo*0.65);", { nome: "resolução dinâmica: margem para subir" });
+// Regras de classes: a configuração e as validações compartilham o escopo do jogo.
+{
+  const dir = path.join(__dirname, "tiro-classes");
+  const classes = ["config.js", "regras.js", "armas.js", "acessorios.js", "interface.js", "jogo.js", "br-vantagens.js"].map((f) => fs.readFileSync(path.join(dir, f), "utf8")).join("\n");
+  h = troca(h, "if(!window.WebGLRenderingContext)", () => classes + "\nif(!window.WebGLRenderingContext)", { todas: false, nome: "regras das classes" });
+}
+
+{
   // as animações de placa e seringa (2026-11-28)
   const brAnim = fs.readFileSync(path.join(__dirname, "tiro-br-anim.js"), "utf8");
   h = troca(h, "if(!window.WebGLRenderingContext)", () => brAnim + "\nif(!window.WebGLRenderingContext)", { todas: false, nome: "battle royale: animações de placa e seringa" });
@@ -509,14 +529,9 @@ if (IATE_ATIVO) {
   h = troca(h, "if(!window.WebGLRenderingContext)", () => brHud + "\nif(!window.WebGLRenderingContext)", { todas: false, nome: "battle royale: HUD" });
 }
 
-h = troca(h, "const k=PL.holding?0.08:1,t=now;", "const k=(PL.holding?0.08:1)*(tcTemVantagem('olhoAguia')?TIRO_CLASSES_CONFIG.vantagens.olhoAguia.balanco:1),t=now;", { nome: "vantagem olho de águia: balanço" });
-h = troca(h, "const shot=now-o.lastShotT<1.4,", "const shot=now-o.lastShotT<1.4&&!(o.weapon&&o.weapon.silent),", { nome: "supressor: disparo fora do radar" });
-h = troca(h, "(~[a-z.]{0,80}){0,2}", "(~[a-z0-9.]{0,80}){0,2}", { nome: "acessórios com números na rede" });
-// Regras de classes: a configuração e as validações compartilham o escopo do jogo.
 {
-  const dir = path.join(__dirname, "tiro-classes");
-  const classes = ["config.js", "regras.js", "armas.js", "acessorios.js", "interface.js", "jogo.js", "br-vantagens.js"].map((f) => fs.readFileSync(path.join(dir, f), "utf8")).join("\n");
-  h = troca(h, "if(!window.WebGLRenderingContext)", () => classes + "\nif(!window.WebGLRenderingContext)", { todas: false, nome: "regras das classes" });
+  const otimizacao = fs.readFileSync(path.join(__dirname, "tiro-desempenho.js"), "utf8");
+  h = troca(h, "if(!window.WebGLRenderingContext)", () => otimizacao + "\nif(!window.WebGLRenderingContext)", { todas: false, nome: "desempenho do tecido" });
 }
 
 // o perfil da Vila (servidor/jogos/tiro-perfil.js): roda antes do jogo, para o progresso do servidor já estar no navegador

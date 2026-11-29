@@ -45,9 +45,9 @@
     if (c.A.stock === 'nostock' && b && b.length === 3) rb(c.g, c.M.dark, b[0], b[1], b[2] - 0.012, 0.045, 0.07, 0.024, 0.003);
   };
 }
-const TC_LASER = { linhas: new Map(), material: null, origem: new V3(), direcao: new V3() };
+const TC_LASER = { linhas: new Map(), visiveis: new Set(), material: null, origem: new V3(), direcao: new V3() };
 function tcLaserPasso() {
-  const visiveis = new Set();
+  const visiveis = TC_LASER.visiveis; visiveis.clear();
   for (const e of entities) {
     if (e === PL.ent || !e.alive || !e.weapon || !e.weapon.laser || !e.model || !e.model.gun) continue;
     let linha = TC_LASER.linhas.get(e);

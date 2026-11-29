@@ -122,7 +122,7 @@ function brTatAreas() {
   const grupos = new Map();
   for (const p of pontos) { const chave = Math.floor(p[0] / 25) + ',' + Math.floor(p[2] / 25); if (!grupos.has(chave)) grupos.set(chave, []); grupos.get(chave).push(p); }
   const candidatos = [...grupos.values()].filter((g) => g.length >= 2).sort((a, b) => b.length - a.length);
-  const seed = MATCH.online ? brHash(String(netCodeNow() || '') + '|' + CURMAP.id) : (Math.random() * 4294967296) >>> 0, rnd = brRng(seed ^ 0x1a72b239);
+  const rnd = brRng(BR.lootSeed ^ 0x1a72b239);
   for (const g of candidatos) {
     const p = g[Math.floor(rnd() * g.length)];
     if (BR_TAT.areas.some((a) => hyp(a.x - p[0], a.z - p[2]) < 35)) continue;

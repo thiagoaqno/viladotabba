@@ -3,7 +3,14 @@
 const TC_JOGO = { vantagens: [], semArma: false, abates: 0, sacos: [], hud: null };
 function tcTemVantagem(id) { return TC_JOGO.vantagens.includes(id); }
 function tcVelSocorro(e) { return e === PL.ent && tcTemVantagem('socorrista') ? TIRO_CLASSES_CONFIG.vantagens.socorrista.velocidadeReanimar : 1; }
+// (2026-11-28, o Thiago: "escolho outra arma e nasço só com a M4") a classe daqui só vale se a última escolha foi feita
+// aqui (Selecionar esta classe). Escolher na tela de classe do jogo (Deploy/Equipar agora) volta para a classe do jogo.
+const TC_FONTE = 'tiro_classes_fonte';
+function tcFonte() { try { return localStorage.getItem(TC_FONTE) || 'nativa'; } catch (_) { return 'nativa'; } }
+function tcFonteMarca(f) { try { localStorage.setItem(TC_FONTE, f); } catch (_) { /* sem armazenamento: fica a do jogo */ } }
+document.addEventListener('click', (ev) => { const b = ev.target && ev.target.closest && ev.target.closest('#depGo,#pmClassOk'); if (b) tcFonteMarca('nativa'); }, true);
 function tcClasseSelecionada() {
+  if (tcFonte() !== 'codex') return null;
   try { const e = tcEstadoLer(localStorage.getItem(TIRO_CLASSES_CHAVE)); return e && e.classes[e.selecionada]; } catch (_) { return null; }
 }
 function tcEnviarVantagens() {

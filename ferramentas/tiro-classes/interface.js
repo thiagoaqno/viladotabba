@@ -54,8 +54,8 @@ function tcDesenhar() {
     <h3>Vantagens</h3><div class="tc-grade">${tcLista('vantagens', TIRO_CLASSES_CONFIG.vantagens)}</div>
     <h3>Curingas</h3><div class="tc-grade">${tcLista('curingas', TIRO_CLASSES_CONFIG.curingas)}</div>
     <h3>Equipamentos</h3><div class="tc-grade"><button type="button" data-equip="letal" class="tc-item${c.letal ? ' escolhida' : ''}">Granada letal <small>1 ponto</small></button><button type="button" data-equip="tatica" class="tc-item${c.tatica ? ' escolhida' : ''}">Granada tática <small>1 ponto</small></button></div>
-    <p class="tc-erro" role="status">${tcEsc(TC_CLASSES.erro)}</p><button type="button" class="tc-usar" data-usar>${e.selecionada === TC_CLASSES.indice ? 'Classe selecionada' : 'Selecionar esta classe'}</button>
-    <p class="tc-nota">A escolha entra no próximo renascimento. Granada tática: H no teclado ou botão na tela.</p>`;
+    <p class="tc-erro" role="status">${tcEsc(TC_CLASSES.erro)}</p><button type="button" class="tc-usar" data-usar>${e.selecionada === TC_CLASSES.indice && tcFonte() === 'codex' ? 'Classe selecionada' : 'Selecionar esta classe'}</button>
+    <p class="tc-nota">A escolha entra no próximo renascimento. Escolher uma classe na tela do jogo (Entrar em campo / Equipar agora) volta para aquela classe. Granada tática: H no teclado ou botão na tela.</p>`;
 }
 function tcAbrir() { TC_CLASSES.aberta = true; TC_CLASSES.erro = ''; TC_CLASSES.raiz.style.display = 'flex'; tcDesenhar(); }
 function tcFechar() { TC_CLASSES.aberta = false; TC_CLASSES.raiz.style.display = 'none'; }
@@ -77,7 +77,7 @@ function tcMontarTela() {
     if (b.hasAttribute('data-fechar')) return tcFechar();
     if (!TC_CLASSES.dados) return;
     if (b.hasAttribute('data-classe')) { TC_CLASSES.indice = +b.dataset.classe; TC_CLASSES.erro = ''; tcDesenhar(); }
-    else if (b.hasAttribute('data-usar')) { const anterior = TC_CLASSES.dados.selecionada; TC_CLASSES.dados.selecionada = TC_CLASSES.indice; if (!tcSalvar()) TC_CLASSES.dados.selecionada = anterior; tcDesenhar(); }
+    else if (b.hasAttribute('data-usar')) { const anterior = TC_CLASSES.dados.selecionada; TC_CLASSES.dados.selecionada = TC_CLASSES.indice; if (!tcSalvar()) TC_CLASSES.dados.selecionada = anterior; else tcFonteMarca('codex'); tcDesenhar(); }
     else if (b.dataset.campo) tcMudar((c) => tcAlternar(c, b.dataset.campo, b.dataset.id));
     else if (b.dataset.equip) tcMudar((c) => { c[b.dataset.equip] = !c[b.dataset.equip]; });
   });

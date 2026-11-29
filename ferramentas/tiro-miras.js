@@ -114,7 +114,50 @@ function miraHibrida(c, spec) {
 for (const [id, m] of Object.entries(MIRAS_NOVAS)) {
   ATT_BUILD[id] = m.tipo === 'reflex' ? (c) => miraCompacta(c, m)
     : m.tipo === 'hibrida' ? (c) => miraHibrida(c, m)
-      : (c) => { if (c.info.kind !== 'sniper' && c.info.mount.optic) ATT_BUILD.acog(c); };
+      : (c) => { if (c.info.kind !== 'sniper' && c.info.mount.optic) miraLuneta(c, m); };
+}
+
+/* Luneta de tubo (2026-11-28, o Thiago: "as miras com ícone feio"): antes toda luneta era a mesma ACOG; agora cada uma é
+   uma luneta de verdade, com o tamanho pelo zoom: base no trilho com dois anéis, tubo de 1", campânula da frente com a
+   lente, ocular com borracha atrás e as torres de ajuste em cima e do lado. As térmicas são uma caixa com tela atrás.
+   Ao mirar, a tela de luneta cobre tudo (d.scope), então o modelo só precisa alinhar a altura do olho. */
+const MIRA_LENTE = {};
+function miraLuneta(c, spec) {
+  const { g, M, info } = c, o = info.mount.optic; if (!o) return;
+  const p = o.slide || g, S = M.sight || M.dark, K = M.rubber, zm = spec.zoom || 6, sx2 = [-1, 1];
+  const L = Math.min(0.2, 0.12 + zm * 0.007), r = 0.0127, R = Math.min(0.026, 0.017 + zm * 0.0009), h = 0.024 + (R - r) * 0.6;
+  const yT = o.y + h, z0 = o.z;
+  const lente = MIRA_LENTE[spec.termica ? 't' : 'n'] || (MIRA_LENTE[spec.termica ? 't' : 'n'] = new THREE.MeshStandardMaterial({ color: spec.termica ? 0x3a1608 : 0x1b3550, roughness: 0.05, metalness: 0.9, envMapIntensity: 1.6 }));
+  // base e anéis
+  rb(p, M.dark, 0, o.y + 0.004, z0, 0.026, 0.008, L * 0.62, 0.002);
+  for (const dz of [-L * 0.24, L * 0.24]) {
+    rb(p, M.dark, 0, (o.y + 0.008 + yT - r) / 2, z0 + dz, 0.012, yT - r - o.y - 0.008 + 0.002, 0.012, 0.002);
+    part(p, G_TOR, M.dark, 0, yT, z0 + dz, r + 0.0018, r + 0.0018, 0.6, 0, 0, 0);
+    for (const sx of sx2) cy(p, M.metal, sx * 0.0072, o.y + 0.008, z0 + dz, 0.0024, 0.003, 0, 0, Math.PI / 2);
+  }
+  if (spec.termica) {
+    // térmica: caixa com aletas, lente grande na frente e tela/ocular atrás
+    rb(p, S, 0, yT, z0, 0.042, 0.044, L * 0.9, 0.006);
+    for (let k = 0; k < 5; k++) rb(p, M.dark, 0, yT + 0.0225, z0 - L * 0.3 + k * L * 0.12, 0.034, 0.002, 0.006, 0.001);
+    cz(p, S, 0, yT, z0 - L * 0.45 - 0.012, R + 0.004, 0.024); cz(p, lente, 0, yT, z0 - L * 0.45 - 0.0245, R, 0.002);
+    cz(p, K, 0, yT, z0 + L * 0.45 + 0.012, 0.016, 0.024);
+    for (const sx of sx2) cy(p, M.dark, sx * 0.022, yT + 0.008, z0 + L * 0.1, 0.006, 0.004, 0, 0, Math.PI / 2);
+  } else {
+    cz(p, S, 0, yT, z0, r, L * 0.5, new THREE.CylinderGeometry(1, 1, 1, 24));
+    cone(p, S, 0, yT, z0 - L * 0.25 - 0.02, R, r, 0.04, 28);
+    cz(p, S, 0, yT, z0 - L * 0.25 - 0.04 - L * 0.09, R, L * 0.18, new THREE.CylinderGeometry(1, 1, 1, 28));
+    cz(p, lente, 0, yT, z0 - L * 0.25 - 0.04 - L * 0.18 - 0.0012, R - 0.0018, 0.0016);
+    cz(p, M.dark, 0, yT, z0 - L * 0.25 - 0.04 - L * 0.18 + 0.004, R + 0.0008, 0.004);
+    cone(p, S, 0, yT, z0 + L * 0.25 + 0.012, r, 0.0165, 0.024, 24);
+    cz(p, S, 0, yT, z0 + L * 0.25 + 0.024 + 0.018, 0.0165, 0.036, new THREE.CylinderGeometry(1, 1, 1, 24));
+    cz(p, K, 0, yT, z0 + L * 0.25 + 0.064, 0.0172, 0.01);
+    // torres: elevação em cima, deriva à direita, paralaxe à esquerda (só nas maiores)
+    part(p, G_CYL, M.dark, 0, yT + r + 0.004, z0, 0.0085, 0.008, 0.0085); part(p, G_CYL, M.metal, 0, yT + r + 0.0095, z0, 0.0092, 0.004, 0.0092);
+    cy(p, M.dark, r + 0.004, yT, z0, 0.0085, 0.008, 0, 0, Math.PI / 2); cy(p, M.metal, r + 0.0095, yT, z0, 0.0092, 0.004, 0, 0, Math.PI / 2);
+    if (zm >= 8) cy(p, M.dark, -(r + 0.004), yT, z0, 0.0075, 0.008, 0, 0, Math.PI / 2);
+    if (spec.zoom2) cz(p, M.metal, 0, yT, z0 + L * 0.25 + 0.03, 0.0172, 0.006); // anel do zoom variável
+  }
+  info.sightY = yT;
 }
 
 function miraNovaAtual(def) {

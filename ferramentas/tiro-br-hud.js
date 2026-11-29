@@ -24,6 +24,44 @@ const BRH_ARMA = { // silhuetas (viewBox 0 0 64 20), uma por tipo de arma
   faca: 'M14 9h20l14-3 8 2-8 4H34v1H14z',
 };
 function brhSvgArma(cat) { return `<svg viewBox="0 0 64 20" aria-hidden="true"><path d="${BRH_ARMA[cat] || BRH_ARMA.ar}"/></svg>`; }
+/* Silhuetas de verdade (2026-11-28, o Thiago: "ícone meio feio"): cada arma é fotografada de lado uma vez, no menu, com o
+   mesmo estúdio das fotos da oficina, mas com o fundo transparente; o que é arma vira branco. Enquanto a foto não existe,
+   fica o desenho simples acima. */
+const BRH_SIL = { img: {}, fila: null, rt: null, px: null, cv: null, w: 360, h: 112 };
+function brhSilFaz(id) {
+  const r = renderer, W = BRH_SIL.w, H = BRH_SIL.h, S = vwScene(), live = VW.model && VW.model.visible ? VW.model : null;
+  const { info, size } = vwModel(id);
+  if (live) live.visible = false; S.scene.add(info.group);
+  const keep = { rt: r.getRenderTarget(), cc: r.getClearColor(new THREE.Color()).clone(), ca: r.getClearAlpha(), tm: r.toneMapping };
+  try {
+    S.cam.aspect = W / H; S.cam.updateProjectionMatrix();
+    vwCamPlace(S.cam, 0, 0, vwFit(size, W / H, 1.04), new V3()); vwFrame(S.cam, vwScreenBox(info.group, S.cam), 0.97);
+    if (!BRH_SIL.rt) { BRH_SIL.rt = new THREE.WebGLRenderTarget(W, H); BRH_SIL.px = new Uint8Array(W * H * 4); }
+    r.setRenderTarget(BRH_SIL.rt); r.setClearColor(0x000000, 0); r.clear(); r.render(S.scene, S.cam);
+    r.readRenderTargetPixels(BRH_SIL.rt, 0, 0, W, H, BRH_SIL.px);
+  } finally { r.setRenderTarget(keep.rt); r.setClearColor(keep.cc, keep.ca); r.toneMapping = keep.tm; S.scene.remove(info.group); if (live) live.visible = true; }
+  if (!BRH_SIL.cv) { BRH_SIL.cv = document.createElement('canvas'); BRH_SIL.cv.width = W; BRH_SIL.cv.height = H; }
+  const g = BRH_SIL.cv.getContext('2d'), im = g.createImageData(W, H), P = BRH_SIL.px;
+  let algum = false;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const a = P[((H - 1 - y) * W + x) * 4 + 3], k = (y * W + x) * 4;
+    if (a > 8) { im.data[k] = im.data[k + 1] = im.data[k + 2] = 255; im.data[k + 3] = Math.min(255, a * 1.4); algum = true; }
+  }
+  if (!algum) return null; // o fundo não veio transparente: fica o desenho simples
+  g.putImageData(im, 0, 0); return BRH_SIL.cv.toDataURL('image/png');
+}
+function brhSilPasso() {
+  if (!BRH_SIL.fila) BRH_SIL.fila = Object.keys(WEAPONS).filter((id) => GUN_MODELS[id]);
+  if (!BRH_SIL.fila.length) return;
+  try { if (typeof thumbsAllowed === 'function' && !thumbsAllowed()) return; } catch (_) { return; }
+  const id = BRH_SIL.fila.shift();
+  try { const url = brhSilFaz(id); if (url) BRH_SIL.img[id] = url; } catch (_) { /* fica o desenho */ }
+}
+setInterval(brhSilPasso, 350);
+function brhIconeArma(def, cat) {
+  const id = def && (def.model || (def.base && def.base.id) || def.id), url = id && BRH_SIL.img[id];
+  return url ? `<img src="${url}" alt="" draggable="false">` : brhSvgArma(cat);
+}
 function brhCatDe(def) {
   if (!def) return 'ar';
   if (def.id === 'muralha' || (def.base && def.base.id === 'muralha')) return 'lmg'; // a M249
@@ -66,6 +104,7 @@ function brhCss() {
 #hud.hn .kf.me span.ally,#hud.hn .kf.me span.enemy{font-weight:800}
 #hud.hn .kf i{display:flex;align-items:center;gap:6px;color:#fff}
 #hud.hn .kf i svg{width:44px;height:14px;fill:#fff;filter:drop-shadow(0 1px 1px #000)}
+#hud.hn .kf i img{display:block;width:52px;height:16px;object-fit:contain;filter:drop-shadow(0 1px 1px #000)}
 #hud.hn .kf em{color:#ffc43d;font-size:12px}
 /* ---------- vida (computador) ---------- */
 #hud.hn #hp{opacity:1!important;gap:10px}
@@ -81,6 +120,7 @@ function brhCss() {
 #brhIcone{display:none}
 #hud.hn #brhIcone{display:block}
 #hud.hn #brhIcone svg{width:150px;height:46px;fill:#fff;filter:drop-shadow(0 1px 2px #000c)}
+#hud.hn #brhIcone img{display:block;width:150px;height:47px;object-fit:contain;filter:drop-shadow(0 1px 2px #000c)}
 #hud.hn .ammo .nums{flex-direction:column;align-items:center;gap:2px}
 #hud.hn #mag{font:800 40px/1 var(--hud,system-ui);text-shadow:0 1px 3px #000c}
 #hud.hn #reserve{font:700 24px/1 var(--hud,system-ui);color:#ffffffa8;text-shadow:0 1px 3px #000c}
@@ -128,7 +168,7 @@ body:not(.touch) #brTatBolsa,body:not(.touch) #brTatPings,#brTatLegenda{display:
 .brPega{position:fixed;left:50%;top:calc(50% + 150px);right:auto;transform:translateX(-50%);z-index:41;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"img txt" "acao acao";align-items:center;gap:8px 12px;
   width:min(360px,86vw);max-width:none;box-sizing:border-box;padding:10px 14px;background:linear-gradient(90deg,#111418f2,#111418d6);border:1px solid #ffffff1f;border-left:3px solid #ffc43d;border-radius:3px;
   color:#fff;font:13px/1.3 var(--hud,system-ui);box-shadow:0 6px 24px #0009;pointer-events:none}
-.brPega .brPegaImg{grid-area:img;display:block;width:96px;height:52px;object-fit:contain;background:none;border-radius:0}
+.brPega .brPegaImg{grid-area:img;display:block;width:96px;height:52px;object-fit:contain;background:none;border-radius:3px;filter:brightness(1.7) contrast(1.08)}
 .brPega svg.brPegaImg{width:48px;height:48px}
 .brPega .brPegaTexto{grid-area:txt;min-width:0}
 .brPega .brPegaTexto b{display:block;font:800 16px/1.1 var(--hud,system-ui);letter-spacing:.03em;text-transform:uppercase;overflow-wrap:anywhere}
@@ -206,7 +246,8 @@ function brhPasso() {
   brhTxt(BRH.grau, 'g', String(Math.round(g) % 360));
   // silhueta da arma na mão
   const w = e.arms && typeof armsW === 'function' ? armsW(e) : null, cat = PL.knifeOut ? 'faca' : brhCatDe(w && w.def);
-  if (BRH.cache.cat !== cat) { BRH.cache.cat = cat; BRH.icone.innerHTML = brhSvgArma(cat); }
+  const chaveIcone = PL.knifeOut ? 'faca' : (w && w.def ? (w.def.model || w.def.id) + (BRH_SIL.img[w.def.model || w.def.id] ? '+' : '') : cat);
+  if (BRH.cache.cat !== chaveIcone) { BRH.cache.cat = chaveIcone; BRH.icone.innerHTML = PL.knifeOut ? brhSvgArma('faca') : brhIconeArma(w && w.def, cat); }
   if (!BR.on) { const M = typeof MODES !== 'undefined' && MODES[MATCH.mode]; brhTxt(BRH.modoEl, 'm', M ? M.name : ''); return; }
   // (otimização) o resto do BR muda devagar: 4 vezes por segundo bastam
   const agora = performance.now(); if (agora - (BRH.lento || 0) < 250) return; BRH.lento = agora;
@@ -233,7 +274,7 @@ function brhPasso() {
     try {
       const el = $('killfeed').lastElementChild, i = el && el.querySelector('i');
       const id = typeof WEAPON_ID_BY_NAME !== 'undefined' && WEAPON_ID_BY_NAME[weapon], def = id && WEAPONS[id];
-      if (i && def) { const em = i.querySelector('em'); i.title = weapon; i.innerHTML = brhSvgArma(brhCatDe(def)) + (em ? em.outerHTML : ''); }
+      if (i && def) { const em = i.querySelector('em'); i.title = weapon; i.innerHTML = brhIconeArma(def, brhCatDe(def)) + (em ? em.outerHTML : ''); }
     } catch (_) { /* fica o nome */ }
     return r;
   };

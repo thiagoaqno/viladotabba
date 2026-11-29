@@ -14183,7 +14183,50 @@ function miraHibrida(c, spec) {
 for (const [id, m] of Object.entries(MIRAS_NOVAS)) {
   ATT_BUILD[id] = m.tipo === 'reflex' ? (c) => miraCompacta(c, m)
     : m.tipo === 'hibrida' ? (c) => miraHibrida(c, m)
-      : (c) => { if (c.info.kind !== 'sniper' && c.info.mount.optic) ATT_BUILD.acog(c); };
+      : (c) => { if (c.info.kind !== 'sniper' && c.info.mount.optic) miraLuneta(c, m); };
+}
+
+/* Luneta de tubo (2026-11-28, o Thiago: "as miras com ícone feio"): antes toda luneta era a mesma ACOG; agora cada uma é
+   uma luneta de verdade, com o tamanho pelo zoom: base no trilho com dois anéis, tubo de 1", campânula da frente com a
+   lente, ocular com borracha atrás e as torres de ajuste em cima e do lado. As térmicas são uma caixa com tela atrás.
+   Ao mirar, a tela de luneta cobre tudo (d.scope), então o modelo só precisa alinhar a altura do olho. */
+const MIRA_LENTE = {};
+function miraLuneta(c, spec) {
+  const { g, M, info } = c, o = info.mount.optic; if (!o) return;
+  const p = o.slide || g, S = M.sight || M.dark, K = M.rubber, zm = spec.zoom || 6, sx2 = [-1, 1];
+  const L = Math.min(0.2, 0.12 + zm * 0.007), r = 0.0127, R = Math.min(0.026, 0.017 + zm * 0.0009), h = 0.024 + (R - r) * 0.6;
+  const yT = o.y + h, z0 = o.z;
+  const lente = MIRA_LENTE[spec.termica ? 't' : 'n'] || (MIRA_LENTE[spec.termica ? 't' : 'n'] = new THREE.MeshStandardMaterial({ color: spec.termica ? 0x3a1608 : 0x1b3550, roughness: 0.05, metalness: 0.9, envMapIntensity: 1.6 }));
+  // base e anéis
+  rb(p, M.dark, 0, o.y + 0.004, z0, 0.026, 0.008, L * 0.62, 0.002);
+  for (const dz of [-L * 0.24, L * 0.24]) {
+    rb(p, M.dark, 0, (o.y + 0.008 + yT - r) / 2, z0 + dz, 0.012, yT - r - o.y - 0.008 + 0.002, 0.012, 0.002);
+    part(p, G_TOR, M.dark, 0, yT, z0 + dz, r + 0.0018, r + 0.0018, 0.6, 0, 0, 0);
+    for (const sx of sx2) cy(p, M.metal, sx * 0.0072, o.y + 0.008, z0 + dz, 0.0024, 0.003, 0, 0, Math.PI / 2);
+  }
+  if (spec.termica) {
+    // térmica: caixa com aletas, lente grande na frente e tela/ocular atrás
+    rb(p, S, 0, yT, z0, 0.042, 0.044, L * 0.9, 0.006);
+    for (let k = 0; k < 5; k++) rb(p, M.dark, 0, yT + 0.0225, z0 - L * 0.3 + k * L * 0.12, 0.034, 0.002, 0.006, 0.001);
+    cz(p, S, 0, yT, z0 - L * 0.45 - 0.012, R + 0.004, 0.024); cz(p, lente, 0, yT, z0 - L * 0.45 - 0.0245, R, 0.002);
+    cz(p, K, 0, yT, z0 + L * 0.45 + 0.012, 0.016, 0.024);
+    for (const sx of sx2) cy(p, M.dark, sx * 0.022, yT + 0.008, z0 + L * 0.1, 0.006, 0.004, 0, 0, Math.PI / 2);
+  } else {
+    cz(p, S, 0, yT, z0, r, L * 0.5, new THREE.CylinderGeometry(1, 1, 1, 24));
+    cone(p, S, 0, yT, z0 - L * 0.25 - 0.02, R, r, 0.04, 28);
+    cz(p, S, 0, yT, z0 - L * 0.25 - 0.04 - L * 0.09, R, L * 0.18, new THREE.CylinderGeometry(1, 1, 1, 28));
+    cz(p, lente, 0, yT, z0 - L * 0.25 - 0.04 - L * 0.18 - 0.0012, R - 0.0018, 0.0016);
+    cz(p, M.dark, 0, yT, z0 - L * 0.25 - 0.04 - L * 0.18 + 0.004, R + 0.0008, 0.004);
+    cone(p, S, 0, yT, z0 + L * 0.25 + 0.012, r, 0.0165, 0.024, 24);
+    cz(p, S, 0, yT, z0 + L * 0.25 + 0.024 + 0.018, 0.0165, 0.036, new THREE.CylinderGeometry(1, 1, 1, 24));
+    cz(p, K, 0, yT, z0 + L * 0.25 + 0.064, 0.0172, 0.01);
+    // torres: elevação em cima, deriva à direita, paralaxe à esquerda (só nas maiores)
+    part(p, G_CYL, M.dark, 0, yT + r + 0.004, z0, 0.0085, 0.008, 0.0085); part(p, G_CYL, M.metal, 0, yT + r + 0.0095, z0, 0.0092, 0.004, 0.0092);
+    cy(p, M.dark, r + 0.004, yT, z0, 0.0085, 0.008, 0, 0, Math.PI / 2); cy(p, M.metal, r + 0.0095, yT, z0, 0.0092, 0.004, 0, 0, Math.PI / 2);
+    if (zm >= 8) cy(p, M.dark, -(r + 0.004), yT, z0, 0.0075, 0.008, 0, 0, Math.PI / 2);
+    if (spec.zoom2) cz(p, M.metal, 0, yT, z0 + L * 0.25 + 0.03, 0.0172, 0.006); // anel do zoom variável
+  }
+  info.sightY = yT;
 }
 
 function miraNovaAtual(def) {
@@ -16142,7 +16185,8 @@ function brTatLimpa() {
 }
 
 /* Escolha de acessórios no BR: a tecla de ação também levanta o parceiro. */
-const BR_AC = { ui: null, fotos: {}, desenhos: {}, fila: ['red', 'holo', 'acog'], preparando: false, pedido: 0 };
+// (2026-11-28) todas as peças ganham foto do modelo do jogo (antes só red/holo/acog; as outras eram um desenho simples)
+const BR_AC = { ui: null, fotos: {}, desenhos: {}, fila: null, preparando: false, pedido: 0 };
 
 function brAcPerto() {
   const e = PL.ent;
@@ -16182,12 +16226,15 @@ function brAcFoto(id) {
   finally { ATT_BUILD[id] = original; if (S && parte) S.scene.remove(parte); if (live) live.visible = true; }
 }
 function brAcFotoPasso() {
-  if (!BR_AC.fila.length) { BR_AC.preparando = false; return; }
+  if (!BR_AC.fila || !BR_AC.fila.length) { BR_AC.preparando = false; return; }
   if (!thumbsAllowed()) { setTimeout(brAcFotoPasso, 1200); return; }
   const id = BR_AC.fila.shift(), foto = brAcFoto(id); if (foto) BR_AC.fotos[id] = foto;
   setTimeout(brAcFotoPasso, 400);
 }
-function brAcFotos() { if (!BR_AC.preparando && BR_AC.fila.length) { BR_AC.preparando = true; setTimeout(brAcFotoPasso, 600); } }
+function brAcFotos() {
+  if (!BR_AC.fila) BR_AC.fila = ['red', 'holo', 'acog', ...Object.keys(ATT).filter((id) => ATT_BUILD[id] && !['red', 'holo', 'acog'].includes(id))];
+  if (!BR_AC.preparando && BR_AC.fila.length) { BR_AC.preparando = true; setTimeout(brAcFotoPasso, 600); }
+}
 
 // Imagens simples para as outras peças e enquanto a vitrine ainda não foi preparada.
 function brAcIlustra(id) {
@@ -17038,13 +17085,13 @@ function tcSacosPasso() {
     scene.remove(s.obj); TC_JOGO.sacos.splice(i, 1); hudMsg('Catador: munição recuperada', 'xp', 1.4);
   }
 }
-const TC_ICONES = {
-    maosRapidas: '<path d="M4 12h7l3-6 2 1-1 4h5v5l-3 3H8l-4-3z"/>',
-    passosLeves: '<path d="M8 3c3 0 4 3 3 5l-2 3-4-2zM13 12l4-1 3 4c1 3-2 5-4 4l-5-3z"/>',
-    catador: '<path d="M5 8h14v12H5zM9 8V5h6v3M9 14h6M12 11v6"/>',
-    socorrista: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
-    olhoAguia: '<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-    resistente: '<path d="M12 2 20 5v6c0 5-3 8-8 11-5-3-8-6-8-11V5zM8 12l3 3 5-6"/>',
+const TC_ICONES = { // (2026-11-28) redesenhados: cheios e legíveis no tamanho pequeno
+    maosRapidas: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M2 7h5v2H2zM1 11h5v2H1zM2 15h4v2H2zM10.5 21C9.1 21 8 19.9 8 18.5v-7c0-.8.7-1.5 1.5-1.5s1.5.7 1.5 1.5V13h.6V5.5c0-.8.7-1.5 1.5-1.5s1.5.7 1.5 1.5V12h.6V4.5c0-.8.7-1.5 1.5-1.5s1.5.7 1.5 1.5V12h.6V6.5c0-.8.7-1.5 1.5-1.5s1.5.7 1.5 1.5V15c0 3.3-2.7 6-6 6z"/>',
+    passosLeves: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M7.5 2C9.5 2 10.2 4.2 10.2 6.8S9.4 11.5 7.5 11.5 4.8 9.4 4.8 6.8 5.5 2 7.5 2zM5.9 12.8h3.3c.5 0 .9.4.9.9v.8c0 1.7-.8 3-2.5 3s-2.6-1.3-2.6-3v-.8c0-.5.4-.9.9-.9zM16.5 5.5c2 0 2.7 2.2 2.7 4.8s-.8 4.7-2.7 4.7-2.7-2.1-2.7-4.7.7-4.8 2.7-4.8zM14.9 16.3h3.3c.5 0 .9.4.9.9v.8c0 1.7-.8 3-2.5 3s-2.6-1.3-2.6-3v-.8c0-.5.4-.9.9-.9z"/>',
+    catador: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M3 11.5h18v8.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM6 14h12v1.6H6zM9.5 8.5h5v3h-1.6v-1.4h-1.8v1.4H9.5zM5.2 4.2 6.3 2.5l1.1 1.7v5.3H5.2zM16.6 4.2l1.1-1.7 1.1 1.7v5.3h-2.2z"/>',
+    socorrista: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm5 3.5v3.5H6.5v4H10v3.5h4V14h3.5v-4H14V6.5z"/>',
+    olhoAguia: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17zm0 2a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM11 0h2v7h-2zM11 17h2v7h-2zM0 11h7v2H0zM17 11h7v2h-7zM12 10.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z"/>',
+    resistente: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 1.5l8.5 3.2v6.2c0 5.5-3.6 9.9-8.5 11.6-4.9-1.7-8.5-6.1-8.5-11.6V4.7zm0 6.3-5 3.6v2.8l5-3.6 5 3.6v-2.8z"/>',
 };
 function tcVantagensHud() {
   if (!TC_JOGO.hud) {
@@ -17052,7 +17099,7 @@ function tcVantagensHud() {
     document.body.appendChild(e); TC_JOGO.hud = e;
   }
   const ids = MATCH.state === 'playing' && PL.ent.alive ? TC_JOGO.vantagens : [];
-  const html = ids.map((id) => `<span title="${tcEsc(TIRO_CLASSES_CONFIG.vantagens[id].nome)}" style="width:26px;height:26px;display:inline-grid;place-items:center;border:1px solid #ffb020;border-radius:5px;background:#151a20cc"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#ffd071" stroke-width="1.6">${TC_ICONES[id]}</svg></span>`).join('');
+  const html = ids.map((id) => `<span title="${tcEsc(TIRO_CLASSES_CONFIG.vantagens[id].nome)}" style="width:26px;height:26px;display:inline-grid;place-items:center;border:1px solid #ffb020;border-radius:5px;background:#151a20cc"><svg viewBox="0 0 24 24" width="18" height="18" style="color:#ffd071">${TC_ICONES[id]}</svg></span>`).join('');
   if (TC_JOGO.hudHtml !== html) { TC_JOGO.hudHtml = html; TC_JOGO.hud.innerHTML = html; }
 }
 {
@@ -17212,7 +17259,7 @@ function tcBrMostrar() {
   const el = tcBrUI(), item = tcBrPerto();
   if (!item || brCaidoPerto() || mechaNear()) { if (el.style.display !== 'none') el.style.display = 'none'; TC_BR.selecao = null; return; }
   const v = TIRO_CLASSES_CONFIG.vantagens[item.perk], tem = TC_JOGO.vantagens.includes(item.perk);
-  let html = `<svg class="brPegaImg" viewBox="0 0 24 24" fill="none" stroke="#8affb4" stroke-width="1.6">${TC_ICONES[item.perk]}</svg><div class="brPegaTexto"><b>${tcEsc(v.nome)}</b><small>Vantagem · incomum <i class="raro r2"></i></small><p>${tcEsc(v.descricao)}</p></div>`;
+  let html = `<svg class="brPegaImg" viewBox="0 0 24 24" style="color:#8affb4">${TC_ICONES[item.perk]}</svg><div class="brPegaTexto"><b>${tcEsc(v.nome)}</b><small>Vantagem · incomum <i class="raro r2"></i></small><p>${tcEsc(v.descricao)}</p></div>`;
   if (tem) html += '<small>Você já possui esta vantagem.</small>';
   else if (TC_BR.selecao === item.id) {
     html += '<p>Qual vantagem você quer trocar?</p>' + TC_JOGO.vantagens.map((id, i) => `<button type="button" data-trocar="${i}" style="margin:2px;padding:6px;border-radius:4px;cursor:pointer">${i + 1}: ${tcEsc(TIRO_CLASSES_CONFIG.vantagens[id].nome)}</button>`).join('');
@@ -17407,6 +17454,44 @@ const BRH_ARMA = { // silhuetas (viewBox 0 0 64 20), uma por tipo de arma
   faca: 'M14 9h20l14-3 8 2-8 4H34v1H14z',
 };
 function brhSvgArma(cat) { return `<svg viewBox="0 0 64 20" aria-hidden="true"><path d="${BRH_ARMA[cat] || BRH_ARMA.ar}"/></svg>`; }
+/* Silhuetas de verdade (2026-11-28, o Thiago: "ícone meio feio"): cada arma é fotografada de lado uma vez, no menu, com o
+   mesmo estúdio das fotos da oficina, mas com o fundo transparente; o que é arma vira branco. Enquanto a foto não existe,
+   fica o desenho simples acima. */
+const BRH_SIL = { img: {}, fila: null, rt: null, px: null, cv: null, w: 360, h: 112 };
+function brhSilFaz(id) {
+  const r = renderer, W = BRH_SIL.w, H = BRH_SIL.h, S = vwScene(), live = VW.model && VW.model.visible ? VW.model : null;
+  const { info, size } = vwModel(id);
+  if (live) live.visible = false; S.scene.add(info.group);
+  const keep = { rt: r.getRenderTarget(), cc: r.getClearColor(new THREE.Color()).clone(), ca: r.getClearAlpha(), tm: r.toneMapping };
+  try {
+    S.cam.aspect = W / H; S.cam.updateProjectionMatrix();
+    vwCamPlace(S.cam, 0, 0, vwFit(size, W / H, 1.04), new V3()); vwFrame(S.cam, vwScreenBox(info.group, S.cam), 0.97);
+    if (!BRH_SIL.rt) { BRH_SIL.rt = new THREE.WebGLRenderTarget(W, H); BRH_SIL.px = new Uint8Array(W * H * 4); }
+    r.setRenderTarget(BRH_SIL.rt); r.setClearColor(0x000000, 0); r.clear(); r.render(S.scene, S.cam);
+    r.readRenderTargetPixels(BRH_SIL.rt, 0, 0, W, H, BRH_SIL.px);
+  } finally { r.setRenderTarget(keep.rt); r.setClearColor(keep.cc, keep.ca); r.toneMapping = keep.tm; S.scene.remove(info.group); if (live) live.visible = true; }
+  if (!BRH_SIL.cv) { BRH_SIL.cv = document.createElement('canvas'); BRH_SIL.cv.width = W; BRH_SIL.cv.height = H; }
+  const g = BRH_SIL.cv.getContext('2d'), im = g.createImageData(W, H), P = BRH_SIL.px;
+  let algum = false;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const a = P[((H - 1 - y) * W + x) * 4 + 3], k = (y * W + x) * 4;
+    if (a > 8) { im.data[k] = im.data[k + 1] = im.data[k + 2] = 255; im.data[k + 3] = Math.min(255, a * 1.4); algum = true; }
+  }
+  if (!algum) return null; // o fundo não veio transparente: fica o desenho simples
+  g.putImageData(im, 0, 0); return BRH_SIL.cv.toDataURL('image/png');
+}
+function brhSilPasso() {
+  if (!BRH_SIL.fila) BRH_SIL.fila = Object.keys(WEAPONS).filter((id) => GUN_MODELS[id]);
+  if (!BRH_SIL.fila.length) return;
+  try { if (typeof thumbsAllowed === 'function' && !thumbsAllowed()) return; } catch (_) { return; }
+  const id = BRH_SIL.fila.shift();
+  try { const url = brhSilFaz(id); if (url) BRH_SIL.img[id] = url; } catch (_) { /* fica o desenho */ }
+}
+setInterval(brhSilPasso, 350);
+function brhIconeArma(def, cat) {
+  const id = def && (def.model || (def.base && def.base.id) || def.id), url = id && BRH_SIL.img[id];
+  return url ? `<img src="${url}" alt="" draggable="false">` : brhSvgArma(cat);
+}
 function brhCatDe(def) {
   if (!def) return 'ar';
   if (def.id === 'muralha' || (def.base && def.base.id === 'muralha')) return 'lmg'; // a M249
@@ -17449,6 +17534,7 @@ function brhCss() {
 #hud.hn .kf.me span.ally,#hud.hn .kf.me span.enemy{font-weight:800}
 #hud.hn .kf i{display:flex;align-items:center;gap:6px;color:#fff}
 #hud.hn .kf i svg{width:44px;height:14px;fill:#fff;filter:drop-shadow(0 1px 1px #000)}
+#hud.hn .kf i img{display:block;width:52px;height:16px;object-fit:contain;filter:drop-shadow(0 1px 1px #000)}
 #hud.hn .kf em{color:#ffc43d;font-size:12px}
 /* ---------- vida (computador) ---------- */
 #hud.hn #hp{opacity:1!important;gap:10px}
@@ -17464,6 +17550,7 @@ function brhCss() {
 #brhIcone{display:none}
 #hud.hn #brhIcone{display:block}
 #hud.hn #brhIcone svg{width:150px;height:46px;fill:#fff;filter:drop-shadow(0 1px 2px #000c)}
+#hud.hn #brhIcone img{display:block;width:150px;height:47px;object-fit:contain;filter:drop-shadow(0 1px 2px #000c)}
 #hud.hn .ammo .nums{flex-direction:column;align-items:center;gap:2px}
 #hud.hn #mag{font:800 40px/1 var(--hud,system-ui);text-shadow:0 1px 3px #000c}
 #hud.hn #reserve{font:700 24px/1 var(--hud,system-ui);color:#ffffffa8;text-shadow:0 1px 3px #000c}
@@ -17511,7 +17598,7 @@ body:not(.touch) #brTatBolsa,body:not(.touch) #brTatPings,#brTatLegenda{display:
 .brPega{position:fixed;left:50%;top:calc(50% + 150px);right:auto;transform:translateX(-50%);z-index:41;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"img txt" "acao acao";align-items:center;gap:8px 12px;
   width:min(360px,86vw);max-width:none;box-sizing:border-box;padding:10px 14px;background:linear-gradient(90deg,#111418f2,#111418d6);border:1px solid #ffffff1f;border-left:3px solid #ffc43d;border-radius:3px;
   color:#fff;font:13px/1.3 var(--hud,system-ui);box-shadow:0 6px 24px #0009;pointer-events:none}
-.brPega .brPegaImg{grid-area:img;display:block;width:96px;height:52px;object-fit:contain;background:none;border-radius:0}
+.brPega .brPegaImg{grid-area:img;display:block;width:96px;height:52px;object-fit:contain;background:none;border-radius:3px;filter:brightness(1.7) contrast(1.08)}
 .brPega svg.brPegaImg{width:48px;height:48px}
 .brPega .brPegaTexto{grid-area:txt;min-width:0}
 .brPega .brPegaTexto b{display:block;font:800 16px/1.1 var(--hud,system-ui);letter-spacing:.03em;text-transform:uppercase;overflow-wrap:anywhere}
@@ -17589,7 +17676,8 @@ function brhPasso() {
   brhTxt(BRH.grau, 'g', String(Math.round(g) % 360));
   // silhueta da arma na mão
   const w = e.arms && typeof armsW === 'function' ? armsW(e) : null, cat = PL.knifeOut ? 'faca' : brhCatDe(w && w.def);
-  if (BRH.cache.cat !== cat) { BRH.cache.cat = cat; BRH.icone.innerHTML = brhSvgArma(cat); }
+  const chaveIcone = PL.knifeOut ? 'faca' : (w && w.def ? (w.def.model || w.def.id) + (BRH_SIL.img[w.def.model || w.def.id] ? '+' : '') : cat);
+  if (BRH.cache.cat !== chaveIcone) { BRH.cache.cat = chaveIcone; BRH.icone.innerHTML = PL.knifeOut ? brhSvgArma('faca') : brhIconeArma(w && w.def, cat); }
   if (!BR.on) { const M = typeof MODES !== 'undefined' && MODES[MATCH.mode]; brhTxt(BRH.modoEl, 'm', M ? M.name : ''); return; }
   // (otimização) o resto do BR muda devagar: 4 vezes por segundo bastam
   const agora = performance.now(); if (agora - (BRH.lento || 0) < 250) return; BRH.lento = agora;
@@ -17616,7 +17704,7 @@ function brhPasso() {
     try {
       const el = $('killfeed').lastElementChild, i = el && el.querySelector('i');
       const id = typeof WEAPON_ID_BY_NAME !== 'undefined' && WEAPON_ID_BY_NAME[weapon], def = id && WEAPONS[id];
-      if (i && def) { const em = i.querySelector('em'); i.title = weapon; i.innerHTML = brhSvgArma(brhCatDe(def)) + (em ? em.outerHTML : ''); }
+      if (i && def) { const em = i.querySelector('em'); i.title = weapon; i.innerHTML = brhIconeArma(def, brhCatDe(def)) + (em ? em.outerHTML : ''); }
     } catch (_) { /* fica o nome */ }
     return r;
   };

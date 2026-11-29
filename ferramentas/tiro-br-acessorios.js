@@ -1,5 +1,6 @@
 /* Escolha de acessórios no BR: a tecla de ação também levanta o parceiro. */
-const BR_AC = { ui: null, fotos: {}, desenhos: {}, fila: ['red', 'holo', 'acog'], preparando: false, pedido: 0 };
+// (2026-11-28) todas as peças ganham foto do modelo do jogo (antes só red/holo/acog; as outras eram um desenho simples)
+const BR_AC = { ui: null, fotos: {}, desenhos: {}, fila: null, preparando: false, pedido: 0 };
 
 function brAcPerto() {
   const e = PL.ent;
@@ -39,12 +40,15 @@ function brAcFoto(id) {
   finally { ATT_BUILD[id] = original; if (S && parte) S.scene.remove(parte); if (live) live.visible = true; }
 }
 function brAcFotoPasso() {
-  if (!BR_AC.fila.length) { BR_AC.preparando = false; return; }
+  if (!BR_AC.fila || !BR_AC.fila.length) { BR_AC.preparando = false; return; }
   if (!thumbsAllowed()) { setTimeout(brAcFotoPasso, 1200); return; }
   const id = BR_AC.fila.shift(), foto = brAcFoto(id); if (foto) BR_AC.fotos[id] = foto;
   setTimeout(brAcFotoPasso, 400);
 }
-function brAcFotos() { if (!BR_AC.preparando && BR_AC.fila.length) { BR_AC.preparando = true; setTimeout(brAcFotoPasso, 600); } }
+function brAcFotos() {
+  if (!BR_AC.fila) BR_AC.fila = ['red', 'holo', 'acog', ...Object.keys(ATT).filter((id) => ATT_BUILD[id] && !['red', 'holo', 'acog'].includes(id))];
+  if (!BR_AC.preparando && BR_AC.fila.length) { BR_AC.preparando = true; setTimeout(brAcFotoPasso, 600); }
+}
 
 // Imagens simples para as outras peças e enquanto a vitrine ainda não foi preparada.
 function brAcIlustra(id) {

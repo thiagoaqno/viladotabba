@@ -3,7 +3,14 @@
 const TC_JOGO = { vantagens: [], semArma: false, abates: 0, sacos: [], hud: null };
 function tcTemVantagem(id) { return TC_JOGO.vantagens.includes(id); }
 function tcVelSocorro(e) { return e === PL.ent && tcTemVantagem('socorrista') ? TIRO_CLASSES_CONFIG.vantagens.socorrista.velocidadeReanimar : 1; }
+// (2026-11-28, o Thiago: "escolho outra arma e nasço só com a M4") a classe daqui só vale se a última escolha foi feita
+// aqui (Selecionar esta classe). Escolher na tela de classe do jogo (Deploy/Equipar agora) volta para a classe do jogo.
+const TC_FONTE = 'tiro_classes_fonte';
+function tcFonte() { try { return localStorage.getItem(TC_FONTE) || 'nativa'; } catch (_) { return 'nativa'; } }
+function tcFonteMarca(f) { try { localStorage.setItem(TC_FONTE, f); } catch (_) { /* sem armazenamento: fica a do jogo */ } }
+document.addEventListener('click', (ev) => { const b = ev.target && ev.target.closest && ev.target.closest('#depGo,#pmClassOk'); if (b) tcFonteMarca('nativa'); }, true);
 function tcClasseSelecionada() {
+  if (tcFonte() !== 'codex') return null;
   try { const e = tcEstadoLer(localStorage.getItem(TIRO_CLASSES_CHAVE)); return e && e.classes[e.selecionada]; } catch (_) { return null; }
 }
 function tcEnviarVantagens() {
@@ -28,13 +35,13 @@ function tcSacosPasso() {
     scene.remove(s.obj); TC_JOGO.sacos.splice(i, 1); hudMsg('Catador: munição recuperada', 'xp', 1.4);
   }
 }
-const TC_ICONES = {
-    maosRapidas: '<path d="M4 12h7l3-6 2 1-1 4h5v5l-3 3H8l-4-3z"/>',
-    passosLeves: '<path d="M8 3c3 0 4 3 3 5l-2 3-4-2zM13 12l4-1 3 4c1 3-2 5-4 4l-5-3z"/>',
-    catador: '<path d="M5 8h14v12H5zM9 8V5h6v3M9 14h6M12 11v6"/>',
-    socorrista: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
-    olhoAguia: '<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-    resistente: '<path d="M12 2 20 5v6c0 5-3 8-8 11-5-3-8-6-8-11V5zM8 12l3 3 5-6"/>',
+const TC_ICONES = { // (2026-11-28) redesenhados: cheios e legíveis no tamanho pequeno
+    maosRapidas: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M2 7h5v2H2zM1 11h5v2H1zM2 15h4v2H2zM10.5 21C9.1 21 8 19.9 8 18.5v-7c0-.8.7-1.5 1.5-1.5s1.5.7 1.5 1.5V13h.6V5.5c0-.8.7-1.5 1.5-1.5s1.5.7 1.5 1.5V12h.6V4.5c0-.8.7-1.5 1.5-1.5s1.5.7 1.5 1.5V12h.6V6.5c0-.8.7-1.5 1.5-1.5s1.5.7 1.5 1.5V15c0 3.3-2.7 6-6 6z"/>',
+    passosLeves: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M7.5 2C9.5 2 10.2 4.2 10.2 6.8S9.4 11.5 7.5 11.5 4.8 9.4 4.8 6.8 5.5 2 7.5 2zM5.9 12.8h3.3c.5 0 .9.4.9.9v.8c0 1.7-.8 3-2.5 3s-2.6-1.3-2.6-3v-.8c0-.5.4-.9.9-.9zM16.5 5.5c2 0 2.7 2.2 2.7 4.8s-.8 4.7-2.7 4.7-2.7-2.1-2.7-4.7.7-4.8 2.7-4.8zM14.9 16.3h3.3c.5 0 .9.4.9.9v.8c0 1.7-.8 3-2.5 3s-2.6-1.3-2.6-3v-.8c0-.5.4-.9.9-.9z"/>',
+    catador: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M3 11.5h18v8.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM6 14h12v1.6H6zM9.5 8.5h5v3h-1.6v-1.4h-1.8v1.4H9.5zM5.2 4.2 6.3 2.5l1.1 1.7v5.3H5.2zM16.6 4.2l1.1-1.7 1.1 1.7v5.3h-2.2z"/>',
+    socorrista: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm5 3.5v3.5H6.5v4H10v3.5h4V14h3.5v-4H14V6.5z"/>',
+    olhoAguia: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17zm0 2a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM11 0h2v7h-2zM11 17h2v7h-2zM0 11h7v2H0zM17 11h7v2h-7zM12 10.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z"/>',
+    resistente: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 1.5l8.5 3.2v6.2c0 5.5-3.6 9.9-8.5 11.6-4.9-1.7-8.5-6.1-8.5-11.6V4.7zm0 6.3-5 3.6v2.8l5-3.6 5 3.6v-2.8z"/>',
 };
 function tcVantagensHud() {
   if (!TC_JOGO.hud) {
@@ -42,7 +49,7 @@ function tcVantagensHud() {
     document.body.appendChild(e); TC_JOGO.hud = e;
   }
   const ids = MATCH.state === 'playing' && PL.ent.alive ? TC_JOGO.vantagens : [];
-  const html = ids.map((id) => `<span title="${tcEsc(TIRO_CLASSES_CONFIG.vantagens[id].nome)}" style="width:26px;height:26px;display:inline-grid;place-items:center;border:1px solid #ffb020;border-radius:5px;background:#151a20cc"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#ffd071" stroke-width="1.6">${TC_ICONES[id]}</svg></span>`).join('');
+  const html = ids.map((id) => `<span title="${tcEsc(TIRO_CLASSES_CONFIG.vantagens[id].nome)}" style="width:26px;height:26px;display:inline-grid;place-items:center;border:1px solid #ffb020;border-radius:5px;background:#151a20cc"><svg viewBox="0 0 24 24" width="18" height="18" style="color:#ffd071">${TC_ICONES[id]}</svg></span>`).join('');
   if (TC_JOGO.hudHtml !== html) { TC_JOGO.hudHtml = html; TC_JOGO.hud.innerHTML = html; }
 }
 {

@@ -1,17 +1,16 @@
-# Tiro: redefinir classes sem apagar o progresso
+# Battle Royale: loot diferente a cada partida
 
-As mudanças do editor deixaram configurações antigas de classe incompatíveis. Este PR redefine uma vez as classes personalizadas, os acessórios configurados por arma, as vantagens e os curingas, para que cada pessoa possa montar suas classes novamente. Nível do jogador, XP e níveis das armas, abates, desafios, camuflagens desbloqueadas, perfil, elo e ajustes não são zerados.
+No salão, o sorteio das armas e dos equipamentos usava apenas o código da sala e o mapa, fazendo os mesmos itens aparecerem nas partidas seguintes. O anfitrião agora sorteia uma semente nova a cada partida e a envia no início para todos os jogadores, inclusive para quem entrar depois. A semente é usada para armas, caixas de cura e colete, granadas, acessórios, vantagens e pontos de risco e recompensa. No solo, o sorteio continua diferente a cada partida.
 
-- O perfil recebe a versão nova ao ser acessado no servidor; o jogo aplica a mesma atualização no navegador e no programa de PC offline, antes de ler o arsenal. Não existe exclusão em massa direta no banco: perfis sem acesso continuam guardados até serem abertos.
-- O número da versão fica no arsenal, para que o reset aconteça uma única vez. A configuração padrão volta a estar disponível e a pessoa pode criar novas classes.
-- Aparelhos com versão antiga podem sincronizar progresso, mas suas classes antigas não substituem as novas. Na sincronização, uma configuração de classe mais antiga também não substitui uma edição posterior; mudanças nas vantagens atualizam a data de edição junto com o arsenal.
-- Um arsenal que não possa ser lido não é substituído automaticamente, pois não seria possível garantir a preservação do XP.
+Os marcadores de armas criados no editor continuam definindo os lugares: o tipo de arma sorteado neles muda. A zona e os pontos de entrada continuam usando suas regras atuais. Quem entra em andamento recebe a mesma distribuição inicial; a sincronização de itens já recolhidos não foi alterada neste PR.
+
+A versão de rede do Tiro foi atualizada para evitar que uma versão antiga entre no mesmo salão com uma distribuição diferente. Os jogadores precisam atualizar a página ou o programa de PC para jogar juntos.
 
 ## Como conferir
 
-1. Abra um perfil com classes antigas e XP. Confira o mesmo nível e os mesmos desbloqueios, crie classes novas e equipe vantagens e acessórios disponíveis.
-2. Feche e abra novamente: as classes recém-criadas devem continuar lá, sem novo reset.
-3. Entre no mesmo perfil em outro aparelho; confira as classes novas. Experimente também um aparelho com alterações pendentes antigas e depois retorne à internet.
-4. No programa de PC, abra sem internet, crie uma classe, reabra e depois sincronize com o perfil.
+1. No Battle Royale solo, inicie duas partidas no mesmo mapa e observe as armas e equipamentos encontrados.
+2. No mesmo salão, inicie duas partidas no mesmo mapa; confira que o loot muda entre elas e que jogadores na mesma partida veem os mesmos itens nos mesmos lugares.
+3. Confira a entrada de um jogador durante a partida e uma migração de anfitrião; o sorteio inicial deve usar a semente da partida já em andamento.
+4. Verifique os marcadores fixos feitos no editor e os pontos de maior recompensa em ambos os mapas de BR.
 
-Validação: montagem do Tiro e `node --check` nos arquivos JavaScript alterados e no script montado. A suíte não foi executada; os fluxos de jogo e sincronização precisam ser conferidos na prática.
+Conferido com a montagem e `node --check` dos arquivos alterados e do script montado. A suíte não foi rodada e o jogo em rede precisa ser conferido em partida.

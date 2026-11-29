@@ -8,7 +8,7 @@
    - sem séries de abates (helicóptero, mecha...);
    - morto, a câmera passa a seguir quem ainda está vivo.
    Por dentro a partida é um "cada um por si" (MATCH.mode = 'ffa'); BR.on diz que é battle royale. Em rede, a zona e as armas do
-   chão saem da mesma semente em todo mundo (código do salão + mapa) e o relógio é o da partida (MATCH.timeLeft, que vem do host). */
+   chão saem da mesma semente de partida em todo mundo do salão e o relógio é o da partida (MATCH.timeLeft, que vem do host). */
 const BR = { on: false, ordem: 0, armado: false, T0: 0, z: null, plano: null, malha: null, estado: '', botT: 0, ver: null, cam: null, hudFora: null, roTxt: null, aviso: null, lugar: 0 };
 // os dois battle royale: o de cada um por si ('br') e o em dupla ('brduo', ferramentas/tiro-br-dupla.js)
 // a faca na hora do golpe (troca no tiro-frontline.js): o alvo do aperto, se ainda estiver a até 2,5 m; senão, o inimigo mais perto
@@ -393,12 +393,14 @@ function brInicio() {
   for (const e of entities) { e.brOut = 0; e.brT = 0; }
   DROP.life = 1e9; DROP.max = 260; // (260: até 110 armas por construção, as dos módulos e dos marcadores, mais as que caem dos mortos)
   const seed = MATCH.online ? brHash(String(netCodeNow() || '') + '|' + CURMAP.id) : (Math.random() * 4294967296) >>> 0;
+  // A zona conserva sua regra; o loot usa uma semente nova compartilhada pelo anfitrião.
+  const lootSeed = BR.lootSeed = MATCH.online && Number.isInteger(NET.brLootSeed) ? NET.brLootSeed >>> 0 : seed;
   BR.plano = brPlano(brRng(seed));
-  brLoot(brRng(seed ^ 0x9e3779b9));
+  brLoot(brRng(lootSeed ^ 0x9e3779b9));
   const lootPts = DROP.list.map((d) => [d.obj.position.x, d.obj.position.y - 0.5, d.obj.position.z]); // onde as armas do chão começaram
-  brCaixasPoe(brRng(seed ^ 0x51ed270b));
-  brGranadasPoe(brRng(seed ^ 0x6c8e9cf5), lootPts);
-  brPecasPoe(brRng(seed ^ 0x3b1d7e55), lootPts);
+  brCaixasPoe(brRng(lootSeed ^ 0x51ed270b));
+  brGranadasPoe(brRng(lootSeed ^ 0x6c8e9cf5), lootPts);
+  brPecasPoe(brRng(lootSeed ^ 0x3b1d7e55), lootPts);
   BR.slots = brSlots(brRng(seed ^ 0x2545f491));
   const g = new THREE.CylinderGeometry(1, 1, 1, 128, 1, true);
   const m = new THREE.MeshBasicMaterial({ color: 0x3d9bff, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });

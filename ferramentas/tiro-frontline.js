@@ -518,6 +518,13 @@ h = troca(h, "const roomy=onTime&&(!DYN.gpu||DYN.gpu<budget*0.6);", "const roomy
 h = troca(h, "arsLoad();const DEFIS=", "const DEFIS=", { nome: "progressão: adiar leitura do arsenal" });
 // Marca as gravações novas para não repetir o reset nem restaurar classes antigas.
 h = troca(h, "return{v:ARS.ver,wxp:ARS.wxp", "return{v:ARS.ver,epocaClasses:TiroResetArsenal.EPOCA,wxp:ARS.wxp", { nome: "versão das classes no arsenal" });
+// O anfitrião sorteia o loot uma vez por partida e transmite a semente no início,
+// inclusive para quem entra depois. Versões antigas não entendem esse campo.
+h = troca(h, "NET_PROTO=10,", "NET_PROTO=11,", { nome: "BR: versão de rede do loot" });
+h = troca(h, "NET.phase='loading';NET.startT=performance.now();", "NET.phase='loading';if(brModo(NET.cfg.mode)){let s=(Math.random()*4294967296)>>>0;if(s===NET.brLootSeed)s=(s+1)>>>0;NET.brLootSeed=s;}else NET.brLootSeed=null;NET.startT=performance.now();", { nome: "BR: semente por partida" });
+h = troca(h, "t:'start',cfg:NET.cfg,team:pl.t,tl", "t:'start',cfg:NET.cfg,team:pl.t,brSeed:NET.brLootSeed,tl", { min: 2, nome: "BR: semente no início e entrada tardia" });
+h = troca(h, "netStartOnline({cfg:NET.cfg,team:NET.players.get(NET.me).t,tl})", "netStartOnline({cfg:NET.cfg,team:NET.players.get(NET.me).t,brSeed:NET.brLootSeed,tl})", { nome: "BR: semente do anfitrião" });
+h = troca(h, "function netStartOnlineNow(m){NET.cfg=netCfg(m.cfg);", "function netStartOnlineNow(m){NET.brLootSeed=Number.isInteger(m.brSeed)&&m.brSeed>=0&&m.brSeed<=4294967295?m.brSeed:null;NET.cfg=netCfg(m.cfg);", { nome: "BR: receber semente antes de montar o mapa" });
 // Regras de classes: a configuração e as validações compartilham o escopo do jogo.
 {
   const dir = path.join(__dirname, "tiro-classes");

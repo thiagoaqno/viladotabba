@@ -7316,7 +7316,7 @@ const knifeOn=KC.knifeT>0||kh>0.01;if(knifeOn!==KC.knifeUp){KC.knifeUp=knifeOn;V
 updateViewmodel(sdt,{ads:adsW>0.5,sprint:A[o+60]>0.5,speed:lerp(A[o+62],Bf[o+62],u),grounded:A[o+63]>0.5,crouch:A[o+61]>0.5,empty:false});KC.adsW=VM.ads;updateRigs(sdt,{knifeT:KC.knifeT,knifeNew:KC.knifeNew,knifeHold:kh,nadeState:null,nadeT:0,cookT:0,sprint:VM.sprint,speed:lerp(A[o+62],Bf[o+62],u)});const fovT=Settings.fov*lerp(1,miraNovaFov(d),smoothstep(0,1,VM.ads));if(Math.abs(camera.fov-fovT)>0.05){camera.fov=damp(camera.fov,fovT,18,dt);camera.updateProjectionMatrix();onResizeFx();}
 const vf=vmFovAt(54,VM.ads);if(Math.abs(vmCamera.fov-vf)>0.01){vmCamera.fov=vf;vmCamera.updateProjectionMatrix();}
 $('scope').classList.toggle('on',!!(d.scope&&VM.ads>0.92));});hudCls($('killcam'),'slow',slow);kcPrompt();}
-const NET_PROTO=10,NET_LOAD_WAIT=45,NET_MAX=8,NET_TEAM=6,NET_PREFIX='cod-lc1-',NET_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const NET_WSPECIAL={nade:_t('Grenade'),tknife:_t('Couteau de lancer'),air:_t('Frappe aérienne'),knife:_t('Couteau'),heli:_t('Hélicoptère'),drone:_t('Drone kamikaze'),mecha:_t('Mecha'),fall:_t('Chute'),zone:_t('Désert')};const NET={role:'off',peer:null,hostConn:null,me:'',code:'',joined:false,t0:0,hostSeen:0,hbT:0,lastSend:0,relay:null,relayConn:null,relayTimer:0,tx:{p2p:'off',relay:'off'},players:new Map(),phase:'lobby',cfg:{bots:1,diff:2,limit:30,time:10,map:'sable',mode:'tdm'},on:false,team:0,remotes:new Map(),seen:new Map(),seenT:new Map(),ak:new Map(),sent:[],held:[],hitQ:0,rid:0,lastPub:0,shots:0,nick:'',status:'',startT:0,ldKey:'',ldT:0,lobbyTimer:0,key:'',muted:new Set(),goneK:[0,0],hostId:'',banned:new Set(),kickAsk:'',};const NETD={log:[],cand:{},err:'',sig:'',t0:0,role:'',code:'',rel:'',relCode:0};function netdReset(role,code){Object.assign(NETD,{log:[],cand:{},err:'',sig:'',t0:performance.now(),role,code,rel:netrUrl()?'idle':'off',relCode:0});netdShow(false);}
+const NET_PROTO=11,NET_LOAD_WAIT=45,NET_MAX=8,NET_TEAM=6,NET_PREFIX='cod-lc1-',NET_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const NET_WSPECIAL={nade:_t('Grenade'),tknife:_t('Couteau de lancer'),air:_t('Frappe aérienne'),knife:_t('Couteau'),heli:_t('Hélicoptère'),drone:_t('Drone kamikaze'),mecha:_t('Mecha'),fall:_t('Chute'),zone:_t('Désert')};const NET={role:'off',peer:null,hostConn:null,me:'',code:'',joined:false,t0:0,hostSeen:0,hbT:0,lastSend:0,relay:null,relayConn:null,relayTimer:0,tx:{p2p:'off',relay:'off'},players:new Map(),phase:'lobby',cfg:{bots:1,diff:2,limit:30,time:10,map:'sable',mode:'tdm'},on:false,team:0,remotes:new Map(),seen:new Map(),seenT:new Map(),ak:new Map(),sent:[],held:[],hitQ:0,rid:0,lastPub:0,shots:0,nick:'',status:'',startT:0,ldKey:'',ldT:0,lobbyTimer:0,key:'',muted:new Set(),goneK:[0,0],hostId:'',banned:new Set(),kickAsk:'',};const NETD={log:[],cand:{},err:'',sig:'',t0:0,role:'',code:'',rel:'',relCode:0};function netdReset(role,code){Object.assign(NETD,{log:[],cand:{},err:'',sig:'',t0:performance.now(),role,code,rel:netrUrl()?'idle':'off',relCode:0});netdShow(false);}
 function netdLog(s){NETD.log.push(((performance.now()-NETD.t0)/1000).toFixed(1).padStart(5)+' s  '+s);if(NETD.log.length>80)NETD.log.shift();console.info('[net] '+s);}
 function netdWatch(c,who){const pc=c&&c.peerConnection;if(!pc||pc.netdSeen)return;pc.netdSeen=true;pc.addEventListener('icecandidate',(e)=>{const cd=e.candidate;if(!cd||!cd.candidate)return;const m=/ typ (\w+)/.exec(cd.candidate);const k=(cd.type||(m&&m[1])||'?')+(/\.local /.test(cd.candidate)?' mDNS':'')+'/'+String(cd.protocol||(/ (udp|tcp) /i.exec(cd.candidate)||[])[1]||'?').toLowerCase();NETD.cand[k]=(NETD.cand[k]||0)+1;});pc.addEventListener('icecandidateerror',(e)=>netdLog(who+' : serveur '+(e.url||'?')+' injoignable (code '+e.errorCode+')'));pc.addEventListener('icegatheringstatechange',()=>netdLog(who+' : recherche de chemins '+pc.iceGatheringState));pc.addEventListener('iceconnectionstatechange',()=>netdLog(who+' : chemin '+pc.iceConnectionState));}
 async function netdPath(c,who){const pc=c&&c.peerConnection;if(!pc||!pc.getStats)return;try{const st=await pc.getStats();let pair=null;st.forEach((x)=>{if(x.type==='transport'&&x.selectedCandidatePairId)pair=st.get(x.selectedCandidatePairId)||pair;});const a=pair&&st.get(pair.localCandidateId),b=pair&&st.get(pair.remoteCandidateId);netdLog(who+' : chemin retenu '+(a?a.candidateType+'/'+a.protocol:'?')+' vers '+(b?b.candidateType:'?'));}catch(e){}}
@@ -7408,7 +7408,7 @@ const k=typeof m.k==='string'?m.k.slice(0,32):'';const prev=k?[...NET.players.va
 if(NET.players.size>=netMax()){try{c.send({t:'deny',why:'full'});}catch(e){}setTimeout(()=>c.close(),800);return;}
 const cnt=netTeamCounts(),want=NET.srv&&(m.tm===0||m.tm===1)&&(m.mig||(SRV.st&&SRV.st.ps))?m.tm:-1;pl={id,k,n:netClean(m.n),lv:clamp(m.lv|0,0,100),t:prev?prev.t:want>=0?want:cnt[1]<cnt[0]?1:0,conn:c,ig:!!m.mig&&NET.on,seen:now,r:!!c.relay,ld:m.mig?100:0};NET.players.set(id,pl);netStatus(prev?`${_t('{0} a changé de connexion{1}.',pl.n,pl.r?' '+_t('(relais)'):'')}`:`${_t('{0} a rejoint le salon.',pl.n)}`);netLobbyChanged();return;}
 if(!pl)return;const r=pl.rate||(pl.rate={t:now,p:0,o:0});if(now-r.t>=1000){r.t=now;r.p=0;r.o=0;}
-if(m.t==='p'?++r.p>180:(m.t==='nick'||m.t==='team'||m.t==='dupla'||m.t==='lv')&&++r.o>3)return;switch(m.t){case'nick':pl.n=netClean(m.n);netLobbyChanged();break;case'lv':pl.lv=clamp(m.lv|0,0,100);netLobbyChanged();break;case'chat':chatHostRelay(id,m.x);break;case'dupla':brDuplaEscolher(pl,m.d);break;case'team':if(!pl.ig){pl.t=1-pl.t;netLobbyChanged();}break;case'join':if(NET.phase!=='lobby'&&!pl.ig){pl.ig=true;pl.late=NET.phase==='loading';netLobbyChanged();netSendTo(pl,{t:'start',cfg:NET.cfg,team:pl.t,tl:NET.phase==='playing'?MATCH.timeLeft:NET.cfg.time*60});netRebalanceBots();}
+if(m.t==='p'?++r.p>180:(m.t==='nick'||m.t==='team'||m.t==='dupla'||m.t==='lv')&&++r.o>3)return;switch(m.t){case'nick':pl.n=netClean(m.n);netLobbyChanged();break;case'lv':pl.lv=clamp(m.lv|0,0,100);netLobbyChanged();break;case'chat':chatHostRelay(id,m.x);break;case'dupla':brDuplaEscolher(pl,m.d);break;case'team':if(!pl.ig){pl.t=1-pl.t;netLobbyChanged();}break;case'join':if(NET.phase!=='lobby'&&!pl.ig){pl.ig=true;pl.late=NET.phase==='loading';netLobbyChanged();netSendTo(pl,{t:'start',cfg:NET.cfg,team:pl.t,brSeed:NET.brLootSeed,tl:NET.phase==='playing'?MATCH.timeLeft:NET.cfg.time*60});netRebalanceBots();}
 break;case'leave':if(pl.ig){pl.ig=false;netRemoveById(id);netBroadcast({t:'gone',id},true,id);netLobbyChanged();netRebalanceBots();netCheckGo();}
 break;case'ld':pl.ld=m.m===NET.cfg.map?clamp(m.p|0,0,100):0;netLobbySoon();netCheckGo();break;case'p':if(!pl.ig||!NET.on||!m.p||typeof m.p!=='object')break;netApply(id,m.p);netBroadcast({t:'ps',l:[[id,m.p]]},true,id);break;}}
 function netHostForget(pl){NET.players.delete(pl.id);if(pl.ig){netRemoveById(pl.id);netBroadcast({t:'gone',id:pl.id});}
@@ -7420,8 +7420,8 @@ function netLobbyMsg(){const players=[...NET.players.values()].map((p)=>({id:p.i
 function netLobbyChanged(){clearTimeout(NET.lobbyTimer);NET.lobbyTimer=0;if(NET.role==='host'){netBroadcast(netLobbyMsg());netPubSync();if(NET.srv)srvHostTick();}
 netRender();}
 function netLobbySoon(){if(!NET.lobbyTimer)NET.lobbyTimer=setTimeout(netLobbyChanged,400);}
-function netLaunch(){if(NET.role!=='host'||!NET.joined||NET.phase!=='lobby')return;NET.phase='loading';NET.startT=performance.now();for(const pl of NET.players.values()){pl.ig=true;pl.late=false;}
-netLobbyChanged();const tl=NET.cfg.time*60;for(const pl of NET.players.values())netSendTo(pl,{t:'start',cfg:NET.cfg,team:pl.t,tl});netStartOnline({cfg:NET.cfg,team:NET.players.get(NET.me).t,tl});netCheckGo();}
+function netLaunch(){if(NET.role!=='host'||!NET.joined||NET.phase!=='lobby')return;NET.phase='loading';if(brModo(NET.cfg.mode)){let s=(Math.random()*4294967296)>>>0;if(s===NET.brLootSeed)s=(s+1)>>>0;NET.brLootSeed=s;}else NET.brLootSeed=null;NET.startT=performance.now();for(const pl of NET.players.values()){pl.ig=true;pl.late=false;}
+netLobbyChanged();const tl=NET.cfg.time*60;for(const pl of NET.players.values())netSendTo(pl,{t:'start',cfg:NET.cfg,team:pl.t,brSeed:NET.brLootSeed,tl});netStartOnline({cfg:NET.cfg,team:NET.players.get(NET.me).t,brSeed:NET.brLootSeed,tl});netCheckGo();}
 function netCheckGo(){if(NET.role!=='host'||NET.phase!=='loading')return;if(performance.now()-NET.startT<NET_LOAD_WAIT*1000)for(const pl of NET.players.values())if(pl.ig&&!pl.late&&(pl.ld|0)<100)return;NET.phase='playing';netLobbyChanged();}
 function netGo(){return NET.role!=='off'&&NET.phase==='playing';}
 function netLoadReport(force){if(NET.role==='off'||!NET.joined)return;const map=NET.cfg.map,p=MAPL.id!==map?0:MAPL.state==='ready'?100:Math.min(99,Math.round(MAPL.p*100));const key=map+':'+p,now=performance.now();if(!force&&(key===NET.ldKey||(p<100&&now-NET.ldT<600)))return;NET.ldKey=key;NET.ldT=now;if(NET.role==='client'){netSend({t:'ld',m:map,p});return;}
@@ -7457,7 +7457,7 @@ break;case'deny':netReset(m.why==='full'?_t('Ce salon est complet (8 joueurs).')
 function netPhase(ph){return ph==='playing'||ph==='loading'?ph:'lobby';}
 function netCfg(c){c=c||{};const map=mapById(c.map).id,mode=MODE_IDS.includes(c.mode)&&(c.mode!=='dom'||MAP_DEFS[map].dom)?c.mode:'tdm';const L=MODES[mode].limits,limit=L.includes(+c.limit)?+c.limit:L[1];const time=[5,10,15].includes(+c.time)?+c.time:10;const diff=[0,1,2].includes(+c.diff)?+c.diff:2;return{bots:+c.bots?1:0,diff,limit,time,map:brMapaDe(mode,map),mode,pub:+c.pub?1:0};}
 function netStartOnline(m){NET.cfg=netCfg(m.cfg);NET.team=m.team===1?1:0;NET.quickJoin=false;menuLaunch({online:true,map:NET.cfg.map,deploy:()=>netStartOnlineNow(m)});}
-function netStartOnlineNow(m){NET.cfg=netCfg(m.cfg);NET.team=m.team===1?1:0;for(const e of NET.remotes.values())netRemoveRemote(e);NET.remotes.clear();NET.seen.clear();NET.seenT.clear();NET.ak.clear();NET.sent.length=0;NET.held.length=0;NET.on=true;NET.shots=0;NET.lastPub=0;PL.ent.netQ={seq:0,list:[]};NET.goneK=[0,0];if(MATCH.state==='paused')$('pause').classList.remove('show');startMatch({online:true});if(typeof m.tl==='number'&&isFinite(m.tl))MATCH.timeLeft=m.tl;if(NET.role==='host')netRebalanceBots();netRender();}
+function netStartOnlineNow(m){NET.brLootSeed=Number.isInteger(m.brSeed)&&m.brSeed>=0&&m.brSeed<=4294967295?m.brSeed:null;NET.cfg=netCfg(m.cfg);NET.team=m.team===1?1:0;for(const e of NET.remotes.values())netRemoveRemote(e);NET.remotes.clear();NET.seen.clear();NET.seenT.clear();NET.ak.clear();NET.sent.length=0;NET.held.length=0;NET.on=true;NET.shots=0;NET.lastPub=0;PL.ent.netQ={seq:0,list:[]};NET.goneK=[0,0];if(MATCH.state==='paused')$('pause').classList.remove('show');startMatch({online:true});if(typeof m.tl==='number'&&isFinite(m.tl))MATCH.timeLeft=m.tl;if(NET.role==='host')netRebalanceBots();netRender();}
 function netJoinRunning(){if(NET.role==='client'&&NET.phase!=='lobby'&&!NET.on&&!UI.flow)netSend({t:'join'});}
 function netLeaveMatch(silent){if(!NET.on)return;NET.on=false;netMigDone(true);for(const e of NET.remotes.values())netRemoveRemote(e);NET.remotes.clear();NET.seen.clear();NET.seenT.clear();NET.ak.clear();NET.sent.length=0;NET.held.length=0;netDisableBots();if(!silent){if(NET.role==='client')netSend({t:'leave'});else if(NET.role==='host')netMatchEnded();}
 netRender();}
@@ -14357,7 +14357,7 @@ bindRebuild();
    - sem séries de abates (helicóptero, mecha...);
    - morto, a câmera passa a seguir quem ainda está vivo.
    Por dentro a partida é um "cada um por si" (MATCH.mode = 'ffa'); BR.on diz que é battle royale. Em rede, a zona e as armas do
-   chão saem da mesma semente em todo mundo (código do salão + mapa) e o relógio é o da partida (MATCH.timeLeft, que vem do host). */
+   chão saem da mesma semente de partida em todo mundo do salão e o relógio é o da partida (MATCH.timeLeft, que vem do host). */
 const BR = { on: false, ordem: 0, armado: false, T0: 0, z: null, plano: null, malha: null, estado: '', botT: 0, ver: null, cam: null, hudFora: null, roTxt: null, aviso: null, lugar: 0 };
 // os dois battle royale: o de cada um por si ('br') e o em dupla ('brduo', ferramentas/tiro-br-dupla.js)
 // a faca na hora do golpe (troca no tiro-frontline.js): o alvo do aperto, se ainda estiver a até 2,5 m; senão, o inimigo mais perto
@@ -14742,12 +14742,14 @@ function brInicio() {
   for (const e of entities) { e.brOut = 0; e.brT = 0; }
   DROP.life = 1e9; DROP.max = 260; // (260: até 110 armas por construção, as dos módulos e dos marcadores, mais as que caem dos mortos)
   const seed = MATCH.online ? brHash(String(netCodeNow() || '') + '|' + CURMAP.id) : (Math.random() * 4294967296) >>> 0;
+  // A zona conserva sua regra; o loot usa uma semente nova compartilhada pelo anfitrião.
+  const lootSeed = BR.lootSeed = MATCH.online && Number.isInteger(NET.brLootSeed) ? NET.brLootSeed >>> 0 : seed;
   BR.plano = brPlano(brRng(seed));
-  brLoot(brRng(seed ^ 0x9e3779b9));
+  brLoot(brRng(lootSeed ^ 0x9e3779b9));
   const lootPts = DROP.list.map((d) => [d.obj.position.x, d.obj.position.y - 0.5, d.obj.position.z]); // onde as armas do chão começaram
-  brCaixasPoe(brRng(seed ^ 0x51ed270b));
-  brGranadasPoe(brRng(seed ^ 0x6c8e9cf5), lootPts);
-  brPecasPoe(brRng(seed ^ 0x3b1d7e55), lootPts);
+  brCaixasPoe(brRng(lootSeed ^ 0x51ed270b));
+  brGranadasPoe(brRng(lootSeed ^ 0x6c8e9cf5), lootPts);
+  brPecasPoe(brRng(lootSeed ^ 0x3b1d7e55), lootPts);
   BR.slots = brSlots(brRng(seed ^ 0x2545f491));
   const g = new THREE.CylinderGeometry(1, 1, 1, 128, 1, true);
   const m = new THREE.MeshBasicMaterial({ color: 0x3d9bff, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
@@ -16094,7 +16096,7 @@ function brTatAreas() {
   const grupos = new Map();
   for (const p of pontos) { const chave = Math.floor(p[0] / 25) + ',' + Math.floor(p[2] / 25); if (!grupos.has(chave)) grupos.set(chave, []); grupos.get(chave).push(p); }
   const candidatos = [...grupos.values()].filter((g) => g.length >= 2).sort((a, b) => b.length - a.length);
-  const seed = MATCH.online ? brHash(String(netCodeNow() || '') + '|' + CURMAP.id) : (Math.random() * 4294967296) >>> 0, rnd = brRng(seed ^ 0x1a72b239);
+  const rnd = brRng(BR.lootSeed ^ 0x1a72b239);
   for (const g of candidatos) {
     const p = g[Math.floor(rnd() * g.length)];
     if (BR_TAT.areas.some((a) => hyp(a.x - p[0], a.z - p[2]) < 35)) continue;

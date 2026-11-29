@@ -16344,10 +16344,11 @@ const TIRO_CLASSES_CONFIG = {
   limiteNome: 24,
   limiteCuringas: 2,
   battleRoyale: { chanceVantagem: 0.2, maxVantagens: 2, raioUso: 1.7, intervaloRede: 3 },
-  limites: { principal: 2, secundaria: 1, vantagens: 2 },
+  limites: { principal: 3, secundaria: 1, vantagens: 2 }, // (2026-11-29, o Thiago: "só 2/2 é foda, deixa o padrão ser 3/3")
   equipamentos: { quantidadeLetal: 1, quantidadeTatica: 1 },
   curingas: {
-    maoCheia: { nome: 'Mão Cheia', descricao: 'Libera o terceiro acessório da arma principal.' },
+    maoCheia: { nome: 'Mão Cheia', descricao: 'Libera o quarto acessório da arma principal (4/4).' },
+    arsenalCompleto: { nome: 'Arsenal Completo', descricao: 'Libera o quarto e o quinto acessório da arma principal (5/5).' },
     vantagemExtra: { nome: 'Vantagem Extra', descricao: 'Libera a terceira vantagem.' },
     pistoleiro: { nome: 'Pistoleiro', descricao: 'Libera o segundo acessório da arma secundária.' },
   },
@@ -16389,6 +16390,15 @@ const TIRO_CLASSES_CONFIG = {
   },
 };
 
+// Acessórios da arma principal: 3 no padrão, 4 com Mão Cheia, 5 com Arsenal Completo (os dois juntos não somam).
+TIRO_CLASSES_CONFIG.limitePrincipal = (curingas) => TIRO_CLASSES_CONFIG.limites.principal + (curingas.includes('arsenalCompleto') ? 2 : curingas.includes('maoCheia') ? 1 : 0);
+// O teto do jogo era 4 por arma: passa a 5 para caber o Arsenal Completo. No battle royale (sem classes) continua 4.
+ATT_MAX.primary = Math.max(ATT_MAX.primary, 5);
+{
+  const teto0 = attMax;
+  attMax = function (base) { const n = teto0(base); return typeof BR !== 'undefined' && BR.on ? Math.min(n, 4) : n; };
+}
+
 // Uma lista por arma, pronta para receber exceções específicas sem alterar o
 // código de seleção ou os modelos. Os encaixes físicos continuam valendo.
 TIRO_CLASSES_CONFIG.compatibilidade = {};
@@ -16420,7 +16430,7 @@ function tcErroClasse(c) {
   if (c.curingas.some((id) => !tcTem(C.curingas, id)) || c.curingas.length > C.limiteCuringas) return 'São permitidos até dois curingas diferentes.';
   if (c.vantagens.some((id) => !tcTem(C.vantagens, id)) || c.vantagens.length > C.limites.vantagens + Number(c.curingas.includes('vantagemExtra'))) return 'A classe excede o limite de vantagens.';
   for (const [arma, ids, limite] of [
-    [c.principal, c.acessoriosPrincipal, C.limites.principal + Number(c.curingas.includes('maoCheia'))],
+    [c.principal, c.acessoriosPrincipal, C.limitePrincipal(c.curingas)],
     [c.secundaria, c.acessoriosSecundaria, C.limites.secundaria + Number(c.curingas.includes('pistoleiro'))],
   ]) {
     if (ids.length > limite) return 'A classe excede o limite de acessórios.';
@@ -16996,12 +17006,12 @@ function tcSalvarExtras(i, novo) {
   catch (_) { TC_CLASSES.erro = 'Não foi possível salvar as vantagens neste aparelho.'; return false; }
 }
 function tcPontosNativos(c, t) { return (t.principalAtiva === false ? 0 : Number(!!c.primary) + c.pa.length) + (t.secundariaAtiva === false ? 0 : Number(!!c.secondary) + c.sa.length) + Number(t.letal !== false) + t.vantagens.length + t.curingas.length + Number(t.tatica); }
-function tcLimiteAcessorios(t, sec) { return sec ? TIRO_CLASSES_CONFIG.limites.secundaria + Number(t.curingas.includes('pistoleiro')) : TIRO_CLASSES_CONFIG.limites.principal + Number(t.curingas.includes('maoCheia')); }
+function tcLimiteAcessorios(t, sec) { return sec ? TIRO_CLASSES_CONFIG.limites.secundaria + Number(t.curingas.includes('pistoleiro')) : TIRO_CLASSES_CONFIG.limitePrincipal(t.curingas); }
 function tcErroExtras(c, antes, depois) {
   const C = TIRO_CLASSES_CONFIG;
   if (depois.curingas.length > C.limiteCuringas) return 'São permitidos até dois curingas.';
   if (depois.vantagens.length > C.limites.vantagens + Number(depois.curingas.includes('vantagemExtra'))) return 'Use Vantagem Extra para a terceira vantagem.';
-  if (antes.curingas.includes('maoCheia') && !depois.curingas.includes('maoCheia') && c.pa.length > C.limites.principal) return 'Retire o terceiro acessório principal antes do curinga.';
+  if (c.pa.length > C.limitePrincipal(depois.curingas) && c.pa.length <= C.limitePrincipal(antes.curingas)) return 'Retire os acessórios a mais da arma principal antes de tirar o curinga.';
   if (antes.curingas.includes('pistoleiro') && !depois.curingas.includes('pistoleiro') && c.sa.length > C.limites.secundaria) return 'Retire o segundo acessório da pistola antes do curinga.';
   if (antes.principalAtiva === false && depois.principalAtiva !== false && c.pa.length > tcLimiteAcessorios(depois, false)) return 'Retire os acessórios excedentes ou escolha Mão Cheia.';
   if (antes.secundariaAtiva === false && depois.secundariaAtiva !== false && c.sa.length > tcLimiteAcessorios(depois, true)) return 'Retire os acessórios excedentes ou escolha Pistoleiro.';
@@ -17058,7 +17068,7 @@ function tcRenderExtras() {
     const lista = sec ? c.sa : c.pa; if (lista.includes(id)) return alterar(i, which, id);
     if (!attFits(WEAPONS[sec ? c.secondary : c.primary], id)) return alterar(i, which, id);
     const mesma = lista.some((x) => attGroup(x) === attGroup(id)), acrescimo = mesma ? 0 : 1;
-    if (acrescimo && lista.length >= tcLimiteAcessorios(t, sec)) return sec ? 'Use Pistoleiro para um segundo acessório.' : 'Use Mão Cheia para um terceiro acessório.';
+    if (acrescimo && lista.length >= tcLimiteAcessorios(t, sec)) return sec ? 'Use Pistoleiro para um segundo acessório.' : lista.length >= 5 ? 'A arma principal já tem 5 acessórios.' : lista.length >= 4 ? 'Use Arsenal Completo para o quinto acessório.' : 'Use Mão Cheia (4/4) ou Arsenal Completo (5/5) para mais acessórios.';
     if (acrescimo && (sec ? t.secundariaAtiva !== false : t.principalAtiva !== false) && tcPontosNativos(c, t) >= TIRO_CLASSES_CONFIG.pontos) return 'A classe já usa os 10 pontos.';
     return alterar(i, which, id);
   };

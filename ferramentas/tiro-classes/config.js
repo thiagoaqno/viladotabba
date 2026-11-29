@@ -25,7 +25,7 @@ const TIRO_CLASSES_CONFIG = {
   acessorios: {
     red: { nome: 'Ponto Vermelho', grupo: 'optica', categorias: ['ar', 'smg', 'shotgun', 'pistol'], descricao: 'Mira limpa para distâncias curtas.' },
     holo: { nome: 'Holográfica', grupo: 'optica', categorias: ['ar', 'smg', 'shotgun'], descricao: 'Janela ampla para mirar.' },
-    luneta3: { nome: 'Luneta 3x', grupo: 'optica', categorias: ['ar'], descricao: 'Amplia a visão, mas torna a mira mais lenta.', aumento: 3, tempoMira: 1.16 },
+    luneta3: { nome: 'Luneta 3x', nivel: 6, grupo: 'optica', categorias: ['ar'], descricao: 'Amplia a visão, mas torna a mira mais lenta.', aumento: 3, tempoMira: 1.16 },
     xmag: { nome: 'Carregador Estendido', grupo: 'carregador', categorias: ['ar', 'smg', 'sniper', 'shotgun', 'pistol'], descricao: 'Mais munição por carregador; recarga mais lenta.', capacidade: 1.5, tempoRecarga: 1.15 },
     vgrip: { nome: 'Empunhadura', grupo: 'empunhadura', categorias: ['ar', 'smg'], descricao: 'Reduz o recuo vertical; mira um pouco mais lenta.', recuoVertical: 0.7, tempoMira: 1.05 },
     sil: { nome: 'Supressor', grupo: 'boca', categorias: ['ar', 'smg', 'sniper', 'pistol'], descricao: 'Disparo discreto, com alcance reduzido.', alcance: 0.85 },
@@ -40,14 +40,14 @@ const TIRO_CLASSES_CONFIG = {
   },
   novasArmas: {
     // (2026-11-28) armas reais no lugar dos nomes genéricos; os ids ficam (são o que está salvo nas classes)
-    trinca: { nome: 'M16A4', base: 'm4', timbre: 0.92, mecanica: 1850, dano: [34, 25], alcance: [25, 60], rpm: 800, rajada: 3, intervaloRajada: 0.22, pente: 30, reserva: 120, recarga: 2.3, recargaVazia: 2.8, recuo: { v: 0.009, h: 0.004, kick: 0.026, rot: 0.038 }, mira: 0.24, movimento: 0.94, pesoLoot: 2.5 },
-    vespa: { nome: 'MAC-10', base: 'vector', timbre: 1.18, mecanica: 2450, dano: [24, 13], alcance: [8, 22], rpm: 1090, pente: 30, reserva: 150, recarga: 1.9, recargaVazia: 2.3, recuo: { v: 0.012, h: 0.01, kick: 0.022, rot: 0.042 }, mira: 0.15, movimento: 1.07, pesoLoot: 2.5 },
-    bacamarte: { nome: 'Coach Gun', base: 'm1014', timbre: 0.8, mecanica: 1320, dano: [29, 6], alcance: [6, 19], rpm: 210, pente: 2, reserva: 24, recarga: 2.5, recargaVazia: 2.7, recuo: { v: 0.055, h: 0.019, kick: 0.09, rot: 0.13 }, mira: 0.24, movimento: 0.99, pesoLoot: 1.5 },
+    trinca: { nome: 'M16A4', desbloqueio: { from: 'm4', level: 5 }, base: 'm4', timbre: 0.92, mecanica: 1850, dano: [34, 25], alcance: [25, 60], rpm: 800, rajada: 3, intervaloRajada: 0.22, pente: 30, reserva: 120, recarga: 2.3, recargaVazia: 2.8, recuo: { v: 0.009, h: 0.004, kick: 0.026, rot: 0.038 }, mira: 0.24, movimento: 0.94, pesoLoot: 2.5 },
+    vespa: { nome: 'MAC-10', desbloqueio: { from: 'mp7', level: 6 }, base: 'vector', timbre: 1.18, mecanica: 2450, dano: [24, 13], alcance: [8, 22], rpm: 1090, pente: 30, reserva: 150, recarga: 1.9, recargaVazia: 2.3, recuo: { v: 0.012, h: 0.01, kick: 0.022, rot: 0.042 }, mira: 0.15, movimento: 1.07, pesoLoot: 2.5 },
+    bacamarte: { nome: 'Coach Gun', desbloqueio: { from: 'm1014', level: 5 }, base: 'm1014', timbre: 0.8, mecanica: 1320, dano: [29, 6], alcance: [6, 19], rpm: 210, pente: 2, reserva: 24, recarga: 2.5, recargaVazia: 2.7, recuo: { v: 0.055, h: 0.019, kick: 0.09, rot: 0.13 }, mira: 0.24, movimento: 0.99, pesoLoot: 1.5 },
     // (2026-11-28) armas famosas pedidas pelo Thiago
-    hk416: { nome: 'HK416', base: 'm4', timbre: 0.95, mecanica: 1900, dano: [31, 23], alcance: [22, 55], rpm: 850, pente: 30, reserva: 150, recarga: 2.2, recargaVazia: 2.7, recuo: { v: 0.008, h: 0.004, kick: 0.024, rot: 0.036 }, mira: 0.22, movimento: 0.97, pesoLoot: 2 },
-    g36: { nome: 'G36', base: 'm4', timbre: 0.9, mecanica: 1750, dano: [30, 22], alcance: [24, 58], rpm: 750, pente: 30, reserva: 150, recarga: 2.4, recargaVazia: 2.9, recuo: { v: 0.0075, h: 0.0035, kick: 0.024, rot: 0.034 }, mira: 0.25, movimento: 0.95, pesoLoot: 2 },
-    python: { nome: 'Python .357', base: 'deagle', timbre: 0.85, mecanica: 1500, dano: [62, 40], alcance: [14, 32], rpm: 170, pente: 6, reserva: 36, recarga: 3.0, recargaVazia: 3.0, recuo: { v: 0.05, h: 0.012, kick: 0.08, rot: 0.12 }, mira: 0.2, movimento: 1.02, pesoLoot: 1.5 },
-    muralha: { nome: 'M249', base: 'm4', timbre: 0.84, mecanica: 1580, dano: [30, 22], alcance: [25, 60], rpm: 750, pente: 100, reserva: 200, recarga: 6.0, recargaVazia: 6.8, recuo: { v: 0.012, h: 0.006, kick: 0.034, rot: 0.05 }, mira: 0.45, movimento: 0.8, pesoLoot: 0.5 },
+    hk416: { nome: 'HK416', desbloqueio: { from: 'm4', level: 8 }, base: 'm4', timbre: 0.95, mecanica: 1900, dano: [31, 23], alcance: [22, 55], rpm: 850, pente: 30, reserva: 150, recarga: 2.2, recargaVazia: 2.7, recuo: { v: 0.008, h: 0.004, kick: 0.024, rot: 0.036 }, mira: 0.22, movimento: 0.97, pesoLoot: 2 },
+    g36: { nome: 'G36', desbloqueio: { from: 'hk416', level: 6 }, base: 'm4', timbre: 0.9, mecanica: 1750, dano: [30, 22], alcance: [24, 58], rpm: 750, pente: 30, reserva: 150, recarga: 2.4, recargaVazia: 2.9, recuo: { v: 0.0075, h: 0.0035, kick: 0.024, rot: 0.034 }, mira: 0.25, movimento: 0.95, pesoLoot: 2 },
+    python: { nome: 'Python .357', desbloqueio: { from: 'deagle', level: 5 }, base: 'deagle', timbre: 0.85, mecanica: 1500, dano: [62, 40], alcance: [14, 32], rpm: 170, pente: 6, reserva: 36, recarga: 3.0, recargaVazia: 3.0, recuo: { v: 0.05, h: 0.012, kick: 0.08, rot: 0.12 }, mira: 0.2, movimento: 1.02, pesoLoot: 1.5 },
+    muralha: { nome: 'M249', desbloqueio: { from: 'scarh', level: 7 }, base: 'm4', timbre: 0.84, mecanica: 1580, dano: [30, 22], alcance: [25, 60], rpm: 750, pente: 100, reserva: 200, recarga: 6.0, recargaVazia: 6.8, recuo: { v: 0.012, h: 0.006, kick: 0.034, rot: 0.05 }, mira: 0.45, movimento: 0.8, pesoLoot: 0.5 },
   },
 };
 

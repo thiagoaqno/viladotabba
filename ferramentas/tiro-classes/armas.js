@@ -394,7 +394,7 @@ for (const [id, cfg] of Object.entries(TIRO_CLASSES_CONFIG.novasArmas)) {
   defineGun(id, base.fam, (c) => tcModeloArma(c, id));
   Object.assign(d, { id, key: id, model: id, name: cfg.nome, sound: id, dmg: cfg.dano.slice(), range: cfg.alcance.slice(), rpm: cfg.rpm, mag: cfg.pente, reserve: cfg.reserva,
     reload: cfg.recarga, reloadEmpty: cfg.recargaVazia, recoil: { ...cfg.recuo }, adsTime: cfg.mira, move: cfg.movimento, slots: base.slots.slice(), att: [], camo: null, feel: { ...base.feel }, stats: { ...base.stats }, ai: { ...base.ai } });
-  delete d.unlock; d.base = d;
+  d.unlock = { ...cfg.desbloqueio }; d.base = d;
   if (id === 'trinca') { d.auto = false; d.rajada = cfg.rajada; }
   if (id === 'bacamarte') { delete d.tube; delete d.shellTime; d.auto = false; d.shell = 'shotgun'; }
   WEAPONS[id] = d; FEEL[id] = d.feel; WEAPON_ID_BY_NAME[d.name] = id;

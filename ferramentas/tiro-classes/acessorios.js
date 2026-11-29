@@ -1,10 +1,10 @@
 /* Conecta os acessórios existentes aos valores e à compatibilidade das classes. */
 {
   const C = TIRO_CLASSES_CONFIG.acessorios;
-  ATT.luneta3 = { id: 'luneta3', slot: 'optic', name: C.luneta3.nome, lvl: 1, fam: ['rifle'], mods: { ads: C.luneta3.tempoMira }, desc: C.luneta3.descricao };
+  ATT.luneta3 = { id: 'luneta3', slot: 'optic', name: C.luneta3.nome, lvl: C.luneta3.nivel, fam: ['rifle'], mods: { ads: C.luneta3.tempoMira }, desc: C.luneta3.descricao };
   ATT_BUILD.luneta3 = ATT_BUILD.acog;
   for (const id of ['red', 'holo', 'xmag', 'vgrip', 'sil', 'laser', 'nostock']) {
-    ATT[id].name = C[id].nome; ATT[id].desc = C[id].descricao; ATT[id].lvl = 1;
+    ATT[id].name = C[id].nome; ATT[id].desc = C[id].descricao;
   }
   ATT.red.mods = {}; ATT.holo.mods = {};
   ATT.xmag.mods = { magx: C.xmag.capacidade, reload: C.xmag.tempoRecarga };

@@ -22,7 +22,7 @@ function tcSalvarExtras(i, novo) {
   if (d.versao === 1) copia = { versao: 2, anterior: d, classes: d.classes.map((x) => ({ vantagens: x.vantagens.slice(), curingas: x.curingas.slice(), tatica: x.tatica, principalAtiva: true, secundariaAtiva: true, letal: true })) };
   else copia = { ...d, classes: d.classes.map((x) => ({ ...x, vantagens: x.vantagens.slice(), curingas: x.curingas.slice() })) };
   copia.classes[c.slot] = { vantagens: novo.vantagens.slice(), curingas: novo.curingas.slice(), tatica: novo.tatica, principalAtiva: novo.principalAtiva !== false, secundariaAtiva: novo.secundariaAtiva !== false, letal: novo.letal !== false };
-  try { localStorage.setItem(TIRO_CLASSES_CHAVE, JSON.stringify(copia)); TC_CLASSES.dados = copia; return true; }
+  try { localStorage.setItem(TIRO_CLASSES_CHAVE, JSON.stringify(copia)); TC_CLASSES.dados = copia; arsLoadoutEdit(); return true; }
   catch (_) { TC_CLASSES.erro = 'Não foi possível salvar as vantagens neste aparelho.'; return false; }
 }
 function tcPontosNativos(c, t) { return (t.principalAtiva === false ? 0 : Number(!!c.primary) + c.pa.length) + (t.secundariaAtiva === false ? 0 : Number(!!c.secondary) + c.sa.length) + Number(t.letal !== false) + t.vantagens.length + t.curingas.length + Number(t.tatica); }

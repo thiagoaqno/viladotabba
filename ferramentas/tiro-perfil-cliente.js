@@ -14,7 +14,10 @@
   if (P && !P.token) P = null;
   function guardaP() { if (P) set0.call(ls, K, JSON.stringify(P)); else ls.removeItem(K); }
   function coletar() { var d = {}; CH.forEach(function (k) { var v = ls.getItem(k); if (v != null) d[k] = v; }); return d; }
-  function aplicar(d) { CH.forEach(function (k) { if (d && typeof d[k] === "string") set0.call(ls, k, d[k]); }); }
+  function aplicar(d) { var atualizado = TiroResetArsenal.atualizar(d); CH.forEach(function (k) { if (atualizado.dados && typeof atualizado.dados[k] === "string") set0.call(ls, k, atualizado.dados[k]); }); }
+  // O mesmo reset vale no programa de PC sem internet, antes de o jogo ler o arsenal.
+  var localAtualizado = TiroResetArsenal.atualizar(coletar());
+  if (localAtualizado.alterado) aplicar(localAtualizado.dados);
   function sincronizar(x, url) { x.open("GET", url, false); x.send(); return x; }
 
   // No programa de PC (o jogo em 127.0.0.1, servidor/corrida/corrida-pc.js), o perfil é o do SITE: o servidor local diz o

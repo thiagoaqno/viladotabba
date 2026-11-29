@@ -13,6 +13,7 @@
 //   GET  /tiro/perfil/elo/placar              → { placar: [{ nome, pontos, ranque }] }
 //   GET  /tiro/perfil/elo/nomes?n=a,b         → { ranques: { a: { nome, rotulo } } } (o selo no placar da partida)
 const express = require("express");
+const resetArsenal = require("./tiro-reset-arsenal.js");
 
 const CHAVES = /^(cod_arsenal|dc_settings|cod_nick|dc_grenade|dc_couteau|tiro_classes)$/; // o que o perfil.js copia
 const MAX_DADOS = 200 * 1024;
@@ -47,9 +48,15 @@ module.exports = function ligarPerfilTiro(app) {
   });
   // no programa de PC: o endereço do site, para o perfil-galera.js guardar o perfil lá (no site, vazio)
   r.get("/site", (req, res) => res.json({ site: (process.env.CORRIDA_SITE || "").replace(/\/+$/, "") }));
+  function atualizarPerfil(p) {
+    if (!p) return p;
+    const atualizado = resetArsenal.atualizar(p.dados);
+    if (atualizado.alterado) { bd().salvarPerfilTiro(p.id, atualizado.dados); p.dados = atualizado.dados; }
+    return p;
+  }
   const dono = (req) => {
     const t = String(req.get("X-Tiro-Token") || (req.body && req.body.token) || "");
-    try { return bd().perfilTiroPorToken(t); } catch { return null; }
+    try { return atualizarPerfil(bd().perfilTiroPorToken(t)); } catch { return null; }
   };
   const erro = (res, st, msg) => res.status(st).json({ erro: msg });
 
@@ -57,7 +64,7 @@ module.exports = function ligarPerfilTiro(app) {
     const nome = limparNome(req.body && req.body.nome);
     if (nome.length < 2) return erro(res, 400, "Escolha um nome com pelo menos 2 letras.");
     try {
-      const c = bd().criarPerfilTiro(nome, limparDados(req.body.dados));
+      const c = bd().criarPerfilTiro(nome, resetArsenal.atualizar(limparDados(req.body.dados)).dados);
       res.json({ token: c.token, codigo: c.recuperacao, nome });
     } catch (e) { console.warn("tiro-perfil criar:", e.message); erro(res, 500, "O perfil não foi criado. Tente de novo."); }
   });
@@ -69,16 +76,52 @@ module.exports = function ligarPerfilTiro(app) {
     const p = dono(req); if (!p) return erro(res, 401, "Perfil não encontrado neste aparelho.");
     const nome = req.body && req.body.nome ? limparNome(req.body.nome) : "";
     const novo = limparDados(req.body && req.body.dados);
-    // o progresso nunca volta para trás: um aparelho que ficou sem internet e manda depois não apaga o que foi jogado em
-    // outro (o XP total do jogador, px, só cresce). Nesse caso a resposta leva os dados do servidor, e o aparelho os pega.
-    let maisNovo = false;
-    if (novo.cod_arsenal && p.dados.cod_arsenal && pxDe(novo.cod_arsenal) < pxDe(p.dados.cod_arsenal)) { delete novo.cod_arsenal; maisNovo = true; }
+    let antigo = false;
+    if (novo.cod_arsenal && !resetArsenal.ler(novo.cod_arsenal)) return erro(res, 400, "Arsenal inválido: o progresso anterior foi preservado.");
+    if (novo.cod_arsenal && resetArsenal.versao(novo.cod_arsenal) < resetArsenal.EPOCA) {
+      // Uma versão antiga pode trazer XP novo, mas nunca pode restaurar suas classes.
+      const a = resetArsenal.ler(novo.cod_arsenal), atual = resetArsenal.ler(p.dados.cod_arsenal);
+      if (!atual) return erro(res, 400, "Arsenal salvo inválido: o progresso anterior foi preservado.");
+      a.cfg = atual.cfg || {}; a.custom = atual.custom || []; a.lt = atual.lt || 0; a.epocaClasses = resetArsenal.EPOCA;
+      novo.cod_arsenal = JSON.stringify(a); delete novo.tiro_classes; antigo = true;
+    } else if (!novo.cod_arsenal && novo.tiro_classes) { delete novo.tiro_classes; antigo = true; }
+    // O XP e a edição de classes têm relógios diferentes: um aparelho recém-atualizado
+    // não pode substituir as classes refeitas em outro só porque tem mais XP pendente.
+    let maisNovo = antigo;
+    if (novo.cod_arsenal && p.dados.cod_arsenal) {
+      const a = resetArsenal.ler(novo.cod_arsenal), atual = resetArsenal.ler(p.dados.cod_arsenal);
+      if (a && atual && Number(a.lt || 0) < Number(atual.lt || 0)) {
+        a.cfg = atual.cfg || {}; a.custom = atual.custom || []; a.lt = atual.lt;
+        novo.cod_arsenal = JSON.stringify(a); delete novo.tiro_classes; maisNovo = true;
+      }
+    }
+    // Progresso e configuração são mesclados separadamente: XP menor não deve apagar
+    // uma classe mais recente, nem uma classe antiga pode substituir a mais recente.
+    if (novo.cod_arsenal && p.dados.cod_arsenal) {
+      const recebido = resetArsenal.ler(novo.cod_arsenal), salvo = resetArsenal.ler(p.dados.cod_arsenal);
+      if (recebido && salvo) {
+        const base = pxDe(novo.cod_arsenal) >= pxDe(p.dados.cod_arsenal) ? recebido : salvo;
+        const junto = { ...base, cfg: recebido.cfg || {}, custom: recebido.custom || [], lt: recebido.lt || 0, epocaClasses: resetArsenal.EPOCA };
+        if (recebido.v === salvo.v) {
+          for (const campo of ['wxp', 'k', 'h', 'ch']) {
+            const anterior = salvo[campo] && typeof salvo[campo] === 'object' ? salvo[campo] : {};
+            const atual = recebido[campo] && typeof recebido[campo] === 'object' ? recebido[campo] : {};
+            junto[campo] = { ...anterior };
+            for (const [id, valor] of Object.entries(atual)) junto[campo][id] = Math.max(Number(anterior[id]) || 0, Number(valor) || 0);
+          }
+          junto.cm = [...new Set([...(Array.isArray(salvo.cm) ? salvo.cm : []), ...(Array.isArray(recebido.cm) ? recebido.cm : [])])];
+        }
+        const texto = JSON.stringify(junto);
+        if (texto !== novo.cod_arsenal) maisNovo = true;
+        novo.cod_arsenal = texto;
+      }
+    }
     const dados = { ...p.dados, ...novo };
     try { bd().salvarPerfilTiro(p.id, dados, nome.length >= 2 ? nome : null); res.json({ ok: true, em: Date.now(), ...(maisNovo ? { dados } : {}) }); }
     catch (e) { console.warn("tiro-perfil salvar:", e.message); erro(res, 500, "Não salvou. Tente de novo."); }
   });
   r.post("/entrar", (req, res) => {
-    let p = null; try { p = bd().recuperarPerfilTiro(req.body && req.body.codigo); } catch {}
+    let p = null; try { p = atualizarPerfil(bd().recuperarPerfilTiro(req.body && req.body.codigo)); } catch {}
     if (!p) return erro(res, 404, "Código não encontrado. Confira as 12 letras.");
     res.json({ token: p.token, nome: p.nome, dados: p.dados });
   });

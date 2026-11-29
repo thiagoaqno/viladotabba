@@ -513,11 +513,14 @@ h = troca(h, "(~[a-z.]{0,80}){0,2}", "(~[a-z0-9.]{0,80}){0,2}", { nome: "acessó
 h = troca(h, "const w=DYN.win.sort((a,b)=>a-b),med=w[15],p90=w[27];DYN.win.length=0;", "const w=DYN.win.sort((a,b)=>a-b),med=w[15],p90=w[27],tcMedia=w.reduce((a,b)=>a+b,0)/w.length;DYN.win.length=0;", { nome: "resolução dinâmica: média dos quadros" });
 h = troca(h, "const slow=med>budget*1.12||p90>budget*1.6||gpuHot;const gpuBound=DYN.gpu?DYN.gpu>budget*0.8&&DYN.gpu>med*0.55:DYN.cpu<med*0.7;", "const tcAlvo=!Settings.eco&&+Settings.fpsMax>60?Math.max(capMs(),VSYNC.ms||0):0,tcLento=!!(tcAlvo&&DYN.gpu&&DYN.gpu>tcAlvo*0.85&&tcMedia>tcAlvo*1.08);const slow=med>budget*1.12||p90>budget*1.6||gpuHot||tcLento;const gpuBound=tcLento||(DYN.gpu?DYN.gpu>budget*0.8&&DYN.gpu>med*0.55:DYN.cpu<med*0.7);", { nome: "resolução dinâmica: meta acima de 60 FPS" });
 h = troca(h, "const roomy=onTime&&(!DYN.gpu||DYN.gpu<budget*0.6);", "const roomy=onTime&&(!DYN.gpu||DYN.gpu<budget*0.6)&&(!tcAlvo||!DYN.gpu||DYN.gpu<tcAlvo*0.65);", { nome: "resolução dinâmica: margem para subir" });
+// As armas e os acessórios precisam existir antes de ler o arsenal salvo: a leitura
+// original descarta IDs desconhecidos e limpa as classes enquanto os registra.
+h = troca(h, "arsLoad();const DEFIS=", "const DEFIS=", { nome: "progressão: adiar leitura do arsenal" });
 // Regras de classes: a configuração e as validações compartilham o escopo do jogo.
 {
   const dir = path.join(__dirname, "tiro-classes");
   const classes = ["config.js", "regras.js", "armas.js", "acessorios.js", "interface.js", "jogo.js", "br-vantagens.js"].map((f) => fs.readFileSync(path.join(dir, f), "utf8")).join("\n");
-  h = troca(h, "if(!window.WebGLRenderingContext)", () => classes + "\nif(!window.WebGLRenderingContext)", { todas: false, nome: "regras das classes" });
+  h = troca(h, "if(!window.WebGLRenderingContext)", () => classes + "\narsLoad();\nif(!window.WebGLRenderingContext)", { todas: false, nome: "regras das classes" });
 }
 
 {

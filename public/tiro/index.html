@@ -6265,7 +6265,7 @@ if(s.v>=2&&Array.isArray(s.custom)&&(take||fill))for(let n=0;n<CUSTOM_MAX;n++){c
 if(!take&&c.made)continue;c.made=true;c.name=String(x.n==null?'':x.n).replace(/[\u0000-\u001f\u007f<>]/g,'').trim().slice(0,CUSTOM_NAME_MAX).replace(/^(?:Classe|Class) (\d)$/,(m,d)=>_t('Classe {0}',d))||_t('Classe {0}',n+1);c.primary=String(x.p);c.secondary=String(x.s);c.pa=Array.isArray(x.pa)?x.pa.map(String):[];c.sa=Array.isArray(x.sa)?x.sa.map(String):[];c.pc=x.pc?String(x.pc):null;c.sc=x.sc?String(x.sc):null;c.ks=ksFill(Array.isArray(x.k)?x.k.map(String):null);c.nade=NADE_TYPES[x.g]?x.g:'frag';}}
 function arsLoad(){let s=null;try{s=JSON.parse(localStorage.getItem(ARS_KEY)||'null');}catch(e){}
 arsApply(s,false);for(const c of CLASSES)classCleanAll(c);}
-arsLoad();const DEFIS=[{id:'nPompe',skin:'nomad',goal:100,label:_t('Éliminations au fusil à pompe')},{id:'nBrut',skin:'nomad',goal:20,label:_t('Éliminations au couteau ou à la grenade')},{id:'nFfa',skin:'nomad',goal:5,label:_t('Parties de match à mort finies dans les trois premiers'),hint:_t('Mode Match à mort, en solo ou en ligne')},{id:'tPrec',skin:'tempest',goal:100,label:_t('Éliminations au fusil de précision')},{id:'tLoin',skin:'tempest',goal:15,label:_t('Éliminations à 50 m ou plus')},{id:'tUav',skin:'tempest',goal:5,label:_t('Drones UAV appelés'),hint:_t('Le drone se gagne avec une série de 4 éliminations')},{id:'fSil',skin:'verdant',goal:75,label:_t('Éliminations avec un silencieux'),hint:_t('Le silencieux se débloque au niveau 4 d\u0027une arme, dans l\u0027atelier de classe')},{id:'fAcc',skin:'verdant',goal:40,label:_t('Éliminations accroupi')},{id:'fCartes',skin:'verdant',goal:MAPS.filter((m)=>m.ok).length,label:_t('Cartes où vous avez terminé une partie')},{id:'rPm',skin:'raptor',goal:150,label:_t('Éliminations au pistolet-mitrailleur')},{id:'rMouv',skin:'raptor',goal:25,label:_t('Éliminations en glissade ou en plein saut')},{id:'rDouble',skin:'raptor',goal:15,label:_t('Doubles éliminations'),hint:_t('Deux éliminations à moins de 4 secondes d\u0027écart')},{id:'vFa',skin:'void',goal:200,label:_t('Éliminations au fusil d\u0027assaut')},{id:'vPist',skin:'void',goal:50,label:_t('Éliminations au pistolet')},{id:'vDom',skin:'void',goal:25,label:_t('Points capturés en Domination')},{id:'gParties',skin:'gilet',goal:12,label:_t('Parties terminées sur une carte française'),hint:_t('Val-Blanc, Kervénec ou French Dream')},{id:'gVict',skin:'gilet',goal:5,label:_t('Victoires sur une carte française'),hint:_t('Val-Blanc, Kervénec ou French Dream')},{id:'gElim',skin:'gilet',goal:150,label:_t('Éliminations sur une carte française')},];const DEFI_FR=['givre','embruns','lotissement'];const DEFI_BY_ID={};for(const d of DEFIS)DEFI_BY_ID[d.id]=d;function defiCount(id){const D=DEFI_BY_ID[id];if(!D)return 0;const n=id==='fCartes'?ARS.chMaps.filter((m)=>MAPS.some((x)=>x.id===m&&x.ok)).length:ARS.ch[id]||0;return Math.min(D.goal,n);}
+const DEFIS=[{id:'nPompe',skin:'nomad',goal:100,label:_t('Éliminations au fusil à pompe')},{id:'nBrut',skin:'nomad',goal:20,label:_t('Éliminations au couteau ou à la grenade')},{id:'nFfa',skin:'nomad',goal:5,label:_t('Parties de match à mort finies dans les trois premiers'),hint:_t('Mode Match à mort, en solo ou en ligne')},{id:'tPrec',skin:'tempest',goal:100,label:_t('Éliminations au fusil de précision')},{id:'tLoin',skin:'tempest',goal:15,label:_t('Éliminations à 50 m ou plus')},{id:'tUav',skin:'tempest',goal:5,label:_t('Drones UAV appelés'),hint:_t('Le drone se gagne avec une série de 4 éliminations')},{id:'fSil',skin:'verdant',goal:75,label:_t('Éliminations avec un silencieux'),hint:_t('Le silencieux se débloque au niveau 4 d\u0027une arme, dans l\u0027atelier de classe')},{id:'fAcc',skin:'verdant',goal:40,label:_t('Éliminations accroupi')},{id:'fCartes',skin:'verdant',goal:MAPS.filter((m)=>m.ok).length,label:_t('Cartes où vous avez terminé une partie')},{id:'rPm',skin:'raptor',goal:150,label:_t('Éliminations au pistolet-mitrailleur')},{id:'rMouv',skin:'raptor',goal:25,label:_t('Éliminations en glissade ou en plein saut')},{id:'rDouble',skin:'raptor',goal:15,label:_t('Doubles éliminations'),hint:_t('Deux éliminations à moins de 4 secondes d\u0027écart')},{id:'vFa',skin:'void',goal:200,label:_t('Éliminations au fusil d\u0027assaut')},{id:'vPist',skin:'void',goal:50,label:_t('Éliminations au pistolet')},{id:'vDom',skin:'void',goal:25,label:_t('Points capturés en Domination')},{id:'gParties',skin:'gilet',goal:12,label:_t('Parties terminées sur une carte française'),hint:_t('Val-Blanc, Kervénec ou French Dream')},{id:'gVict',skin:'gilet',goal:5,label:_t('Victoires sur une carte française'),hint:_t('Val-Blanc, Kervénec ou French Dream')},{id:'gElim',skin:'gilet',goal:150,label:_t('Éliminations sur une carte française')},];const DEFI_FR=['givre','embruns','lotissement'];const DEFI_BY_ID={};for(const d of DEFIS)DEFI_BY_ID[d.id]=d;function defiCount(id){const D=DEFI_BY_ID[id];if(!D)return 0;const n=id==='fCartes'?ARS.chMaps.filter((m)=>MAPS.some((x)=>x.id===m&&x.ok)).length:ARS.ch[id]||0;return Math.min(D.goal,n);}
 const defiDone=(id)=>defiCount(id)>=DEFI_BY_ID[id].goal;const defisOf=(skin)=>DEFIS.filter((d)=>d.skin===skin);function skinUnlocked(s){const K=SKINS[s];if(!K)return false;if(K.owner)return!!(ACCT.user&&String(ACCT.user.username).toLowerCase()===K.owner);return!K.defi||defisOf(s).every((d)=>defiDone(d.id));}
 function skinMine(){const s=skinId(Settings.skin);return skinUnlocked(s)?s:'assault';}
 function defiAdd(id,n=1){const D=DEFI_BY_ID[id];if(!D||defiDone(id))return;const was=skinUnlocked(D.skin);if(id==='fCartes'){if(ARS.chMaps.includes(n))return;ARS.chMaps.push(n);n=1;}
@@ -16360,7 +16360,7 @@ const TIRO_CLASSES_CONFIG = {
   acessorios: {
     red: { nome: 'Ponto Vermelho', grupo: 'optica', categorias: ['ar', 'smg', 'shotgun', 'pistol'], descricao: 'Mira limpa para distâncias curtas.' },
     holo: { nome: 'Holográfica', grupo: 'optica', categorias: ['ar', 'smg', 'shotgun'], descricao: 'Janela ampla para mirar.' },
-    luneta3: { nome: 'Luneta 3x', grupo: 'optica', categorias: ['ar'], descricao: 'Amplia a visão, mas torna a mira mais lenta.', aumento: 3, tempoMira: 1.16 },
+    luneta3: { nome: 'Luneta 3x', nivel: 6, grupo: 'optica', categorias: ['ar'], descricao: 'Amplia a visão, mas torna a mira mais lenta.', aumento: 3, tempoMira: 1.16 },
     xmag: { nome: 'Carregador Estendido', grupo: 'carregador', categorias: ['ar', 'smg', 'sniper', 'shotgun', 'pistol'], descricao: 'Mais munição por carregador; recarga mais lenta.', capacidade: 1.5, tempoRecarga: 1.15 },
     vgrip: { nome: 'Empunhadura', grupo: 'empunhadura', categorias: ['ar', 'smg'], descricao: 'Reduz o recuo vertical; mira um pouco mais lenta.', recuoVertical: 0.7, tempoMira: 1.05 },
     sil: { nome: 'Supressor', grupo: 'boca', categorias: ['ar', 'smg', 'sniper', 'pistol'], descricao: 'Disparo discreto, com alcance reduzido.', alcance: 0.85 },
@@ -16375,14 +16375,14 @@ const TIRO_CLASSES_CONFIG = {
   },
   novasArmas: {
     // (2026-11-28) armas reais no lugar dos nomes genéricos; os ids ficam (são o que está salvo nas classes)
-    trinca: { nome: 'M16A4', base: 'm4', timbre: 0.92, mecanica: 1850, dano: [34, 25], alcance: [25, 60], rpm: 800, rajada: 3, intervaloRajada: 0.22, pente: 30, reserva: 120, recarga: 2.3, recargaVazia: 2.8, recuo: { v: 0.009, h: 0.004, kick: 0.026, rot: 0.038 }, mira: 0.24, movimento: 0.94, pesoLoot: 2.5 },
-    vespa: { nome: 'MAC-10', base: 'vector', timbre: 1.18, mecanica: 2450, dano: [24, 13], alcance: [8, 22], rpm: 1090, pente: 30, reserva: 150, recarga: 1.9, recargaVazia: 2.3, recuo: { v: 0.012, h: 0.01, kick: 0.022, rot: 0.042 }, mira: 0.15, movimento: 1.07, pesoLoot: 2.5 },
-    bacamarte: { nome: 'Coach Gun', base: 'm1014', timbre: 0.8, mecanica: 1320, dano: [29, 6], alcance: [6, 19], rpm: 210, pente: 2, reserva: 24, recarga: 2.5, recargaVazia: 2.7, recuo: { v: 0.055, h: 0.019, kick: 0.09, rot: 0.13 }, mira: 0.24, movimento: 0.99, pesoLoot: 1.5 },
+    trinca: { nome: 'M16A4', desbloqueio: { from: 'm4', level: 5 }, base: 'm4', timbre: 0.92, mecanica: 1850, dano: [34, 25], alcance: [25, 60], rpm: 800, rajada: 3, intervaloRajada: 0.22, pente: 30, reserva: 120, recarga: 2.3, recargaVazia: 2.8, recuo: { v: 0.009, h: 0.004, kick: 0.026, rot: 0.038 }, mira: 0.24, movimento: 0.94, pesoLoot: 2.5 },
+    vespa: { nome: 'MAC-10', desbloqueio: { from: 'mp7', level: 6 }, base: 'vector', timbre: 1.18, mecanica: 2450, dano: [24, 13], alcance: [8, 22], rpm: 1090, pente: 30, reserva: 150, recarga: 1.9, recargaVazia: 2.3, recuo: { v: 0.012, h: 0.01, kick: 0.022, rot: 0.042 }, mira: 0.15, movimento: 1.07, pesoLoot: 2.5 },
+    bacamarte: { nome: 'Coach Gun', desbloqueio: { from: 'm1014', level: 5 }, base: 'm1014', timbre: 0.8, mecanica: 1320, dano: [29, 6], alcance: [6, 19], rpm: 210, pente: 2, reserva: 24, recarga: 2.5, recargaVazia: 2.7, recuo: { v: 0.055, h: 0.019, kick: 0.09, rot: 0.13 }, mira: 0.24, movimento: 0.99, pesoLoot: 1.5 },
     // (2026-11-28) armas famosas pedidas pelo Thiago
-    hk416: { nome: 'HK416', base: 'm4', timbre: 0.95, mecanica: 1900, dano: [31, 23], alcance: [22, 55], rpm: 850, pente: 30, reserva: 150, recarga: 2.2, recargaVazia: 2.7, recuo: { v: 0.008, h: 0.004, kick: 0.024, rot: 0.036 }, mira: 0.22, movimento: 0.97, pesoLoot: 2 },
-    g36: { nome: 'G36', base: 'm4', timbre: 0.9, mecanica: 1750, dano: [30, 22], alcance: [24, 58], rpm: 750, pente: 30, reserva: 150, recarga: 2.4, recargaVazia: 2.9, recuo: { v: 0.0075, h: 0.0035, kick: 0.024, rot: 0.034 }, mira: 0.25, movimento: 0.95, pesoLoot: 2 },
-    python: { nome: 'Python .357', base: 'deagle', timbre: 0.85, mecanica: 1500, dano: [62, 40], alcance: [14, 32], rpm: 170, pente: 6, reserva: 36, recarga: 3.0, recargaVazia: 3.0, recuo: { v: 0.05, h: 0.012, kick: 0.08, rot: 0.12 }, mira: 0.2, movimento: 1.02, pesoLoot: 1.5 },
-    muralha: { nome: 'M249', base: 'm4', timbre: 0.84, mecanica: 1580, dano: [30, 22], alcance: [25, 60], rpm: 750, pente: 100, reserva: 200, recarga: 6.0, recargaVazia: 6.8, recuo: { v: 0.012, h: 0.006, kick: 0.034, rot: 0.05 }, mira: 0.45, movimento: 0.8, pesoLoot: 0.5 },
+    hk416: { nome: 'HK416', desbloqueio: { from: 'm4', level: 8 }, base: 'm4', timbre: 0.95, mecanica: 1900, dano: [31, 23], alcance: [22, 55], rpm: 850, pente: 30, reserva: 150, recarga: 2.2, recargaVazia: 2.7, recuo: { v: 0.008, h: 0.004, kick: 0.024, rot: 0.036 }, mira: 0.22, movimento: 0.97, pesoLoot: 2 },
+    g36: { nome: 'G36', desbloqueio: { from: 'hk416', level: 6 }, base: 'm4', timbre: 0.9, mecanica: 1750, dano: [30, 22], alcance: [24, 58], rpm: 750, pente: 30, reserva: 150, recarga: 2.4, recargaVazia: 2.9, recuo: { v: 0.0075, h: 0.0035, kick: 0.024, rot: 0.034 }, mira: 0.25, movimento: 0.95, pesoLoot: 2 },
+    python: { nome: 'Python .357', desbloqueio: { from: 'deagle', level: 5 }, base: 'deagle', timbre: 0.85, mecanica: 1500, dano: [62, 40], alcance: [14, 32], rpm: 170, pente: 6, reserva: 36, recarga: 3.0, recargaVazia: 3.0, recuo: { v: 0.05, h: 0.012, kick: 0.08, rot: 0.12 }, mira: 0.2, movimento: 1.02, pesoLoot: 1.5 },
+    muralha: { nome: 'M249', desbloqueio: { from: 'scarh', level: 7 }, base: 'm4', timbre: 0.84, mecanica: 1580, dano: [30, 22], alcance: [25, 60], rpm: 750, pente: 100, reserva: 200, recarga: 6.0, recargaVazia: 6.8, recuo: { v: 0.012, h: 0.006, kick: 0.034, rot: 0.05 }, mira: 0.45, movimento: 0.8, pesoLoot: 0.5 },
   },
 };
 
@@ -16837,7 +16837,7 @@ for (const [id, cfg] of Object.entries(TIRO_CLASSES_CONFIG.novasArmas)) {
   defineGun(id, base.fam, (c) => tcModeloArma(c, id));
   Object.assign(d, { id, key: id, model: id, name: cfg.nome, sound: id, dmg: cfg.dano.slice(), range: cfg.alcance.slice(), rpm: cfg.rpm, mag: cfg.pente, reserve: cfg.reserva,
     reload: cfg.recarga, reloadEmpty: cfg.recargaVazia, recoil: { ...cfg.recuo }, adsTime: cfg.mira, move: cfg.movimento, slots: base.slots.slice(), att: [], camo: null, feel: { ...base.feel }, stats: { ...base.stats }, ai: { ...base.ai } });
-  delete d.unlock; d.base = d;
+  d.unlock = { ...cfg.desbloqueio }; d.base = d;
   if (id === 'trinca') { d.auto = false; d.rajada = cfg.rajada; }
   if (id === 'bacamarte') { delete d.tube; delete d.shellTime; d.auto = false; d.shell = 'shotgun'; }
   WEAPONS[id] = d; FEEL[id] = d.feel; WEAPON_ID_BY_NAME[d.name] = id;
@@ -16901,10 +16901,10 @@ for (const [id, cfg] of Object.entries(TIRO_CLASSES_CONFIG.novasArmas)) {
 /* Conecta os acessórios existentes aos valores e à compatibilidade das classes. */
 {
   const C = TIRO_CLASSES_CONFIG.acessorios;
-  ATT.luneta3 = { id: 'luneta3', slot: 'optic', name: C.luneta3.nome, lvl: 1, fam: ['rifle'], mods: { ads: C.luneta3.tempoMira }, desc: C.luneta3.descricao };
+  ATT.luneta3 = { id: 'luneta3', slot: 'optic', name: C.luneta3.nome, lvl: C.luneta3.nivel, fam: ['rifle'], mods: { ads: C.luneta3.tempoMira }, desc: C.luneta3.descricao };
   ATT_BUILD.luneta3 = ATT_BUILD.acog;
   for (const id of ['red', 'holo', 'xmag', 'vgrip', 'sil', 'laser', 'nostock']) {
-    ATT[id].name = C[id].nome; ATT[id].desc = C[id].descricao; ATT[id].lvl = 1;
+    ATT[id].name = C[id].nome; ATT[id].desc = C[id].descricao;
   }
   ATT.red.mods = {}; ATT.holo.mods = {};
   ATT.xmag.mods = { magx: C.xmag.capacidade, reload: C.xmag.tempoRecarga };
@@ -17376,6 +17376,7 @@ function tcBrUsar(item) {
   });
 }
 
+arsLoad();
 /* Animações de usar placa e seringa no battle royale (2026-11-28, o Thiago: "preciso de uma animação pra placas e uso
    de seringa de vida"). Entra no jogo montado por ferramentas/tiro-frontline.js depois dos outros módulos do BR.
    - os objetos ficam na cena da arma em primeira pessoa (vmScene, coordenadas da câmera), então nunca entram na parede;

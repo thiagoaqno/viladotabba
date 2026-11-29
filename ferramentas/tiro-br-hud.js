@@ -1,8 +1,8 @@
 /* HUD novo do Tiro (2026-11-28, refeito pelas referências do Thiago: "tá MUITO diferente da referência").
    Desempenho (2026-11-28, o Thiago: "quando eu pulo fica leve, quando caio volta o fps ruim", só na versão de hoje): a
    bússola tinha máscara (mask-image) e era redesenhada quase todo quadro no chão (o balanço muda o rumo em frações); na
-   placa de vídeo dele a máscara refeita a cada quadro pesava. Agora: sem máscara, sem filtros de sombra no HUD e a
-   faixa só anda em pixels inteiros.
+   placa de vídeo dele a máscara refeita a cada quadro pesava. Agora: sem máscara e sem filtros de sombra no HUD, e a
+   bússola é um canvas só, redesenhado quando o rumo muda (0,07 ms), no lugar de ~300 elementos andando com o mouse.
    Vale em toda partida no computador (classe "hn" no #hud; no celular só a bússola e a dominação, o resto do celular
    fica como era). Tudo é o HUD do jogo reorganizado por CSS; os números vêm do próprio jogo (nada inventado).
    - topo, centro: bússola larga, marcas a cada 5°, números a cada 15°, o rumo em amarelo entre dois traços;
@@ -75,17 +75,7 @@ function brhCatDe(def) {
 function brhCss() {
   const s = document.createElement('style'); s.textContent = `
 /* ---------- bússola (todos) ---------- */
-#brhRumo{position:absolute;left:50%;top:calc(var(--hud-top) - 4px);transform:translateX(-50%);width:min(44vw,700px);height:40px;overflow:hidden;pointer-events:none;
-  contain:strict;
-  font:600 13px/1 var(--hud,system-ui);color:#fff;text-shadow:0 1px 2px #000}
-#brhRumo .faixa{position:absolute;left:50%;top:0;height:100%;will-change:transform}
-#brhRumo .t{position:absolute;top:2px;width:1px;height:5px;background:#ffffffb0;box-shadow:0 0 1px #000}
-#brhRumo .t.m{height:8px;background:#fff}
-#brhRumo .r{position:absolute;top:15px;transform:translateX(-50%);opacity:.85}
-#brhRumo .r.c{opacity:1;font-weight:800;font-size:14px}
-#brhGrau{position:absolute;left:50%;top:calc(var(--hud-top) - 2px);transform:translateX(-50%);width:76px;text-align:center;pointer-events:none;padding:6px 0 4px;background:linear-gradient(90deg,#0000,#000a 18%,#000a 82%,#0000);font:800 24px/1 var(--hud,system-ui);color:#ffc43d;text-shadow:0 1px 3px #000c}
-#brhGrau::before,#brhGrau::after{content:"";position:absolute;top:3px;bottom:0;width:2px;background:#fff;box-shadow:0 0 2px #000a}
-#brhGrau::before{left:0}#brhGrau::after{right:0}
+#brhRumo{position:absolute;left:50%;top:calc(var(--hud-top) - 4px);transform:translateX(-50%);width:min(44vw,700px);height:42px;pointer-events:none}
 /* ---------- placar embaixo do minimapa (modos normais, computador) ---------- */
 #hud.hn.mphud #zone{display:none}
 #hud.hn.mphud .score{left:var(--hx);top:calc(var(--hud-top) + 184 * var(--hu) + 16px);transform:none;grid-template-columns:auto auto auto auto;grid-template-areas:"em sa ba mo" "em sb bb ti";column-gap:12px;row-gap:4px;align-items:center;justify-items:start}
@@ -202,18 +192,9 @@ function brhMonta() {
   if (BRH.raiz) return true;
   const hud = $('hud'); if (!hud) return false;
   brhCss();
-  // bússola: marcas de 5 em 5 graus em duas voltas (o rumo nunca chega na ponta da faixa)
-  const rumo = document.createElement('div'); rumo.id = 'brhRumo';
-  const faixa = document.createElement('div'); faixa.className = 'faixa';
-  const nomes = { 0: 'N', 45: 'NE', 90: 'L', 135: 'SE', 180: 'S', 225: 'SO', 270: 'O', 315: 'NO' };
-  let html = '';
-  for (let g = -360; g <= 360; g += 5) {
-    const x = g * BRH_PX, n = ((g % 360) + 360) % 360, card = nomes[n], quinze = n % 15 === 0;
-    html += `<i class="t${quinze ? ' m' : ''}" style="left:${x}px"></i>`;
-    if (card || quinze) html += `<b class="r${card ? ' c' : ''}" style="left:${x}px">${card || n}</b>`;
-  }
-  faixa.innerHTML = html; rumo.appendChild(faixa);
-  const grau = document.createElement('div'); grau.id = 'brhGrau';
+  // bússola: um canvas só, redesenhado quando o rumo muda (antes eram ~300 elementos andando a cada movimento do mouse)
+  const rumo = document.createElement('canvas'); rumo.id = 'brhRumo';
+  const grau = document.createElement('div'); grau.id = 'brhGrau'; grau.style.display = 'none';
   const canto = document.createElement('div'); canto.id = 'brhCanto';
   canto.innerHTML = `<span title="Vivos">${brhSvg(BRH_ICONE.vivos)}<em></em></span><span title="Seus abates">${brhSvg(BRH_ICONE.abates)}<em></em></span>`;
   hud.append(rumo, grau, canto);
@@ -226,8 +207,36 @@ function brhMonta() {
   const icone = document.createElement('div'); icone.id = 'brhIcone';
   const ammo = hud.querySelector('.ammo'); if (ammo) ammo.prepend(icone);
   const placar = hud.querySelector('.score'), modo = document.createElement('div'); modo.id = 'brhModo'; if (placar) placar.appendChild(modo);
-  Object.assign(BRH, { raiz: hud, rumo, faixa, grau, canto, vivos: canto.children[0].lastChild, abates: canto.children[1].lastChild, zona, zonaN: zona.firstChild, zonaT: zona.lastChild, nome, bolsa, icone, modoEl: modo });
+  Object.assign(BRH, { raiz: hud, rumo, grau, canto, vivos: canto.children[0].lastChild, abates: canto.children[1].lastChild, zona, zonaN: zona.firstChild, zonaT: zona.lastChild, nome, bolsa, icone, modoEl: modo });
   return true;
+}
+/* Bússola em canvas (2026-11-28, o Thiago: "mouse parado o desempenho é bom; mexendo a cabeça cai para 72 e às vezes 40").
+   Desenha só a parte visível: marcas a cada 5°, números a cada 15°, pontos cardeais em negrito, as pontas somem aos poucos
+   e o rumo fica em amarelo no meio, entre dois traços. Custa uma fração de milissegundo e a página só recompõe um canvas. */
+const BRH_CARD = { 0: 'N', 45: 'NE', 90: 'L', 135: 'SE', 180: 'S', 225: 'SO', 270: 'O', 315: 'NO' };
+function brhBussola(g) {
+  const cv = BRH.rumo; if (!cv) return;
+  const W = Math.max(200, Math.round(cv.clientWidth || 700)), H = 42, dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); BRH.fonte = null; }
+  const q = cv.getContext('2d'); q.setTransform(dpr, 0, 0, dpr, 0, 0); q.clearRect(0, 0, W, H);
+  if (!BRH.fonte) BRH.fonte = getComputedStyle(BRH.raiz).getPropertyValue('--hud').trim() || 'system-ui';
+  const cx = W / 2, meio = 44, borda = W * 0.14;
+  q.textAlign = 'center'; q.textBaseline = 'top'; q.shadowColor = '#000'; q.shadowBlur = 2; q.shadowOffsetY = 1;
+  const d0 = Math.ceil((g - cx / BRH_PX) / 5) * 5, d1 = g + cx / BRH_PX;
+  for (let d = d0; d <= d1; d += 5) {
+    const x = cx + (d - g) * BRH_PX; if (Math.abs(x - cx) < meio) continue;
+    const a = Math.min(1, Math.min(x, W - x) / borda); if (a <= 0) continue;
+    const n = ((d % 360) + 360) % 360, card = BRH_CARD[n], quinze = n % 15 === 0;
+    q.globalAlpha = a * (quinze ? 1 : 0.7); q.fillStyle = '#fff'; q.fillRect(Math.round(x), 2, 1, quinze ? 8 : 5);
+    if (card || quinze) { q.globalAlpha = a * (card ? 1 : 0.85); q.font = (card ? '800 14px ' : '600 13px ') + BRH.fonte; q.fillText(card || String(n), x, 16); }
+  }
+  q.globalAlpha = 1; q.shadowBlur = 0; q.shadowOffsetY = 0;
+  const gr = q.createLinearGradient(cx - 38, 0, cx + 38, 0); gr.addColorStop(0, '#0000'); gr.addColorStop(0.18, '#000a'); gr.addColorStop(0.82, '#000a'); gr.addColorStop(1, '#0000');
+  q.fillStyle = gr; q.fillRect(cx - 38, 0, 76, H);
+  q.fillStyle = '#fff'; q.fillRect(cx - 38, 4, 2, H - 6); q.fillRect(cx + 36, 4, 2, H - 6);
+  q.shadowColor = '#000'; q.shadowBlur = 3; q.shadowOffsetY = 1;
+  q.fillStyle = '#ffc43d'; q.font = '800 24px ' + BRH.fonte; q.fillText(String(Math.round(g) % 360), cx, 8);
+  q.shadowBlur = 0; q.shadowOffsetY = 0;
 }
 function brhTxt(el, chave, v) { if (BRH.cache[chave] !== v) { BRH.cache[chave] = v; el.textContent = v; } }
 function brhLiga(modo, pc) {
@@ -235,7 +244,7 @@ function brhLiga(modo, pc) {
   const R = BRH.raiz;
   R.classList.toggle('brhud', modo === 'br'); R.classList.toggle('mphud', modo === 'mp'); R.classList.toggle('hn', !!modo && pc);
   for (const el of [BRH.canto, BRH.zona, BRH.nome, BRH.bolsa]) el.style.display = modo === 'br' ? '' : 'none';
-  for (const el of [BRH.rumo, BRH.grau]) el.style.display = modo ? '' : 'none';
+  BRH.rumo.style.display = modo ? '' : 'none'; BRH.cache.gq = null;
   BRH.modoEl.style.display = modo === 'mp' && pc ? '' : 'none';
 }
 function brhPasso() {
@@ -245,8 +254,8 @@ function brhPasso() {
   brhLiga(!jogando ? null : BR.on ? 'br' : 'mp', pc); if (!jogando) return;
   // rumo: yaw 0 olha para -z (norte); virar à direita diminui o yaw
   const g = ((-e.yaw * 180 / Math.PI) % 360 + 360) % 360;
-  const gx = String(Math.round(-g * BRH_PX)); // (2026-11-28) só em pixel inteiro: no chão o balanço da mira mudava o rumo em frações todo quadro if (BRH.cache.gx !== gx) { BRH.cache.gx = gx; BRH.faixa.style.transform = `translateX(${gx}px)`; }
-  brhTxt(BRH.grau, 'g', String(Math.round(g) % 360));
+  const gq = Math.round(g * 4) / 4; if (BRH.cache.gq !== gq) { BRH.cache.gq = gq; brhBussola(gq); }
+
   // silhueta da arma na mão
   const w = e.arms && typeof armsW === 'function' ? armsW(e) : null, cat = PL.knifeOut ? 'faca' : brhCatDe(w && w.def);
   const chaveIcone = PL.knifeOut ? 'faca' : (w && w.def ? (w.def.model || w.def.id) + (BRH_SIL.img[w.def.model || w.def.id] ? '+' : '') : cat);

@@ -516,6 +516,8 @@ h = troca(h, "const roomy=onTime&&(!DYN.gpu||DYN.gpu<budget*0.6);", "const roomy
 // As armas e os acessórios precisam existir antes de ler o arsenal salvo: a leitura
 // original descarta IDs desconhecidos e limpa as classes enquanto os registra.
 h = troca(h, "arsLoad();const DEFIS=", "const DEFIS=", { nome: "progressão: adiar leitura do arsenal" });
+// Marca as gravações novas para não repetir o reset nem restaurar classes antigas.
+h = troca(h, "return{v:ARS.ver,wxp:ARS.wxp", "return{v:ARS.ver,epocaClasses:TiroResetArsenal.EPOCA,wxp:ARS.wxp", { nome: "versão das classes no arsenal" });
 // Regras de classes: a configuração e as validações compartilham o escopo do jogo.
 {
   const dir = path.join(__dirname, "tiro-classes");
@@ -538,8 +540,9 @@ h = troca(h, "arsLoad();const DEFIS=", "const DEFIS=", { nome: "progressão: adi
 }
 
 // o perfil da Vila (servidor/jogos/tiro-perfil.js): roda antes do jogo, para o progresso do servidor já estar no navegador
+fs.copyFileSync(path.join(__dirname, "..", "servidor", "jogos", "tiro-reset-arsenal.js"), path.join(OUT, "arsenal-versao.js"));
 fs.copyFileSync(path.join(__dirname, "tiro-perfil-cliente.js"), path.join(OUT, "perfil-galera.js"));
-h = troca(h, /<meta charset="utf-8">/i, (a) => a + '\n<script src="perfil-galera.js"></script>', { todas: false, nome: "perfil da Vila" });
+h = troca(h, /<meta charset="utf-8">/i, (a) => a + '\n<script src="arsenal-versao.js"></script>\n<script src="perfil-galera.js"></script>', { todas: false, nome: "perfil da Vila" });
 // a medição de visitas do Vercel (o site deles): aqui não existe, e nada de visita vai para fora
 h = troca(h, /<script>\s*window\.va = window\.va \|\| function[\s\S]*?<\/script>\s*<script defer src="\/_vercel\/insights\/script\.js"><\/script>\s*/, "", { nome: "estatísticas do Vercel" });
 // o "Perfil" do menu do jogo (a tela de contas do site deles, que aqui diria "sem contas") abre o perfil da Vila, e o cartão

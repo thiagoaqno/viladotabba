@@ -22,7 +22,7 @@ function tcErroClasse(c) {
   if (c.curingas.some((id) => !tcTem(C.curingas, id)) || c.curingas.length > C.limiteCuringas) return 'São permitidos até dois curingas diferentes.';
   if (c.vantagens.some((id) => !tcTem(C.vantagens, id)) || c.vantagens.length > C.limites.vantagens + Number(c.curingas.includes('vantagemExtra'))) return 'A classe excede o limite de vantagens.';
   for (const [arma, ids, limite] of [
-    [c.principal, c.acessoriosPrincipal, C.limites.principal + Number(c.curingas.includes('maoCheia'))],
+    [c.principal, c.acessoriosPrincipal, C.limitePrincipal(c.curingas)],
     [c.secundaria, c.acessoriosSecundaria, C.limites.secundaria + Number(c.curingas.includes('pistoleiro'))],
   ]) {
     if (ids.length > limite) return 'A classe excede o limite de acessórios.';

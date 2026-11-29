@@ -6,10 +6,11 @@ const TIRO_CLASSES_CONFIG = {
   limiteNome: 24,
   limiteCuringas: 2,
   battleRoyale: { chanceVantagem: 0.2, maxVantagens: 2, raioUso: 1.7, intervaloRede: 3 },
-  limites: { principal: 2, secundaria: 1, vantagens: 2 },
+  limites: { principal: 3, secundaria: 1, vantagens: 2 }, // (2026-11-29, o Thiago: "só 2/2 é foda, deixa o padrão ser 3/3")
   equipamentos: { quantidadeLetal: 1, quantidadeTatica: 1 },
   curingas: {
-    maoCheia: { nome: 'Mão Cheia', descricao: 'Libera o terceiro acessório da arma principal.' },
+    maoCheia: { nome: 'Mão Cheia', descricao: 'Libera o quarto acessório da arma principal (4/4).' },
+    arsenalCompleto: { nome: 'Arsenal Completo', descricao: 'Libera o quarto e o quinto acessório da arma principal (5/5).' },
     vantagemExtra: { nome: 'Vantagem Extra', descricao: 'Libera a terceira vantagem.' },
     pistoleiro: { nome: 'Pistoleiro', descricao: 'Libera o segundo acessório da arma secundária.' },
   },
@@ -50,6 +51,15 @@ const TIRO_CLASSES_CONFIG = {
     muralha: { nome: 'M249', desbloqueio: { from: 'scarh', level: 7 }, base: 'm4', timbre: 0.84, mecanica: 1580, dano: [30, 22], alcance: [25, 60], rpm: 750, pente: 100, reserva: 200, recarga: 6.0, recargaVazia: 6.8, recuo: { v: 0.012, h: 0.006, kick: 0.034, rot: 0.05 }, mira: 0.45, movimento: 0.8, pesoLoot: 0.5 },
   },
 };
+
+// Acessórios da arma principal: 3 no padrão, 4 com Mão Cheia, 5 com Arsenal Completo (os dois juntos não somam).
+TIRO_CLASSES_CONFIG.limitePrincipal = (curingas) => TIRO_CLASSES_CONFIG.limites.principal + (curingas.includes('arsenalCompleto') ? 2 : curingas.includes('maoCheia') ? 1 : 0);
+// O teto do jogo era 4 por arma: passa a 5 para caber o Arsenal Completo. No battle royale (sem classes) continua 4.
+ATT_MAX.primary = Math.max(ATT_MAX.primary, 5);
+{
+  const teto0 = attMax;
+  attMax = function (base) { const n = teto0(base); return typeof BR !== 'undefined' && BR.on ? Math.min(n, 4) : n; };
+}
 
 // Uma lista por arma, pronta para receber exceções específicas sem alterar o
 // código de seleção ou os modelos. Os encaixes físicos continuam valendo.

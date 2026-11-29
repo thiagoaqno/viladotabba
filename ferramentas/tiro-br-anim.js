@@ -17,7 +17,7 @@ function brAnimModelos() {
   const borda = new THREE.Mesh(new THREE.BoxGeometry(0.212, 0.272, 0.014), std(0x16181b)); borda.position.z = -0.006; placa.add(borda);
   const faixa = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.03, 0.024), std(0xc9a23a, { roughness: 0.5 })); faixa.position.y = 0.07; placa.add(faixa);
   const alca = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.018, 0.03), std(0x16181b)); alca.position.set(0, -0.135, 0.01); placa.add(alca);
-  raiz.add(placa); BR_ANIM.placaM = placa;
+  placa.scale.setScalar(0.8); raiz.add(placa); BR_ANIM.placaM = placa;
   // seringa: corpo transparente com líquido vermelho, êmbolo, agulha e asas
   const ser = new THREE.Group();
   const corpo = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.14, 14, 1, true), std(0xe8eef2, { transparent: true, opacity: 0.35, roughness: 0.15 })); ser.add(corpo);
@@ -60,14 +60,14 @@ function brAnimPasso(dt) {
   if (BR_ANIM.tipo === 'colete') {
     // sobe (0-0,3), segura olhando (0,3-0,7), encaixa no peito: desce e vem para a câmera (0,7-1)
     const P = BR_ANIM.placaM, a = brAnimSuave(Math.min(1, u / 0.3)), b = brAnimSuave(Math.max(0, (u - 0.7) / 0.3));
-    P.position.set(0.02 - 0.02 * b, -0.42 + 0.3 * a - 0.2 * b, -0.42 + 0.18 * b);
+    P.position.set(0.07 - 0.04 * b, -0.5 + 0.28 * a - 0.24 * b, -0.68 + 0.22 * b); // (2026-11-28) mais longe e de lado: no print a placa tapava a tela
     P.rotation.set(-0.5 + 0.38 * a + 0.9 * b, 0.25 - 0.25 * a, 0.18 - 0.18 * a);
     if (u >= 1) brAnimPara(true);
   } else {
     // sobe (0-0,25), vira a agulha para baixo (0,25-0,4), espeta (0,4-0,5), o êmbolo desce (0,5-0,9), sai (0,9-1)
     const S = BR_ANIM.seringaM, a = brAnimSuave(Math.min(1, u / 0.25)), v = brAnimSuave(Math.min(1, Math.max(0, (u - 0.25) / 0.15)));
     const esp = brAnimSuave(Math.min(1, Math.max(0, (u - 0.4) / 0.1))), emp = Math.min(1, Math.max(0, (u - 0.5) / 0.4)), sai = brAnimSuave(Math.max(0, (u - 0.9) / 0.1));
-    S.position.set(0.09 - 0.05 * v, -0.34 + 0.24 * a - 0.05 * esp - 0.25 * sai, -0.32);
+    S.position.set(0.1 - 0.05 * v, -0.4 + 0.24 * a - 0.05 * esp - 0.25 * sai, -0.45);
     S.rotation.set(0.2 * v, 0, -1.25 + 0.95 * v);
     const cheio = 1 - emp, alt = 0.12 * Math.max(0.02, cheio);
     BR_ANIM.liquido.scale.y = alt; BR_ANIM.liquido.position.y = -0.065 + alt / 2;

@@ -520,7 +520,8 @@ h = troca(h, "arsLoad();const DEFIS=", "const DEFIS=", { nome: "progressão: adi
 h = troca(h, "return{v:ARS.ver,wxp:ARS.wxp", "return{v:ARS.ver,epocaClasses:TiroResetArsenal.EPOCA,wxp:ARS.wxp", { nome: "versão das classes no arsenal" });
 // O anfitrião sorteia o loot uma vez por partida e transmite a semente no início,
 // inclusive para quem entra depois. Versões antigas não entendem esse campo.
-h = troca(h, "NET_PROTO=10,", "NET_PROTO=11,", { nome: "BR: versão de rede do loot" });
+// (2026-11-29) 12: caixas de suprimentos no BR (o saque mudou de lugar e há eventos novos de rede)
+h = troca(h, "NET_PROTO=10,", "NET_PROTO=12,", { nome: "BR: versão de rede do loot e das caixas" });
 h = troca(h, "NET.phase='loading';NET.startT=performance.now();", "NET.phase='loading';if(brModo(NET.cfg.mode)){let s=(Math.random()*4294967296)>>>0;if(s===NET.brLootSeed)s=(s+1)>>>0;NET.brLootSeed=s;}else NET.brLootSeed=null;NET.startT=performance.now();", { nome: "BR: semente por partida" });
 h = troca(h, "t:'start',cfg:NET.cfg,team:pl.t,tl", "t:'start',cfg:NET.cfg,team:pl.t,brSeed:NET.brLootSeed,tl", { min: 2, nome: "BR: semente no início e entrada tardia" });
 h = troca(h, "netStartOnline({cfg:NET.cfg,team:NET.players.get(NET.me).t,tl})", "netStartOnline({cfg:NET.cfg,team:NET.players.get(NET.me).t,brSeed:NET.brLootSeed,tl})", { nome: "BR: semente do anfitrião" });
@@ -530,6 +531,11 @@ h = troca(h, "function netStartOnlineNow(m){NET.cfg=netCfg(m.cfg);", "function n
   const dir = path.join(__dirname, "tiro-classes");
   const classes = ["config.js", "regras.js", "armas.js", "acessorios.js", "interface.js", "jogo.js", "br-vantagens.js"].map((f) => fs.readFileSync(path.join(dir, f), "utf8")).join("\n");
   h = troca(h, "if(!window.WebGLRenderingContext)", () => classes + "\narsLoad();\nif(!window.WebGLRenderingContext)", { todas: false, nome: "regras das classes" });
+}
+// as caixas de suprimentos do battle royale (2026-11-29): depois das classes, para ficarem por fora das outras ligações do BR
+{
+  const caixas = fs.readFileSync(path.join(__dirname, "tiro-br-caixas.js"), "utf8");
+  h = troca(h, "if(!window.WebGLRenderingContext)", () => caixas + "\nif(!window.WebGLRenderingContext)", { todas: false, nome: "battle royale: caixas de suprimentos" });
 }
 
 {

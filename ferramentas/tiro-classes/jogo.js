@@ -3,16 +3,6 @@
 const TC_JOGO = { vantagens: [], semArma: false, abates: 0, sacos: [], hud: null };
 function tcTemVantagem(id) { return TC_JOGO.vantagens.includes(id); }
 function tcVelSocorro(e) { return e === PL.ent && tcTemVantagem('socorrista') ? TIRO_CLASSES_CONFIG.vantagens.socorrista.velocidadeReanimar : 1; }
-// (2026-11-28, o Thiago: "escolho outra arma e nasço só com a M4") a classe daqui só vale se a última escolha foi feita
-// aqui (Selecionar esta classe). Escolher na tela de classe do jogo (Deploy/Equipar agora) volta para a classe do jogo.
-const TC_FONTE = 'tiro_classes_fonte';
-function tcFonte() { try { return localStorage.getItem(TC_FONTE) || 'nativa'; } catch (_) { return 'nativa'; } }
-function tcFonteMarca(f) { try { localStorage.setItem(TC_FONTE, f); } catch (_) { /* sem armazenamento: fica a do jogo */ } }
-document.addEventListener('click', (ev) => { const b = ev.target && ev.target.closest && ev.target.closest('#depGo,#pmClassOk'); if (b) tcFonteMarca('nativa'); }, true);
-function tcClasseSelecionada() {
-  if (tcFonte() !== 'codex') return null;
-  try { const e = tcEstadoLer(localStorage.getItem(TIRO_CLASSES_CHAVE)); return e && e.classes[e.selecionada]; } catch (_) { return null; }
-}
 function tcEnviarVantagens() {
   if (MATCH.online && MATCH.state === 'playing' && PL.ent.alive) netEvent({ k: 'tcPv', vantagens: TC_JOGO.vantagens.slice() }, PL.ent);
 }
@@ -60,23 +50,29 @@ function tcVantagensHud() {
   giveLoadout = function () {
     const resultado = original();
     if (BR.on) return resultado;
-    const c = tcClasseSelecionada(); if (!c) return resultado;
-    const defs = [];
-    for (const [id, att] of [[c.principal, c.acessoriosPrincipal], [c.secundaria, c.acessoriosSecundaria]]) {
-      if (!id || !WEAPONS[id]) continue;
-      const salva = ARS.cfg[id], camo = salva && salva.c && CAMOS[salva.c] ? salva.c : null;
-      defs.push(weaponDef(id, att, camo));
+    const c = tcExtras(PL.classIdx);
+    TC_JOGO.vantagens = c ? c.vantagens.slice() : [];
+    TC_JOGO.taticas = c && c.tatica ? TIRO_CLASSES_CONFIG.equipamentos.quantidadeTatica : 0;
+    TC_JOGO.taticaAtiva = false; TC_JOGO.semArma = false;
+    if (c && (c.principalAtiva === false || c.secundariaAtiva === false)) {
+      const a = PL.ent.arms, originais = a.slots;
+      a.slots = originais.filter((_, i) => i === 0 ? c.principalAtiva !== false : i === 1 ? c.secundariaAtiva !== false : true);
+      if (!a.slots.length) {
+        const d = Object.assign({}, WEAPONS.m9, { name: 'Faca', mag: 0, reserve: 0, tcFaca: true });
+        a.slots = [{ def: d, mag: 0, reserve: 0 }]; TC_JOGO.semArma = true; PL.knifeOut = true; PL.knifeHold = 0;
+      }
+      a.cur = 0; vmEquip(a.slots[0].def); VM.lowerTarget = TC_JOGO.semArma ? 1 : 0;
     }
-    TC_JOGO.semArma = !defs.length;
-    if (!defs.length) defs.push(Object.assign({}, WEAPONS.m9, { name: 'Faca', mag: 0, reserve: 0 }));
-    PL.ent.arms = makeArms(defs); PL.nades = c.letal ? TIRO_CLASSES_CONFIG.equipamentos.quantidadeLetal : 0; PL.nadeType = 'frag'; TC_JOGO.taticas = c.tatica ? TIRO_CLASSES_CONFIG.equipamentos.quantidadeTatica : 0; TC_JOGO.taticaAtiva = false;
-    TC_JOGO.vantagens = c.vantagens.slice();
-    vmEquip(defs[0]); VM.lowerTarget = TC_JOGO.semArma ? 1 : 0;
-    if (TC_JOGO.semArma) { PL.knifeOut = true; PL.knifeHold = 0; }
+    if (c && c.letal === false) PL.nades = 0;
     return resultado;
   };
+  const largar = dropWeapon;
+  dropWeapon = function (d, ...args) { if (d && d.tcFaca) return; return largar(d, ...args); };
   const guardar = knifeStow;
-  knifeStow = function (i) { if (TC_JOGO.semArma && !BR.on) return; return guardar(i); };
+  knifeStow = function (i) {
+    if (TC_JOGO.semArma && !BR.on) { const w = armsW(PL.ent); if (w && w.def.tcFaca) return; TC_JOGO.semArma = false; }
+    return guardar(i);
+  };
   const recarregar = ctlStartReload;
   ctlStartReload = function (e) {
     const w = e.arms && armsW(e), d = w && w.def;

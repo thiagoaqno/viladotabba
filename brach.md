@@ -1,21 +1,17 @@
-# Tiro: classes, vantagens, acessórios e armas próprias
+# Tiro: desempenho e vantagens no editor de classe
 
-O salão ganha cinco classes editáveis com orçamento de dez pontos, três curingas, equipamentos separados e seleção que entra no próximo renascimento. As classes ficam no armazenamento local e são sincronizadas pela mesma conta do perfil quando disponível.
+O relatório enviado para a Favela em mata-mata indicou custo no HUD (`brhPasso`: média de 0,368 ms e pior chamada de 13,7 ms) e no tecido (`clothUpdate`: média de 0,349 ms). Também houve uma tarefa longa de 565 ms, cuja origem o relatório não identifica. As leituras das vantagens e do laser ficaram muito menores. As medições do HUD incluem trabalho já contado dentro de `updateHud`.
 
-O catálogo inclui seis vantagens, oito acessórios com compatibilidade e quatro armas próprias: Trinca, Vespa, Bacamarte e Muralha. As armas usam modelos leves, materiais de camuflagem, recarga e perfis de som sintetizados. No Battle Royale, vantagens aparecem como saque incomum; o jogador escolhe equipar e, ao atingir o limite, escolhe qual substituir. Acessórios usam a arma em mãos e indicam quando não servem nela. A configuração inicial fica em `ferramentas/tiro-classes/config.js`.
+- A bússola usa uma régua previamente desenhada, evita medir o layout a cada giro e limita os redesenhos durante o movimento. O tecido acumula intervalos em telas rápidas e continua usando os passos fixos de simulação do jogo. Os indicadores de vantagens evitam reconstruir os SVGs sem mudança e o laser reutiliza a lista de entidades visíveis.
+- Com resolução dinâmica ligada, limite numérico acima de 60 FPS e GPU medida, o jogo também considera a meta escolhida, a frequência do monitor e a média recente dos quadros. Em queda persistente com GPU ocupada, pode reduzir a resolução; a opção desligada continua respeitada. Não se atribui a tarefa longa a uma causa específica e o efeito precisa ser medido em uma nova partida.
+- O botão flutuante **Classes** e sua seleção separada foram removidos. No editor de classe original há uma aba **Vantagens**, com vantagens, curingas, os equipamentos e a contagem de pontos. As armas, acessórios e camuflagens continuam escolhidos no editor original; a classe selecionada ali é a que o jogador recebe. Os cinco espaços personalizados ficam disponíveis desde o começo.
+- As vantagens e a tática continuam no perfil sincronizado. Os dados anteriores de `tiro_classes` são conservados ao serem convertidos para o novo formato; as vantagens anteriores são associadas ao mesmo número de espaço, sem substituir as armas e configurações do editor original. As opções para deixar arma ou equipamento fora da classe permanecem na aba de vantagens.
 
-## Como testar
+## Como conferir
 
-1. No salão, abra **Classes**, renomeie uma das cinco e experimente armas, acessórios, vantagens, curingas e equipamentos. Confira a pontuação, os limites e os avisos; selecione a classe e comece uma partida normal.
-2. Durante uma partida, morra, abra **Classes** e escolha outra. Confira o equipamento e as vantagens no próximo nascimento. Selecione uma classe sem armas e confira a faca.
-3. Experimente cada vantagem: recarregue e troque de arma com Mãos Rápidas; ouça Passos Leves em outro aparelho; elimine adversários e passe pelos pacotes com Catador; compare a mira com Olho de Águia e Resistente; reanime e use cura com Socorrista no BR em dupla.
-4. Equipe cada acessório em uma arma compatível e confira a peça no modelo, a mira, o pente, o recuo, o radar e o laser visto por outro jogador. Tente colocar uma luneta numa arma incompatível. No BR, aproxime-se da peça e use E ou o botão do tablet para decidir.
-5. No BR, encontre uma vantagem verde, use E ou o botão do tablet para equipá-la e equipe outras duas. Ao alcançar o limite, escolha qual substituir com 1/2 ou tocando na opção; confira que a antiga cai no chão e que outros jogadores veem a alteração.
-6. Experimente as quatro armas, inclusive rajadas de três tiros da Trinca, os dois tiros e a recarga da Bacamarte, e a Muralha rara no saque. A granada tática da classe usa H no teclado ou o botão **Tática** no tablet.
-7. Com um perfil conectado, edite uma classe, reabra em outro aparelho com o código e confira a sincronização. No programa de PC, edite sem internet, reabra localmente e confira a sincronização quando a conexão retornar.
+1. Em **Editar classe**, crie ou escolha uma classe personalizada e abra **Vantagens**. Selecione poderes, curingas e equipamentos; confira a contagem, os limites de acessórios e os avisos de pontos. Troque a arma e a camuflagem no editor original e verifique que a arma escolhida é a que aparece na partida.
+2. Escolha outra classe na tela do jogo e confira os poderes ao nascer, incluindo a troca na próxima aparição. Teste a classe sem arma principal, sem secundária e só com a faca. Salve, reabra o jogo e, com perfil conectado, confira também em outro aparelho; no PC offline, confira a persistência local.
+3. No BR em dupla, confira o saque de vantagens e a reanimação com Socorrista. No tablet, confira a aba, a tática e os comandos de uso.
+4. Repita a partida da Favela nas mesmas opções do relatório, com o gravador ligado, mexendo a câmera e combatendo. Compare `brhPasso`, `clothUpdate`, intervalos, GPU e a escala dinâmica; observe também a aparência da bússola e do tecido. A tarefa longa original ainda não tem causa identificada.
 
-Verificados a montagem e `node --check` dos arquivos JavaScript alterados e do script montado; a suíte não foi executada. A aparência, as animações, o equilíbrio, os controles e a sincronização em uma partida real ainda precisam ser conferidos jogando.
-
-## HUD do battle royale
-
-No BR, o placar do topo dá lugar a uma bússola com o rumo em graus. Vivos e abates ficam no canto de cima, a fase e o tempo da zona embaixo do minimapa, e nome, vida, colete, placas e curas embaixo à esquerda. O nome da arma aparece em cima da munição, e o aviso de pegar virou um cartão escuro. O código fica em `ferramentas/tiro-br-hud.js`.
+Conferido com a montagem e `node --check` dos arquivos JavaScript alterados e do script montado. Não foi rodada a suíte nem feita medição ou conferência visual no jogo.

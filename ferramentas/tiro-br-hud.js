@@ -2,7 +2,7 @@
    Desempenho (2026-11-28, o Thiago: "quando eu pulo fica leve, quando caio volta o fps ruim", só na versão de hoje): a
    bússola tinha máscara (mask-image) e era redesenhada quase todo quadro no chão (o balanço muda o rumo em frações); na
    placa de vídeo dele a máscara refeita a cada quadro pesava. Agora: sem máscara e sem filtros de sombra no HUD, e a
-   bússola é um canvas só, redesenhado quando o rumo muda (0,07 ms), no lugar de ~300 elementos andando com o mouse.
+   bússola usa uma régua em cache e é redesenhada quando o rumo muda, no lugar de ~300 elementos andando com o mouse.
    Vale em toda partida no computador (classe "hn" no #hud; no celular só a bússola e a dominação, o resto do celular
    fica como era). Tudo é o HUD do jogo reorganizado por CSS; os números vêm do próprio jogo (nada inventado).
    - topo, centro: bússola larga, marcas a cada 5°, números a cada 15°, o rumo em amarelo entre dois traços;
@@ -214,37 +214,40 @@ function brhMonta() {
    Desenha só a parte visível: marcas a cada 5°, números a cada 15°, pontos cardeais em negrito, as pontas somem aos poucos
    e o rumo fica em amarelo no meio, entre dois traços. Custa uma fração de milissegundo e a página só recompõe um canvas. */
 const BRH_CARD = { 0: 'N', 45: 'NE', 90: 'L', 135: 'SE', 180: 'S', 225: 'SO', 270: 'O', 315: 'NO' };
+// A régua é desenhada uma vez. Cada atualização só copia o trecho visível,
+// evitando medir layout e redesenhar dezenas de textos ao mover a câmera.
+function brhRegua(dpr) {
+  const passo = 360 * BRH_PX, cv = document.createElement('canvas');
+  cv.width = Math.ceil(passo * 3 * dpr); cv.height = Math.round(42 * dpr);
+  const q = cv.getContext('2d'); q.setTransform(dpr, 0, 0, dpr, 0, 0); q.textAlign = 'center'; q.textBaseline = 'top'; q.shadowColor = '#000'; q.shadowBlur = 2; q.shadowOffsetY = 1;
+  for (let volta = 0; volta < 3; volta++) for (let n = 0; n < 360; n += 5) {
+    const x = volta * passo + n * BRH_PX, card = BRH_CARD[n], quinze = n % 15 === 0;
+    q.globalAlpha = quinze ? 1 : 0.7; q.fillStyle = '#fff'; q.fillRect(Math.round(x), 2, 1, quinze ? 8 : 5);
+    if (card || quinze) { q.globalAlpha = card ? 1 : 0.85; q.font = (card ? '800 14px ' : '600 13px ') + BRH.fonte; q.fillText(card || String(n), x, 16); }
+  }
+  q.globalAlpha = 1; BRH.regua = cv; BRH.reguaDpr = dpr;
+}
 function brhBussola(g) {
   const cv = BRH.rumo; if (!cv) return;
-  const W = Math.max(200, Math.round(cv.clientWidth || 700)), H = 42, dpr = Math.min(2, window.devicePixelRatio || 1);
-  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); BRH.fonte = null; }
-  const q = cv.getContext('2d'); q.setTransform(dpr, 0, 0, dpr, 0, 0); q.clearRect(0, 0, W, H);
+  const W = BRH.largura || (BRH.largura = Math.max(200, Math.round(cv.clientWidth || 700))), H = 42, dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); BRH.regua = null; BRH.gradCentro = null; }
   if (!BRH.fonte) BRH.fonte = getComputedStyle(BRH.raiz).getPropertyValue('--hud').trim() || 'system-ui';
-  const cx = W / 2, meio = 44, borda = W * 0.14;
-  q.textAlign = 'center'; q.textBaseline = 'top'; q.shadowColor = '#000'; q.shadowBlur = 2; q.shadowOffsetY = 1;
-  const d0 = Math.ceil((g - cx / BRH_PX) / 5) * 5, d1 = g + cx / BRH_PX;
-  for (let d = d0; d <= d1; d += 5) {
-    const x = cx + (d - g) * BRH_PX; if (Math.abs(x - cx) < meio) continue;
-    const a = Math.min(1, Math.min(x, W - x) / borda); if (a <= 0) continue;
-    const n = ((d % 360) + 360) % 360, card = BRH_CARD[n], quinze = n % 15 === 0;
-    q.globalAlpha = a * (quinze ? 1 : 0.7); q.fillStyle = '#fff'; q.fillRect(Math.round(x), 2, 1, quinze ? 8 : 5);
-    if (card || quinze) { q.globalAlpha = a * (card ? 1 : 0.85); q.font = (card ? '800 14px ' : '600 13px ') + BRH.fonte; q.fillText(card || String(n), x, 16); }
-  }
-  q.globalAlpha = 1; q.shadowBlur = 0; q.shadowOffsetY = 0;
-  const gr = q.createLinearGradient(cx - 38, 0, cx + 38, 0); gr.addColorStop(0, '#0000'); gr.addColorStop(0.18, '#000a'); gr.addColorStop(0.82, '#000a'); gr.addColorStop(1, '#0000');
-  q.fillStyle = gr; q.fillRect(cx - 38, 0, 76, H);
-  q.fillStyle = '#fff'; q.fillRect(cx - 38, 4, 2, H - 6); q.fillRect(cx + 36, 4, 2, H - 6);
-  q.shadowColor = '#000'; q.shadowBlur = 3; q.shadowOffsetY = 1;
-  q.fillStyle = '#ffc43d'; q.font = '800 24px ' + BRH.fonte; q.fillText(String(Math.round(g) % 360), cx, 8);
-  q.shadowBlur = 0; q.shadowOffsetY = 0;
+  if (!BRH.regua || BRH.reguaDpr !== dpr) brhRegua(dpr);
+  const q = cv.getContext('2d'), cx = W / 2, x0 = (360 * BRH_PX + g * BRH_PX - cx) * dpr;
+  q.setTransform(dpr, 0, 0, dpr, 0, 0); q.clearRect(0, 0, W, H);
+  q.drawImage(BRH.regua, x0, 0, W * dpr, H * dpr, 0, 0, W, H);
+  if (!BRH.gradCentro) { const gr = q.createLinearGradient(cx - 44, 0, cx + 44, 0); gr.addColorStop(0, '#0000'); gr.addColorStop(0.18, '#000c'); gr.addColorStop(0.82, '#000c'); gr.addColorStop(1, '#0000'); BRH.gradCentro = gr; }
+  q.fillStyle = BRH.gradCentro; q.fillRect(cx - 44, 0, 88, H); q.fillStyle = '#fff'; q.fillRect(cx - 38, 4, 2, H - 6); q.fillRect(cx + 36, 4, 2, H - 6);
+  q.textAlign = 'center'; q.textBaseline = 'top'; q.fillStyle = '#ffc43d'; q.font = '800 24px ' + BRH.fonte; q.strokeStyle = '#000'; q.lineWidth = 2; q.strokeText(String(Math.round(g) % 360), cx, 8); q.fillText(String(Math.round(g) % 360), cx, 8);
 }
+addEventListener('resize', () => { BRH.largura = 0; BRH.cache.gq = null; });
 function brhTxt(el, chave, v) { if (BRH.cache[chave] !== v) { BRH.cache[chave] = v; el.textContent = v; } }
 function brhLiga(modo, pc) {
   const chave = modo + '|' + pc; if (BRH.modo === chave) return; BRH.modo = chave; BRH.cache = {};
   const R = BRH.raiz;
   R.classList.toggle('brhud', modo === 'br'); R.classList.toggle('mphud', modo === 'mp'); R.classList.toggle('hn', !!modo && pc);
   for (const el of [BRH.canto, BRH.zona, BRH.nome, BRH.bolsa]) el.style.display = modo === 'br' ? '' : 'none';
-  BRH.rumo.style.display = modo ? '' : 'none'; BRH.cache.gq = null;
+  BRH.rumo.style.display = modo ? '' : 'none'; BRH.cache.gq = null; BRH.largura = 0; BRH.proximaBussola = 0;
   BRH.modoEl.style.display = modo === 'mp' && pc ? '' : 'none';
 }
 function brhPasso() {
@@ -254,7 +257,7 @@ function brhPasso() {
   brhLiga(!jogando ? null : BR.on ? 'br' : 'mp', pc); if (!jogando) return;
   // rumo: yaw 0 olha para -z (norte); virar à direita diminui o yaw
   const g = ((-e.yaw * 180 / Math.PI) % 360 + 360) % 360;
-  const gq = Math.round(g * 4) / 4; if (BRH.cache.gq !== gq) { BRH.cache.gq = gq; brhBussola(gq); }
+  const gq = Math.round(g * 4) / 4, agoraBussola = performance.now(); if (BRH.cache.gq !== gq && agoraBussola >= (BRH.proximaBussola || 0)) { BRH.cache.gq = gq; BRH.proximaBussola = agoraBussola + 33; brhBussola(gq); }
 
   // silhueta da arma na mão
   const w = e.arms && typeof armsW === 'function' ? armsW(e) : null, cat = PL.knifeOut ? 'faca' : brhCatDe(w && w.def);

@@ -113,5 +113,36 @@
     return `<svg class="avatar" width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="20" cy="20" r="19" fill="${tom}" stroke="#D4AF67" stroke-width="1.2"/><circle cx="20" cy="20" r="16" fill="none" stroke="#ffffff22"/>${dentro}</svg>`;
   }
 
-  root.MercArte = { COR, ESCURO, gema, cena, arteCarta, arteDe, temaDa, NOME_TEMA, retrato, avatar };
+  // ---------- verso das cartas: moldura dourada, fundo adamascado, cartela com o diamante e flor-de-lis ----------
+  // Um desenho só, com a cor de fundo do nível (I verde, II bronze, III azul); o mesmo id de padrão por nível, então
+  // várias cópias na tela usam a mesma definição.
+  const FUNDO_VERSO = [["#17432e", "#0c2619"], ["#5a3a14", "#2e1d08"], ["#1a3266", "#0c1836"]];
+  const LIS = "M0 -13c-2.2 3-2.8 6-1.2 9.5C-3.5 -5-6.5 -5.5-8 -3.5c-1.2 1.6-.4 3.6 1.6 3.9 1.8.3 3.4-.7 4.3-2.1L-1.2 2H1.2L3.3-1.7c.9 1.4 2.5 2.4 4.3 2.1 2-.3 2.8-2.3 1.6-3.9-1.5-2-4.5-1.5-6.7 1C4.1-6.5 2.4-9.6 0-13ZM-4.5 3.2h9v1.6h-9ZM-1.5 4.8 0 9l1.5-4.2Z";
+  const CANTO = "M0 0c6 0 10 2 12 6-3-1-6-1-8 1 3 0 5 2 5 5-2-2-5-2-6 0 0-4-1-8-3-12ZM2 2c1 4 3 6 6 7";
+  function verso(nv = 2) {
+    const [f1, f2] = FUNDO_VERSO[nv] || FUNDO_VERSO[2], k = "vs" + nv, ouro = `url(#${k}o)`;
+    const canto = (x, y, r) => `<path d="${CANTO}" transform="translate(${x} ${y}) rotate(${r})" fill="${ouro}" stroke="#7a5a20" stroke-width=".3"/>`;
+    const estrela = (x, y, s = 2.2) => `<path d="M${x} ${y - s}L${x + s * .35} ${y - s * .35}L${x + s} ${y}L${x + s * .35} ${y + s * .35}L${x} ${y + s}L${x - s * .35} ${y + s * .35}L${x - s} ${y}L${x - s * .35} ${y - s * .35}Z" fill="${ouro}"/>`;
+    // a cartela: losango arredondado com recortes, desenhado com curvas
+    const cartela = "M50 44C58 44 62 50 70 52 76 54 82 58 82 70 82 82 76 86 70 88 62 90 58 96 50 96 42 96 38 90 30 88 24 86 18 82 18 70 18 58 24 54 30 52 38 50 42 44 50 44Z";
+    return `<svg class="verso" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs>
+      <linearGradient id="${k}o" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7e2a0"/><stop offset=".45" stop-color="#d4a84a"/><stop offset=".7" stop-color="#f0d27e"/><stop offset="1" stop-color="#9c7124"/></linearGradient>
+      <radialGradient id="${k}f" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="${f1}"/><stop offset="1" stop-color="${f2}"/></radialGradient>
+      <pattern id="${k}d" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M6 0 12 6 6 12 0 6Z M6 3.5 8.5 6 6 8.5 3.5 6Z" fill="none" stroke="#e9c97a" stroke-width=".35" opacity=".16"/></pattern></defs>
+      <rect width="100" height="140" fill="url(#${k}f)"/><rect width="100" height="140" fill="url(#${k}d)"/>
+      <rect x="2.5" y="2.5" width="95" height="135" rx="6" fill="none" stroke="${ouro}" stroke-width="2.6"/>
+      <rect x="7" y="7" width="86" height="126" rx="3" fill="none" stroke="${ouro}" stroke-width=".8" opacity=".85"/>
+      ${canto(8, 8, 0)}${canto(92, 8, 90)}${canto(92, 132, 180)}${canto(8, 132, 270)}
+      <path d="${cartela}" fill="#00000033" stroke="${ouro}" stroke-width="1.6"/>
+      <path d="${cartela}" transform="translate(50 70) scale(.9) translate(-50 -70)" fill="none" stroke="${ouro}" stroke-width=".6" opacity=".8"/>
+      <g transform="translate(50 30)"><path d="${LIS}" fill="${ouro}" stroke="#7a5a20" stroke-width=".3"/></g>
+      <g transform="translate(50 110) rotate(180)"><path d="${LIS}" fill="${ouro}" stroke="#7a5a20" stroke-width=".3"/></g>
+      ${estrela(12, 70)}${estrela(88, 70)}${estrela(50, 15, 1.6)}${estrela(50, 125, 1.6)}${estrela(26, 70, 1.4)}${estrela(74, 70, 1.4)}
+      <g transform="translate(50 70)">
+        <path d="M-15 -4-9-10H9L15-4 0 13Z" fill="${ouro}" stroke="#6a4c18" stroke-width=".5"/>
+        <path d="M-15 -4H15M-9 -10-5-4 0 13 5-4 9-10M-5-4 0-10 5-4" fill="none" stroke="#6a4c18" stroke-width=".55"/>
+        <path d="M-9-10 0-10-5-4Z" fill="#fff3c8" opacity=".55"/>
+      </g></svg>`;
+  }
+  root.MercArte = { COR, ESCURO, gema, cena, arteCarta, arteDe, temaDa, NOME_TEMA, retrato, avatar, verso };
 })(window);

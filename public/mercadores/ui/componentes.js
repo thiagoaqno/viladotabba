@@ -20,7 +20,7 @@
     const custos = M.CORES.filter((k) => c.custo[k]).map((k) => `<span class="custo">${A.gema(k, 12)}${c.custo[k]}</span>`).join("");
     return `<button class="carta nv${c.nv} ${classe}" data-card="${id}" data-cor="${c.cor}" ${attrs} aria-label="${h(descreverCarta(c))}">${A.arteCarta(c)}<span class="faixa"><span class="c-pts">${c.pts || ""}</span><span class="c-bonus">${A.gema(c.cor, 20)}</span></span><span class="custos">${custos}</span><span class="nivel">${ROMANO[c.nv]}</span></button>`;
   }
-  const monte = (nv, n, { sel = false, livre = true } = {}) => `<button class="monte nv${nv} ${sel ? "sel" : ""}" data-monte="${nv}" ${n ? "" : "disabled"} aria-label="Monte nível ${ROMANO[nv]}, ${n} cartas"><b>${ROMANO[nv]}</b><small>${n} carta${n === 1 ? "" : "s"}</small></button>`;
+  const monte = (nv, n, { sel = false, livre = true } = {}) => `<button class="monte nv${nv} ${sel ? "sel" : ""}" data-monte="${nv}" ${n ? "" : "disabled"} aria-label="Monte nível ${ROMANO[nv]}, ${n} cartas">${A.verso(nv)}<b class="m-nv">${ROMANO[nv]}</b><small class="m-qt">${n}</small></button>`;
   // o patrono: retrato, pontos e o que pede (com o quanto você já tem)
   function nobre(id, J, { sel = false } = {}) {
     const p = M.PATRONOS[id], b = J ? bonusDe(J) : null;

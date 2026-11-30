@@ -15,7 +15,7 @@
 
   // ---------- avisos ----------
   let tmToast;
-  function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.remove("hidden"); clearTimeout(tmToast); tmToast = setTimeout(() => t.classList.add("hidden"), 3000); }
+  function toast(msg, tipo = "erro") { const t = $("toast"); t.className = "toast " + tipo; t.innerHTML = `<span class="t-ico">${tipo === "erro" ? "!" : "✦"}</span><span class="t-txt">${h(msg)}</span>`; t.classList.remove("hidden"); t.style.animation = "none"; void t.offsetWidth; t.style.animation = ""; clearTimeout(tmToast); tmToast = setTimeout(() => t.classList.add("hidden"), 3000); }
   async function act(type, extra = {}) {
     return new Promise((res) => socket.emit("act", { type, ...extra }, (r) => { if (!r || !r.ok) { toast((r && r.error) || "Não deu certo."); res(false); } else res(true); }));
   }
@@ -78,7 +78,7 @@
     socket.emit("join", { code, name: n, id: saved.id, token: saved.token }, enter);
   };
   $("bAssistir").onclick = () => { const code = $("hCode").value.trim().toUpperCase(); if (code.length !== 5) return ($("hErr").textContent = "Coloque o código da sala."); socket.emit("join", { code, watch: true }, enter); };
-  $("bConvite").onclick = async () => { const link = location.origin + "/mercadores/?sala=" + ME.code; try { await navigator.clipboard.writeText(link); toast("Convite copiado! Manda no grupo."); } catch { prompt("Copie o convite:", link); } };
+  $("bConvite").onclick = async () => { const link = location.origin + "/mercadores/?sala=" + ME.code; try { await navigator.clipboard.writeText(link); toast("Convite copiado! Manda no grupo.", "info"); } catch { prompt("Copie o convite:", link); } };
   $("bPronto").onclick = () => act("pronto");
   socket.on("connect", () => {
     const code = urlCode ? urlCode.toUpperCase() : null, saved = code && store.get("mercadores:" + code);
@@ -86,7 +86,7 @@
     else if (saved && saved.id) socket.emit("join", { code, id: saved.id, token: saved.token }, (r) => { if (!enter(r)) show("inicio"); });
     else show("inicio");
   });
-  socket.on("disconnect", () => toast("Conexão perdida… tentando voltar."));
+  socket.on("disconnect", () => toast("Conexão perdida… tentando voltar.", "info"));
   socket.on("removido", () => { toast("O organizador tirou você da sala."); ME = null; S = null; history.replaceState(null, "", "/mercadores/"); show("inicio"); });
   socket.on("state", (st) => {
     relogio.doEstado(st.now);
@@ -330,7 +330,7 @@
   }
   function dlgReserva() {
     const j = eu(), G = S.jogo, meu = minhaVez(), id = idDaRef(carta), cheio = j && j.res.length >= M.MAX_RES;
-    const arte = id != null ? `<img src="${A.arteDe(M.CARTAS[id]).src}" alt="">` : `<span class="monte nv${carta.monte}"><b>${U.ROMANO[carta.monte]}</b></span>`;
+    const arte = id != null ? `<img src="${A.arteDe(M.CARTAS[id]).src}" alt="">` : `<span class="monte nv${carta.monte}">${A.verso(carta.monte)}</span>`;
     janela("acao", `<div class="dlg"><div class="dlg-arte ${id == null ? "costas" : ""}">${arte}</div><div class="dlg-info"><span class="dlg-sup">${id == null ? "Topo do monte " + U.ROMANO[carta.monte] : "Nível " + U.ROMANO[M.CARTAS[id].nv]}</span><h2>Reservar carta?</h2>
       <p class="muted">${cheio ? "Você já tem 3 cartas reservadas." : "A carta vai para as suas reservas."}</p>${G.banco.o && !cheio ? `<div class="dl"><span>Você ganha</span><span class="dcs"><span class="dc">${A.gema("o", 20)}<b>+1</b></span></span></div>` : ""}</div></div>
       <div class="dlg-botoes">${meu ? `<button class="btn" data-fecha>Cancelar</button><button class="btn ouro" id="bReserva" ${cheio ? "disabled" : ""}>Reservar</button>` : `<button class="btn" data-fecha>Fechar</button>`}</div>`);

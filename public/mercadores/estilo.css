@@ -611,3 +611,40 @@ body.sem-animacao *,body.sem-animacao *::before,body.sem-animacao *::after{anima
 /* números que mudam: pulo com brilho dourado */
 .muda{animation:mudaN .55s cubic-bezier(.3,1.5,.5,1)}
 @keyframes mudaN{0%{transform:scale(1)}35%{transform:scale(1.4);color:var(--gold);text-shadow:0 0 12px #d4af6799}100%{transform:scale(1)}}
+
+/* ================= verso das cartas (montes, reserva às cegas) ================= */
+.monte,.monte.nv0,.monte.nv1,.monte.nv2{background:#0c1836;overflow:hidden;padding:0;border:1px solid #00000080;box-shadow:2px 2px 0 #00000066,4px 4px 0 #00000044,var(--sh2)}
+.monte::before{display:none}
+.monte .verso,.mn-monte .verso{position:absolute;inset:0;width:100%;height:100%}
+.monte .m-nv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin-top:calc(var(--ch) * .24);font:700 calc(var(--ch) * .1) var(--serif);color:#f3dc9c;text-shadow:0 1px 2px #000;z-index:1}
+.monte .m-qt{position:absolute;right:6%;bottom:5%;z-index:1;min-width:22px;padding:0 6px;border-radius:999px;background:#0b1220d9;border:1px solid #d4af6788;color:var(--gold);font:700 11px/18px var(--sans);text-align:center}
+.dlg-arte .monte{display:block;position:relative;--ch:226px}
+.mn-monte{position:relative;overflow:hidden;background:#0c1836}
+.mn-monte b{position:relative;z-index:1;font-size:11px;margin-top:22px;color:#f3dc9c}
+
+/* ================= avisos (toast) no tema ================= */
+.toast{display:flex;align-items:center;gap:12px;padding:10px 20px 10px 10px;border-radius:12px;max-width:min(560px,calc(100vw - 32px));
+  background:linear-gradient(180deg,#1f2733,#151b24);border:1px solid var(--gold2);
+  box-shadow:0 0 0 1px #00000080,inset 0 0 0 3px #151b24,inset 0 0 0 4px #d4af6740,var(--sh3);
+  font:600 14px var(--sans);color:var(--text);animation:toastEntra .35s cubic-bezier(.2,.9,.3,1.2) both}
+.toast::before,.toast::after{content:"";position:absolute;top:50%;width:8px;height:8px;background:var(--gold);transform:translateY(-50%) rotate(45deg);box-shadow:0 0 0 2px #151b24}
+.toast::before{left:-4px}.toast::after{right:-4px}
+.toast .t-ico{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 16px var(--serif);color:#1e1608;background:radial-gradient(circle at 35% 30%,#f6dc96,#c49b4c);box-shadow:0 2px 4px #0008}
+.toast.erro{border-color:#b5524a}
+.toast.erro .t-ico{background:radial-gradient(circle at 35% 30%,#f29a8f,#b5403a);color:#2a0b08}
+.toast .t-txt{line-height:1.35}
+@keyframes toastEntra{from{opacity:0;transform:translate(-50%,10px) scale(.96)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* ================= banco: seleção dentro da pilha ================= */
+/* nada de levantar a pilha nem anel solto: a ficha de cima ganha contorno verde que segue o próprio disco,
+   o número embaixo fica verde e o ✓ fica por cima da pedra, dentro da pilha */
+.barra-acao .pilha.sel,.barra-acao .pilha.usa{transform:none}
+.barra-acao .pilha.sel .disco:last-of-type,.barra-acao .pilha.usa .disco:last-of-type{box-shadow:0 3px 0 color-mix(in srgb,var(--c) 40%,#000),0 0 0 2px #5FBF8A,0 0 12px #5fbf8a88}
+.barra-acao .pilha .ok-tag{top:auto;right:auto;left:50%;bottom:calc(var(--h) * 5px + 40px);transform:translateX(-50%);width:18px;height:18px;font-size:11px;line-height:18px;z-index:2}
+.barra-acao .pilha .x{left:auto;right:-2px;top:auto;bottom:calc(var(--h) * 5px + 40px);z-index:2}
+.barra-acao .pilha.sel .qt,.barra-acao .pilha.usa .qt{border-color:#5FBF8A;color:#bff0d2}
+@media (max-height:860px){.barra-acao .pilha .ok-tag,.barra-acao .pilha .x{bottom:calc(var(--h) * 3.5px + 34px)}}
+/* o aviso desce do alto (debaixo da barra de cima), longe do banco e das cartas */
+.toast{top:calc(var(--topo) + 12px);bottom:auto}
+@keyframes toastEntra{from{opacity:0;transform:translate(-50%,-10px) scale(.96)}to{opacity:1;transform:translate(-50%,0)}}
+.monte .m-nv{margin-top:calc(var(--ch) * .13);font-size:calc(var(--ch) * .075);background:#0b1220b3;padding:0 5px;border-radius:4px}

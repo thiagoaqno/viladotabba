@@ -84,7 +84,7 @@
         const de = f ? f.rect : foto.montes[nv];
         if (alvo && de) {
           alvo.style.visibility = "hidden";
-          voar(f ? f.html : `<span class="monte nv${nv}"></span>`, de, ret(alvo), { ms: 760, arco: 110, giro: 4, levanta: 1.1, aoPousar: () => { alvo.style.visibility = ""; pousar(alvo); } });
+          voar(f ? f.html : `<span class="monte nv${nv}">${A.verso(nv)}</span>`, de, ret(alvo), { ms: 760, arco: 110, giro: 4, levanta: 1.1, aoPousar: () => { alvo.style.visibility = ""; pousar(alvo); } });
         }
       });
       // fichas: saem do topo da pilha uma depois da outra, em arco, e caem na ficha da cor do jogador

@@ -4,7 +4,7 @@
 // ui/componentes.js, a arte de ui/arte.js e as animações de ui/animacoes.js.
 (function () {
   const M = window.Mercadores, A = window.MercArte, U = window.MercUI, AN = window.MercAnim, { $, h, store } = Comum;
-  const socket = io("/mercadores"), relogio = Comum.relogio();
+  const socket = io("/mercadores"), relogio = Comum.relogio(), morph = window.MercMorph;
   let S = null, ME = null, urlCode = new URLSearchParams(location.search).get("sala"), jogarSozinho = false;
   // o que estou escolhendo
   let pedras = [], carta = null, pat = null, adv = null, grupo = null, devolve = {}, verHist = false;
@@ -31,13 +31,13 @@
 
   function renderTopo() {
     const el = $("topoInfo");
-    if (!S || !S.jogo || S.phase === "lobby") { el.innerHTML = S && S.phase === "lobby" ? `<span class="rodada">Sala ${h(S.code)}</span>` : ""; return; }
+    if (!S || !S.jogo || S.phase === "lobby") { morph(el, S && S.phase === "lobby" ? `<span class="rodada">Sala ${h(S.code)}</span>` : ""); return; }
     const G = S.jogo, lider = Math.max(...Object.values(G.J).map((j) => j.pts));
     const meu = minhaVez(), quem = G.vez;
     const txt = S.phase === "fim" ? "Partida encerrada" : meu && esperando ? "Aguardando…" : meu ? (G.escolha ? "Escolha um patrono" : G.devolver ? "Devolva fichas" : "Seu turno") : `Turno de ${h(nomeDe(quem))}`;
     const ico = meu && !esperando ? ICO_PESSOA : ICO_AMPULHETA;
-    el.innerHTML = `<span class="rodada">Rodada ${G.rodada || 1}</span><span class="turno ${meu && !esperando ? "meu" : esperando ? "espera" : "outro"}">${ico}${txt}</span>
-      <span class="progresso" title="Pontos de quem está na frente"><span>Líder ${lider}/${M.META}</span><span class="trilho"><i style="width:${Math.min(100, (lider / M.META) * 100)}%"></i></span></span>${G.ultimaRodada && S.phase === "jogando" ? `<span class="ultima">Última rodada</span>` : ""}`;
+    morph(el, `<span class="rodada">Rodada ${G.rodada || 1}</span><span class="turno ${meu && !esperando ? "meu" : esperando ? "espera" : "outro"}">${ico}${txt}</span>
+      <span class="progresso" title="Pontos de quem está na frente"><span>Líder ${lider}/${M.META}</span><span class="trilho"><i style="width:${Math.min(100, (lider / M.META) * 100)}%"></i></span></span>${G.ultimaRodada && S.phase === "jogando" ? `<span class="ultima">Última rodada</span>` : ""}`);
   }
 
   // ---------- sala de espera ----------
@@ -117,18 +117,18 @@
     const G = S.jogo, foto = AN.fotografar(), j = eu(), agora = relogio.agora();
     renderTopo();
     // adversários (todos menos eu; quem assiste vê todos)
-    $("advs").innerHTML = S.players.filter((p) => !ME || p.id !== ME.id).map((p) => G.J[p.id] ? U.adversario(p, G.J[p.id], idxDe(p.id), { vez: G.vez === p.id }) : "").join("") || `<p class="muted">Sem adversários.</p>`;
-    $("nobres").innerHTML = G.patronos.map((id) => U.nobre(id, j, { sel: pat === id })).join("") || `<p class="muted" style="align-self:center">Os patronos já foram todos.</p>`;
+    morph($("advs"), S.players.filter((p) => !ME || p.id !== ME.id).map((p) => G.J[p.id] ? U.adversario(p, G.J[p.id], idxDe(p.id), { vez: G.vez === p.id }) : "").join("") || `<p class="muted">Sem adversários.</p>`);
+    morph($("nobres"), G.patronos.map((id) => U.nobre(id, j, { sel: pat === id })).join("") || `<p class="muted" style="align-self:center">Os patronos já foram todos.</p>`);
     let m = "";
     for (const nv of [2, 1, 0]) {
       m += `<div class="fileira">${U.monte(nv, G.montes[nv], { sel: carta && carta.monte === nv }).replace('class="monte', `class="monte ${modo === "reservar" && G.montes[nv] ? "alvo" : ""}`)}`;
       m += G.mesa[nv].map((id, i) => id == null ? `<div class="vaga"></div>` : U.carta(id, { classe: `${podePagarId(id) ? "pode" : ""} ${modo === "comprar" && !podeComprarId(id) ? "apagada" : ""} ${modo === "reservar" ? "alvo" : ""} ${carta && carta.de === "mesa" && carta.nv === nv && carta.i === i ? "sel" : ""}`, attrs: `data-nv="${nv}" data-i="${i}"` })).join("") + `</div>`;
     }
-    $("mercado").innerHTML = m;
+    morph($("mercado"), m);
     desenharBarra(G);
     // o meu patrimônio (quem só assiste vê o de quem está jogando)
     const meuP = ME && ME.id ? S.players.find((p) => p.id === ME.id) : S.players.find((p) => p.id === G.vez) || S.players[0];
-    $("patrimonio").innerHTML = meuP && G.J[meuP.id] ? U.patrimonio(meuP, G.J[meuP.id], idxDe(meuP.id), { vez: G.vez === meuP.id, podeComprar: podePagarId, selRes: carta && carta.de === "res" ? carta.i : null }) : "";
+    morph($("patrimonio"), meuP && G.J[meuP.id] ? U.patrimonio(meuP, G.J[meuP.id], idxDe(meuP.id), { vez: G.vez === meuP.id, podeComprar: podePagarId, selRes: carta && carta.de === "res" ? carta.i : null }) : "");
     desenharContexto();
     $("partida").classList.toggle("recolhido", !cfgLocal.painel && !temContexto());
     $("partida").dataset.modo = modo || "";
@@ -166,10 +166,10 @@
         <button class="acao" data-modo="comprar">${ICO_CARTA}<span>Comprar carta</span>${compraveis ? `<i class="acao-n">${compraveis}</i>` : ""}</button>
         <button class="acao" data-modo="reservar" ${j.res.length < M.MAX_RES ? "" : "disabled"}>${ICO_MARCADOR}<span>Reservar carta</span></button></div>`;
     }
-    $("baRot").innerHTML = esq ? `<span class="ba-esq">${esq}</span>` : "";
-    $("banco").innerHTML = pilhas();
-    $("baResumo").innerHTML = resumo;
-    $("baBotoes").innerHTML = botoes;
+    morph($("baRot"), esq ? `<span class="ba-esq">${esq}</span>` : "");
+    morph($("banco"), pilhas());
+    morph($("baResumo"), resumo);
+    morph($("baBotoes"), botoes);
     $("barra").classList.toggle("ativa", meu);
     $("barra").dataset.modo = modo || (pedras.length ? "fichas" : "");
   }
@@ -184,7 +184,7 @@
 
   // ---------- painel de contexto ----------
   const temContexto = () => !!(pat != null || adv || grupo || verHist || (S.jogo && S.jogo.escolha && S.jogo.escolha.pid === (ME && ME.id)));
-  function contexto(titulo, html) { $("ctxTitulo").textContent = titulo; $("ctxCorpo").innerHTML = html; }
+  function contexto(titulo, html) { $("ctxTitulo").textContent = titulo; morph($("ctxCorpo"), html); }
   const ICONE_LOG = (t) => (/pegou/.test(t) ? "◆" : /comprou/.test(t) ? "▣" : /reservou/.test(t) ? "▤" : /visitou|patrono/.test(t) ? "♛" : /venceu|👑/.test(t) ? "★" : /devolveu/.test(t) ? "↩" : "·");
   const historico = (n) => `<div class="historico">${S.log.slice(-n).reverse().map((l) => `<div><i>${ICONE_LOG(l.text)}</i><span>${h(l.text.replace(/^[^\p{L}\p{N}]+/u, ""))}</span></div>`).join("")}</div>`;
   function desenharContexto() {
@@ -301,7 +301,8 @@
   $("bSair").onclick = () => { if (S && S.phase === "jogando" && !confirm("Sair da partida? Você pode voltar pelo mesmo link.")) return; location.href = "/mercadores/"; };
 
   // ---------- janelas ----------
-  function janela(tipo, html, { fixa = false } = {}) { $("janela").innerHTML = `<div class="janela" data-janela="${tipo}" ${fixa ? 'data-fixa="1"' : ""} role="dialog" aria-modal="true"><div class="caixa">${fixa ? "" : '<button class="icone fechar" data-fecha aria-label="Fechar">✕</button>'}${html}</div></div>`; const f = $("janela").querySelector("button"); f && f.focus(); }
+  function janela(tipo, html, { fixa = false } = {}) { const atual = $("janela").firstElementChild; if (atual && atual.dataset.janela === tipo && fixa) { morph(atual.querySelector(".caixa"), html); return; } // a mesma janela fixa (devolução) só atualiza, sem piscar
+    $("janela").innerHTML = `<div class="janela" data-janela="${tipo}" ${fixa ? 'data-fixa="1"' : ""} role="dialog" aria-modal="true"><div class="caixa">${fixa ? "" : '<button class="icone fechar" data-fecha aria-label="Fechar">✕</button>'}${html}</div></div>`; const f = $("janela").querySelector("button"); f && f.focus(); }
   function fecharJanela(tipo) { const j = $("janela").firstElementChild; if (j && (!tipo || j.dataset.janela === tipo)) $("janela").innerHTML = ""; }
   $("janela").addEventListener("click", (e) => { if (e.target.closest("[data-fecha]") || (e.target.classList.contains("janela") && !e.target.dataset.fixa)) { const era = $("janela").firstElementChild && $("janela").firstElementChild.dataset.janela; fecharJanela(); if (era === "acao") { carta = null; desenhar(); } } });
   const regrasHTML = () => window.MercManual.html();

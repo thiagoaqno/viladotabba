@@ -22,6 +22,8 @@
   const TERR_COLOR = { water: '#5aa8c8', field: '#e4bf55', mountain: '#9aa2ab', tree: '#62a05a', trunk: '#a87a54', building: '#c86e58', 'red-single': '#e09a83' };
   const GLYPH = { blue: '≈', gray: '▲', brown: '◎', green: '♣', yellow: 'ψ', red: '⌂' };
   const CAT = [['trees', 'Árvores'], ['mountains', 'Montanhas'], ['fields', 'Campos'], ['buildings', 'Construções'], ['water', 'Água (rio)'], ['animals', 'Animais']];
+  const ROBOS = ['Robô Ipê', 'Robô Jatobá', 'Robô Aroeira', 'Robô Quaresmeira'];
+  const menuBots = () => ui.menuBots || [false, true, true, true];
   const AVATARS = ['raposa', 'cervo', 'coruja', 'lobo'];
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const fx = n => +n.toFixed(1);
@@ -66,6 +68,11 @@
       P([[-9, -6], [-2, -14], [8, -14], [11, -8], [6, -6]], '#9c4535') + P([[-9, -6], [-2, -14], [1, -6]], '#d27b64') +
       `<rect x="-3" y="-4" width="3" height="5" fill="#7c3a2c"/></g>`;
   }
+  function obra() {
+    return '<g transform="scale(.9)">' + P([[-7, 1], [-7, -4], [5, -4], [5, 1]], '#e7cfc2') + P([[5, 1], [5, -4], [9, -6], [9, -1]], '#cdb2a4') +
+      '<path d="M-7 -1.5 h12 M-1 -4 v2.5 M3 -1.5 v2.5 M-4 -1.5 v2.5" stroke="#b78b7b" stroke-width=".8"/>' +
+      '<path d="M-9 -4 L-2 -12 L8 -12 L11 -6" fill="none" stroke="#934637" stroke-width="1.3" stroke-dasharray="2 2"/></g>';
+  }
   function deco(stack, x, yt, isNew) {
     const tok = stack[stack.length - 1], c = TC[tok], h = stack.length;
     if (prefs.schematic) return `<text x="${fx(x)}" y="${fx(yt + 4)}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" stroke="#00000055" stroke-width=".6">${GLYPH[tok]}${h}</text>`;
@@ -76,7 +83,7 @@
       case 'gray': { const s = 0.75 + 0.12 * h; return g(`<g transform="scale(${s})">` + P([[-12, 2], [-6, -8], [-1, -4], [5, -12], [12, 2]], c[1]) + P([[-12, 2], [-6, -8], [-2, 2]], c[2]) + P([[-1, -4], [5, -12], [3, 2]], c[2], 'opacity=".7"') + '</g>'); }
       case 'green': return g(crown(h === 1 ? 0.6 : h === 2 ? 0.82 : 1, isNew ? 'crown-new' : ''));
       case 'brown': return g(`<ellipse rx="9" ry="5" fill="${c[2]}"/><ellipse rx="5" ry="2.8" fill="none" stroke="${c[1]}" stroke-width="1.2"/><ellipse rx="1.8" ry="1" fill="${c[1]}"/>`);
-      case 'red': return g(house(h === 1 ? 0.7 : 1));
+      case 'red': return g(h === 1 ? obra() : house(1));
     }
     return '';
   }
@@ -87,6 +94,7 @@
   function describe(c) {
     const cl = H.classify(c.stack);
     let s = `Célula ${c.q},${c.r}: ` + (cl ? `${TERR[cl.t]}${cl.t === 'water' || cl.t === 'field' ? '' : ', altura ' + cl.h}` : 'vazia');
+    if (cl && cl.t === 'red-single') s += ' (ainda não é construção: falta outra vermelha por cima)';
     if (c.occ) s += ` · ${H.getCard(c.occ.cardId).name}`;
     return s;
   }
@@ -95,10 +103,7 @@
   function boardSVG(p, o) {
     o = o || {};
     const cells = Object.values(p.board).sort((a, b) => pos(a.q, a.r)[1] - pos(b.q, b.r)[1] || a.q - b.q);
-    const inMask = new Set(cells.map(c => H.key(c.q, c.r)));
-    const ring = new Map();
-    for (const c of cells) for (const [dq, dr] of H.DIRS) { const k = H.key(c.q + dq, c.r + dr); if (!inMask.has(k)) ring.set(k, [c.q + dq, c.r + dr]); }
-    const plate = [...cells.map(c => [c.q, c.r, true]), ...[...ring.values()].map(([q, r]) => [q, r, false])].sort((a, b) => pos(a[0], a[1])[1] - pos(b[0], b[1])[1]);
+    const plate = cells.map(c => [c.q, c.r, true]);
     let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
     for (const [q, r] of plate) { const [x, y] = pos(q, r); minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); }
     const vb = [minX - R * 1.1, minY - R * 0.9 - 3 * LH - 30, maxX - minX + R * 2.2, maxY - minY + R * 1.9 + 3 * LH + 34];
@@ -126,7 +131,7 @@
       s += '</g>';
       // contornos (no máximo um tipo por célula)
       let cls = null;
-      if (st.patCells?.has(k)) cls = 'pat';
+      if (st.patCells?.has(k)) cls = st.mirror?.has(ui.hover) && !st.anchors?.has(ui.hover) ? 'bad' : 'pat';
       if (st.anchors?.has(k)) cls = ui.hover === k ? 'anchor-hov' : 'anchor';
       else if (st.valid) cls = ui.hover === k ? (st.valid.has(k) ? 'hov-ok' : 'bad') : (st.valid.has(k) ? 'valid' : null);
       if (st.cat?.has(k)) cls = 'cat';
@@ -137,17 +142,101 @@
   }
 
   // ---------- Diagrama de habitat / cartas ----------
-  function diagram(card) {
-    const r = 9, pts = card.pattern.map(q => [r * 1.5 * q[0], r * SQ * (q[1] + q[0] / 2), q]);
-    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
-    const vb = [Math.min(...xs) - r - 2, Math.min(...ys) - r - 2, Math.max(...xs) - Math.min(...xs) + 2 * r + 4, Math.max(...ys) - Math.min(...ys) + 2 * r + 4];
-    let s = `<svg class="dia" viewBox="${vb.map(fx).join(' ')}" role="img" aria-label="Habitat: ${esc(card.pattern.map(q => TERR[q[2]] + (q[3] ? ' altura ' + q[3] : '')).join(', '))}">`;
-    pts.forEach(([x, y, q], i) => {
-      s += P(hexPts(x, y, r, 1), TERR_COLOR[q[2]], `stroke="${i === 0 ? '#E69A3E' : '#fff'}" stroke-width="${i === 0 ? 2.4 : 1.2}"`);
-      if (q[3]) s += `<text x="${fx(x)}" y="${fx(y + 3.5)}" text-anchor="middle" font-size="9" font-weight="900" fill="#fff">${q[3]}</text>`;
-      else if (q[2] === 'building') s += `<g transform="translate(${fx(x)},${fx(y + 1)}) scale(.55)">${ICON.red}</g>`;
-    });
+  // Mini-diorama 2.5D do habitat: cada casa mostra as camadas pedidas (a altura se vê, não se lê)
+  // e a casa do animal leva a miniatura dele em cima, com contorno âmbar.
+  const BASE_ANY = ['#b9a58a', '#8f7c62', '#d3c3a8']; // base de construção: tronco, rocha ou vermelho, tanto faz
+  function reqLayers(q) {
+    const h = q[3] || 1;
+    switch (q[2]) {
+      case 'water': return ['blue'];
+      case 'field': return ['yellow'];
+      case 'mountain': return Array(h).fill('gray');
+      case 'trunk': return Array(h).fill('brown');
+      case 'tree': return [...Array(h - 1).fill('brown'), 'green'];
+      case 'building': return ['any', 'red'];
+      default: return ['red'];
+    }
+  }
+  function reqText(q) {
+    if (q[2] === 'building') return 'Construção completa: 2 níveis (vermelho sobre tronco, rocha ou vermelho)';
+    if (q[2] === 'red-single') return 'Peça vermelha solta';
+    return TERR[q[2]] + (q[3] ? ` com ${q[3]} ${q[3] > 1 ? 'níveis' : 'nível'}` : '');
+  }
+  const rot60 = (q, r, n) => { for (let i = 0; i < n; i++) [q, r] = [-r, q + r]; return [q, r]; };
+  function diagram(card, rot = 0) {
+    const r = 11, ys = 0.62, lh = 4.5;
+    const cells = card.pattern.map((q, i) => { const [a, b] = rot60(q[0], q[1], rot); return { q, i, x: r * 1.5 * a, y: r * SQ * (b + a / 2) * ys }; }).sort((a, b) => a.y - b.y || a.x - b.x);
+    const xs = cells.map(c => c.x), yv = cells.map(c => c.y);
+    const vb = [Math.min(...xs) - r - 2, Math.min(...yv) - r * ys - 3 * lh - 20, Math.max(...xs) - Math.min(...xs) + 2 * r + 4, Math.max(...yv) - Math.min(...yv) + 2 * r * ys + 3 * lh + 26];
+    const label = card.pattern.map((q, i) => (i === 0 ? 'o animal fica em: ' : '') + reqText(q)).join(' · ');
+    let s = `<svg class="dia" viewBox="${vb.map(fx).join(' ')}" role="img" aria-label="Habitat: ${esc(label)}"><title>${esc(label)} · vale em qualquer rotação</title>`;
+    let anchorTop = null;
+    for (const c of cells) {
+      const layers = reqLayers(c.q);
+      s += P(hexPts(c.x, c.y + lh, r * 0.98, ys), '#000', 'opacity=".08"');
+      layers.forEach((tok, li) => {
+        const cols = tok === 'any' ? BASE_ANY : TC[tok];
+        s += prism(c.x, c.y - li * lh, r * 0.9, cols, lh, ys);
+        if (tok === 'any') s += `<path d="M${fx(c.x - 6)} ${fx(c.y - li * lh + 2)} l3 -3 m1 3 l3 -3 m1 3 l3 -3" stroke="#fff" stroke-width=".8" opacity=".7"/>`;
+      });
+      const top = c.y - (layers.length - 1) * lh, g = inner => `<g transform="translate(${fx(c.x)},${fx(top)})">${inner}</g>`;
+      const last = layers[layers.length - 1];
+      if (last === 'green') s += g(crown(0.3 + 0.08 * layers.length));
+      else if (c.q[2] === 'building') s += g(house(0.55));
+      else if (last === 'gray') s += g(`<g transform="scale(.45)">${P([[-12, 2], [-6, -8], [-1, -4], [5, -12], [12, 2]], TC.gray[1])}${P([[-12, 2], [-6, -8], [-2, 2]], TC.gray[2])}</g>`);
+      else s += g(`<g transform="scale(.75)">${ICON[last]}</g>`);
+      if (c.i === 0) anchorTop = [c.x, top];
+    }
+    if (anchorTop) {
+      const [x, y] = anchorTop;
+      s += `<polygon points="${PP(hexPts(x, y, r * 0.9, ys))}" fill="none" stroke="#E69A3E" stroke-width="2"/>`;
+      s += `<g transform="translate(${fx(x)},${fx(y + 2)}) scale(.42)">${A.miniature(card.id)}</g>`;
+    }
     return s + '</svg>';
+  }
+  // ---------- Tabela de pontos ----------
+  const RIO = [0, 0, 2, 5, 8, 11, 15, 19, 23];
+  function pointsHTML(p) {
+    const sc = H.scorePlayer(p), open = prefs.pointsOpen !== false;
+    const head = '<button class="ptshead" data-set="pointsOpen" aria-expanded="' + open + '">Pontuação' + (p !== me() ? ' de ' + esc(p.name) : '') + ' <span>' + (open ? '▾' : '▸') + '</span></button>';
+    if (!open) return '<div class="scorepop">' + head + '</div>';
+    const L = sc.riverLength, nextGain = H.riverPoints(L + 1) - H.riverPoints(L);
+    const rule = {
+      trees: 'altura 1 · 2 · 3 = <b>1 · 3 · 7</b>',
+      mountains: 'cordilheira: tocando outra, 1 · 2 · 3 = <b>1 · 3 · 7</b>; sozinha = 0',
+      fields: '<b>5</b> por grupo de 2+ campos juntos',
+      buildings: '<b>5</b> se 3+ cores em volta',
+      water: 'só o rio mais longo conta',
+      animals: 'valor da trilha de cada carta',
+    };
+    const rows = CAT.map(([k, n]) => '<button data-cat="' + k + '" class="' + (ui.cat === k ? 'on' : '') + '" title="Clique para ver no tabuleiro"><span><b class="cn">' + n + '</b><small>' + rule[k] + '</small></span><b>' + sc[k] + '</b></button>' +
+      (k === 'water' ? '<div class="rio" aria-label="Pontos do rio por comprimento">' + RIO.slice(1).map((v, i) => '<span class="' + (Math.min(L, 8) === i + 1 ? 'on' : '') + '"><small>' + (i + 1) + '</small>' + v + '</span>').join('') + '<span><small>+1</small>+4</span></div>' +
+        '<div class="rionote">Rio de ' + L + ' = ' + sc.water + ' pts · mais 1 água na ponta: +' + nextGain + '</div>' : '')).join('');
+    return '<div class="scorepop">' + head + rows + '<div class="tot"><span>Total</span><span>' + sc.total + '</span></div><div class="est">Estimativa: a paisagem ainda muda até o fim.</div></div>';
+  }
+  // ---------- Painel da carta: animais, peças e todos os giros ----------
+  function cardPanelHTML() {
+    const id = ui.selActive || (ui.inspect !== null ? S.animalMarket[ui.inspect] : null);
+    if (!id) return '';
+    const card = H.getCard(id), oc = me().active.find(a => a.cardId === id), placed = oc ? oc.placed : 0, total = H.markersOf(card);
+    const count = {};
+    for (const q of card.pattern) { const k = reqText(q); count[k] = (count[k] || 0) + 1; }
+    const pieces = card.pattern.reduce((a, q) => a + (q[2] === 'building' ? 2 : q[3] || 1), 0);
+    const seen = new Set(), rots = [];
+    for (let n = 0; n < 6; n++) {
+      const sig = card.pattern.map(q => { const [a, b] = rot60(q[0], q[1], n); return a + ',' + b + q[2] + (q[3] || ''); }).join('|');
+      if (seen.has(sig)) continue;
+      seen.add(sig);
+      rots.push({ n, ok: H.findHabitatMatches(me().board, card, { rot: n }).length });
+    }
+    const rest = total - placed;
+    return '<div class="cardpanel" role="region" aria-label="Carta ' + esc(card.name) + '"><button class="x" data-closecard aria-label="Fechar">✕</button>' +
+      '<div class="cp-top"><span class="por">' + A.portrait(id) + '</span><div><b>' + esc(card.name) + '</b><div class="cp-sub">' + total + (total > 1 ? ' animais' : ' animal') + ' · ' + rest + (rest === 1 ? ' restante' : ' restantes') + '</div></div></div>' +
+      slotsHTML(card, placed) +
+      '<div class="cp-h">O habitat pede (' + pieces + ' peças)</div>' +
+      '<ul class="cp-list">' + Object.entries(count).map(([k, v], i) => '<li><b>' + v + '×</b> ' + esc(k) + (i === 0 ? ' <em>(o animal fica aqui)</em>' : '') + '</li>').join('') + '</ul>' +
+      '<div class="cp-h">Todos os giros (' + rots.length + ') · virar não vale</div>' +
+      '<div class="cp-rots">' + rots.map(r => '<figure class="' + (r.ok ? 'ok' : '') + '">' + diagram(card, r.n) + '<figcaption>' + (r.n * 60) + '°' + (r.ok ? ' · ✓ dá agora' : '') + '</figcaption></figure>').join('') + '</div></div>';
   }
   function slotsHTML(card, placed) {
     let s = '<div class="slots">';
@@ -161,7 +250,7 @@
   // ---------- Seletores de UI ----------
   const me = () => H.current(S);
   const viewed = () => (ui.view !== null ? S.players[ui.view] : me());
-  const interactive = () => viewed() === me() && S.phase !== 'finished' && !ui.overlay;
+  const interactive = () => viewed() === me() && S.phase !== 'finished' && !ui.overlay && !me().bot;
   function matchesFor(cardId) { return H.findHabitatMatches(me().board, H.getCard(cardId)); }
   function boardState() {
     const st = {}, p = me();
@@ -170,6 +259,8 @@
     if (habitatCard) {
       const ms = matchesFor(habitatCard);
       st.anchors = new Map(ms.map(m => [m.target, m]));
+      st.mirror = new Map(H.findHabitatMatches(p.board, H.getCard(habitatCard), { mirror: true }).filter(m => !st.anchors.has(m.target)).map(m => [m.target, m]));
+      if (ui.hover && st.mirror.has(ui.hover) && !st.patCells) st.patCells = new Set(st.mirror.get(ui.hover).cells);
       if (ui.hover && st.anchors.has(ui.hover)) st.patCells = new Set(st.anchors.get(ui.hover).cells);
       if (ui.selActive) st.ghostAnimal = ui.selActive;
     } else if (ui.selToken !== null && S.turn.remaining[ui.selToken]) {
@@ -188,6 +279,7 @@
         const card = H.getCard(ui.selActive), oc = me().active.find(a => a.cardId === ui.selActive);
         return `Assentar ${card.name} aqui · +${card.points[oc.placed + 1] - card.points[oc.placed]} pts`;
       }
+      if (st.mirror && st.mirror.has(ui.hover)) return { err: 'Aqui o habitat está espelhado: a carta pode girar, mas não pode ser virada' };
       return st.anchors.has(ui.hover) ? 'Habitat disponível para esta carta' : '';
     }
     if (st.valid) {
@@ -195,7 +287,7 @@
       if (e) return { err: e };
       const before = H.scorePlayer(p).total, cl = H.clone(p); cl.board[ui.hover].stack.push(tok);
       const nc = H.classify(cl.board[ui.hover].stack), d = H.scorePlayer(cl).total - before;
-      return `${TNAME[tok]} → ${TERR[nc.t]}${nc.t === 'water' || nc.t === 'field' ? '' : ' (altura ' + nc.h + ')'}${d ? ` · ${d > 0 ? '+' : ''}${d} pts` : ''}`;
+      return `${TNAME[tok]} → ${TERR[nc.t]}${nc.t === 'water' || nc.t === 'field' || nc.t === 'red-single' ? '' : ' (altura ' + nc.h + ')'}${nc.t === 'red-single' ? ' — ainda não conta como construção' : ''}${d ? ` · ${d > 0 ? '+' : ''}${d} pts` : ''}`;
     }
     return c.occ || c.stack.length ? describe(c) : '';
   }
@@ -218,29 +310,45 @@
     renderBoard();
     renderOverlay();
     setTimeout(() => { ui.newLayer = null; ui.newAnimal = null; ui.doneNew = false; }, 0);
+    maybeBot();
+  }
+  // Robôs: um comando por vez, com uma pausa para dar para acompanhar no tabuleiro.
+  let botTimer = 0;
+  const botCanRun = () => S && ui.screen === 'game' && S.phase !== 'finished' && me().bot && !ui.overlay;
+  function maybeBot() { if (!botTimer && botCanRun()) botTimer = setTimeout(botTick, reduced() ? 250 : 650); }
+  function botTick() {
+    botTimer = 0;
+    if (!botCanRun()) return;
+    Object.assign(ui, { view: null, selToken: null, selActive: null, inspect: null, hover: null });
+    const cmd = Bot.next(S), name = me().name;
+    if (!cmd || cmd.type === 'END_TURN' || !act(cmd)) { endTurn(); return; }
+    if (cmd.type === 'PLACE_TOKEN') ui.newLayer = cmd.cell;
+    if (cmd.type === 'SETTLE_ANIMAL') { ui.newAnimal = cmd.cell; toast(name + ' assentou ' + H.getCard(cmd.cardId).name); }
+    if (cmd.type === 'DRAFT_ANIMAL') toast(name + ' adquiriu ' + H.getCard(me().active[me().active.length - 1].cardId).name);
+    render();
   }
 
   const LOGO = '<svg viewBox="0 0 42 26" aria-hidden="true"><polygon points="0,26 14,6 22,16 28,8 42,26" fill="#2f5a3f"/><polygon points="14,6 18,12 14,11 11,14" fill="#fff" opacity=".8"/><polygon points="28,8 31,12 28,12" fill="#fff" opacity=".8"/></svg>';
 
   function gameHTML() {
-    const p = me(), t = S.turn, totals = {};
+    const p = me(), t = S.turn, totals = {}, watch = !!p.bot;
     S.players.forEach(pl => { totals[pl.id] = H.scorePlayer(pl).total; });
     const bumped = id => ui.lastTotals[id] !== undefined && ui.lastTotals[id] !== totals[id];
     const playersHTML = S.players.map((pl, i) => {
       const cur = i === S.currentPlayerIndex, vw = viewed() === pl;
       return `<div class="player${cur ? ' cur' : ''}${vw ? ' viewing' : ''}" role="button" tabindex="0" data-view="${i}" title="${cur ? 'Jogador da vez' : 'Inspecionar a paisagem de ' + esc(pl.name)} · ${pl.active.length} carta(s) ativa(s)">
-        <span class="av">${A.portrait(AVATARS[i % 4])}</span><span class="nm">${esc(pl.name)}</span>
+        <span class="av">${A.portrait(AVATARS[i % 4])}</span><span class="nm">${pl.bot ? '🤖 ' : ''}${esc(pl.name)}<span class="minis" title="Cartas ativas · animais assentados">${pl.active.map(oc => '<i>' + A.portrait(oc.cardId) + '</i>').join('')}${pl.settled ? '<em>🐾' + pl.settled + '</em>' : ''}</span></span>
         <button class="pts${bumped(pl.id) ? ' bump' : ''}" data-score="${i}" style="border:0;background:none;color:inherit" title="Ver pontuação por categoria"><span class="star">★</span>${totals[pl.id]}</button></div>`;
     }).join('');
     ui.lastTotals = totals;
-    const vp = viewed(), sc = ui.scorePop ? H.scorePlayer(vp) : null;
+    const vp = viewed(), sc = null;
     const scoreHTML = sc ? `<div class="scorepop"><div style="font-weight:800;padding:2px 6px">${esc(vp.name)}</div>${CAT.map(([k, n]) => `<button data-cat="${k}" class="${ui.cat === k ? 'on' : ''}"><span>${n}${k === 'water' && sc.riverLength ? ` · rio ${sc.riverLength}` : ''}</span><b>${sc[k]}</b></button>`).join('')}
       <div class="tot"><span>Total</span><span>${sc.total}</span></div><div class="est">Estimativa: a parte da paisagem muda até o fim.</div></div>` : '';
 
     const groupsHTML = S.marketGroups.map((g, i) => {
       if (t.group === i) return `<div class="group taken" aria-label="Conjunto escolhido">na sua bandeja</div>`;
       if (!g || !g.length) return `<div class="group taken">vazio</div>`;
-      const feas = H.groupFeasible(S, i), dis = t.group !== null || S.phase === 'finished';
+      const feas = H.groupFeasible(S, i), dis = t.group !== null || S.phase === 'finished' || watch;
       return `<button class="group" data-group="${i}" ${dis ? 'disabled' : ''} title="${dis ? 'Você já escolheu um conjunto' : feas ? 'Pegar este conjunto' : 'Sem espaço para estas peças'}" aria-label="Conjunto ${i + 1}: ${g.map(x => TNAME[x]).join(', ')}">${g.map(x => tokenSVG(x)).join('')}</button>`;
     }).join('');
 
@@ -253,7 +361,7 @@
         <span class="por">${A.portrait(id)}</span>
         <span><div class="nm">${esc(c.name)}</div>${sel ? slotsHTML(c, 0) : diagram(c)}</span>
         <span class="val"><span class="star">★</span>${c.points[c.points.length - 1]}<small>máx</small></span>
-        ${sel ? `<button class="acq" data-draft="${i}" ${why || S.phase === 'finished' ? 'disabled' : ''} title="${why || 'Levar para seus objetivos'}">Adquirir</button>` : ''}</div>`;
+        ${sel ? `<button class="acq" data-draft="${i}" ${why || S.phase === 'finished' || watch ? 'disabled' : ''} title="${why || 'Levar para seus objetivos'}">Adquirir</button>` : ''}</div>`;
     }).join('');
 
     const activeHTML = [0, 1, 2, 3].map(i => {
@@ -274,15 +382,15 @@
     return `<div class="app">
       <header><div class="logo">${LOGO}HABITATS</div>
         <span class="pill" title="Peças na bolsa: ${S.bag.length} · cartas no baralho: ${S.animalDeck.length}">Rodada ${S.round}</span>
-        <span class="turn${S.phase === 'lastRound' ? ' last' : ''}" title="${esc(turnStep())}">👤 Vez de ${esc(p.name)} <small>${S.phase === 'lastRound' ? '· última rodada' : ''}</small></span>
+        <span class="turn${S.phase === 'lastRound' ? ' last' : ''}" title="${esc(turnStep())}">${p.bot ? '🤖' : '👤'} Vez de ${esc(p.name)} <small>${p.bot ? '· pensando… ' : ''}${S.phase === 'lastRound' ? '· última rodada' : ''}</small></span>
         <div class="tools"><button class="iconbtn" data-overlay="rules" title="Como jogar" aria-label="Como jogar">?</button><button class="iconbtn" data-overlay="settings" title="Configurações" aria-label="Configurações">⚙</button></div></header>
       <nav class="groups" aria-label="Conjuntos de terrenos">${groupsHTML}</nav>
-      <aside class="left" aria-label="Jogadores">${playersHTML}${scoreHTML}</aside>
+      <aside class="left" aria-label="Jogadores">${playersHTML}${cardPanelHTML() || pointsHTML(vp)}</aside>
       <main class="board" id="board"></main>
       <aside class="right" aria-label="Mercado de animais">${marketHTML}</aside>
       <section class="active" aria-label="Seus objetivos">${activeHTML}${doneHTML}</section>
       <section class="end"><div class="tray" aria-label="Bandeja de peças">${trayTokens}</div>
-        <button class="endbtn" data-end ${canEnd ? '' : 'disabled'} title="${canEnd ? 'Encerrar o turno' + warn : esc(turnStep())}">▶ Finalizar turno</button></section>
+        <button class="endbtn" data-end ${canEnd && !watch ? '' : 'disabled'} title="${canEnd ? 'Encerrar o turno' + warn : esc(turnStep())}">▶ Finalizar turno</button></section>
     </div>`;
   }
 
@@ -291,7 +399,10 @@
     if (!el) return;
     const st = boardState(), vp = viewed(), inter = interactive();
     const ht = inter || ui.hover ? hoverText(st) : '';
-    const msg = ui.msg ? { err: ui.msg } : ht;
+    const hcard = inter && (ui.selActive || (ui.inspect !== null ? S.animalMarket[ui.inspect] : null));
+    const none = hcard && st.anchors && !st.anchors.size ? H.getCard(hcard) : null;
+    const mirrorOnly = none && st.mirror && st.mirror.size;
+    const msg = ui.msg ? { err: ui.msg } : ht || (mirrorOnly ? `Seu habitat de ${none.name} está espelhado: a carta pode girar, mas não pode ser virada` : none ? `Ainda não há habitat de ${none.name}: o animal fica em ${reqText(none.pattern[0]).toLowerCase()}, com ${none.pattern.slice(1).map(q => reqText(q).toLowerCase()).join(' e ')} ao lado` : '');
     const chip = vp !== me() ? `<div class="viewchip">Paisagem de <b>${esc(vp.name)}</b> (somente leitura)<button data-view="${S.currentPlayerIndex}">Voltar</button></div>` : '';
     el.innerHTML = chip + boardSVG(vp, { interactive: inter, state: st }) +
       `<div class="status${msg && msg.err ? ' err' : ''}">${esc(msg && msg.err ? msg.err : msg || (inter ? turnStep() : ''))}</div>`;
@@ -360,23 +471,25 @@
     if (!act({ type: 'END_TURN' })) return;
     Object.assign(ui, { selToken: null, selActive: null, inspect: null, view: null, hover: null, cat: null, scorePop: false, focus: null });
     if (S.phase === 'finished') { ui.overlay = 'results'; drop(SAVE); }
-    else toast(`${prev} encerrou · vez de ${me().name}`);
+    else if (!me().bot) toast(`${prev} encerrou · vez de ${me().name}`);
     render();
   }
 
   // ---------- Eventos ----------
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-group],[data-tok],[data-draft],[data-inspect],[data-active],[data-end],[data-view],[data-score],[data-cat],[data-overlay],[data-close],[data-set],[data-cmd],.cell');
+    const t = e.target.closest('[data-group],[data-tok],[data-draft],[data-inspect],[data-active],[data-end],[data-view],[data-score],[data-cat],[data-overlay],[data-close],[data-closecard],[data-set],[data-cmd],.cell');
     if (!t) return;
     const d = t.dataset;
     if (d.close !== undefined) { ui.overlay = null; render(); return; }
+    if (d.closecard !== undefined) { ui.selActive = null; ui.inspect = null; render(); return; }
     if (d.cmd) return menuCmd(d.cmd);
     if (d.overlay) { ui.overlay = d.overlay; render(); return; }
-    if (d.set) { const k = d.set; prefs[k] = k === 'scale' ? +t.value : !prefs[k]; store(PREFS, prefs); render(); return; }
+    if (d.set) { const k = d.set; prefs[k] = k === 'scale' ? +t.value : k === 'pointsOpen' ? prefs.pointsOpen === false : !prefs[k]; store(PREFS, prefs); render(); return; }
     if (!S || ui.screen !== 'game') return;
     if (d.score !== undefined) { e.stopPropagation(); const i = +d.score; ui.scorePop = !(ui.scorePop && ui.view === (i === S.currentPlayerIndex ? null : i)) ; ui.view = i === S.currentPlayerIndex ? null : i; ui.cat = null; render(); return; }
     if (d.cat) { ui.cat = ui.cat === d.cat ? null : d.cat; render(); return; }
     if (d.view !== undefined) { const i = +d.view; ui.view = i === S.currentPlayerIndex || ui.view === i ? null : i; ui.cat = null; ui.hover = null; render(); return; }
+    if (me().bot && (d.group !== undefined || d.tok !== undefined || d.draft !== undefined || d.active || d.end !== undefined)) return;
     if (d.group !== undefined) { if (act({ type: 'SELECT_TOKEN_GROUP', index: +d.group })) { ui.selToken = 0; ui.selActive = null; ui.inspect = null; } render(); return; }
     if (d.tok !== undefined) { const i = +d.tok; ui.selToken = ui.selToken === i ? null : i; ui.selActive = null; ui.inspect = null; ui.view = null; render(); return; }
     if (d.draft !== undefined) { e.stopPropagation(); if (act({ type: 'DRAFT_ANIMAL', index: +d.draft })) { const id = me().active[me().active.length - 1].cardId; ui.inspect = null; ui.selActive = matchesFor(id).length ? id : null; } render(); return; }
@@ -412,31 +525,44 @@
     const n = ui.menuN || 2;
     return `<div class="overlay" style="background:transparent"><div class="dialog menu">
       <div class="brand">${LOGO.replace('viewBox', 'width="56" height="34" viewBox')}HABITATS</div>
-      <p class="note">Monte paisagens com terrenos empilhados e acolha animais em seus habitats. Jogo local (mesmo dispositivo) para 2–4 pessoas.</p>
+      <p class="note">Monte paisagens com terrenos empilhados e acolha animais em seus habitats. De 2 a 4 no mesmo aparelho, com robôs se quiser.</p>
       ${saved && saved.phase !== 'finished' ? `<button class="btn" data-cmd="resume" style="width:100%;margin:8px 0">Continuar partida salva (rodada ${saved.round})</button>` : ''}
       <label for="np">Participantes</label>
       <select id="np">${[2, 3, 4].map(i => `<option ${i === n ? 'selected' : ''}>${i}</option>`).join('')}</select>
-      ${Array.from({ length: n }, (_, i) => `<label for="pn${i}">Jogador ${i + 1}</label><input id="pn${i}" maxlength="16" value="${esc((ui.menuNames || [])[i] || 'Jogador ' + (i + 1))}">`).join('')}
+      ${Array.from({ length: n }, (_, i) => { const bot = menuBots()[i]; return `<label for="pn${i}">Vaga ${i + 1}</label><div style="display:flex;gap:8px"><input id="pn${i}" maxlength="16" value="${esc((ui.menuNames || [])[i] || (bot ? ROBOS[i] : 'Jogador ' + (i + 1)))}"><select id="pb${i}" style="width:auto" aria-label="Quem joga na vaga ${i + 1}"><option value="0" ${bot ? '' : 'selected'}>👤 Pessoa</option><option value="1" ${bot ? 'selected' : ''}>🤖 Robô</option></select></div>`; }).join('')}
       <label for="seed">Semente (opcional, para repetir uma partida)</label><input id="seed" inputmode="numeric" placeholder="aleatória">
       <div class="row"><button class="btn" data-cmd="start">Começar partida</button><button class="btn ghost" data-overlay="rules">Como jogar</button></div>
       <p class="note"><a href="/">← Voltar para a Vila</a> · Lado A do tabuleiro. Solo, lado B e Espíritos ainda não estão disponíveis.</p></div></div>`;
   }
   function bindMenu() {
     const np = document.getElementById('np');
-    if (np) np.onchange = () => { ui.menuNames = [...document.querySelectorAll('[id^=pn]')].map(i => i.value); ui.menuN = +np.value; render(); };
+    const keep = () => {
+      ui.menuNames = [...document.querySelectorAll('[id^=pn]')].map(i => i.value);
+      ui.menuBots = menuBots().map((b, i) => { const sel = document.getElementById('pb' + i); return sel ? sel.value === '1' : b; });
+    };
+    if (np) np.onchange = () => { keep(); ui.menuN = +np.value; render(); };
+    document.querySelectorAll('[id^=pb]').forEach((sel, i) => {
+      sel.onchange = () => {
+        const inp = document.getElementById('pn' + i);
+        if (sel.value === '1' && /^Jogador d$/.test(inp.value)) inp.value = ROBOS[i];
+        if (sel.value === '0' && ROBOS.includes(inp.value)) inp.value = 'Jogador ' + (i + 1);
+        keep();
+      };
+    });
   }
   function menuCmd(cmd) {
     if (cmd === 'start') {
       const names = [...document.querySelectorAll('[id^=pn]')].map((i, k) => i.value.trim() || 'Jogador ' + (k + 1));
+      const bots = names.map((_, k) => document.getElementById('pb' + k).value === '1');
       const sv = document.getElementById('seed').value.trim();
       const seed = sv ? (parseInt(sv, 10) >>> 0) : (Math.random() * 2 ** 32) >>> 0;
-      S = H.newGame({ names, seed }); store(SAVE, S);
+      S = H.newGame({ names, seed, bots }); store(SAVE, S);
       Object.assign(ui, { screen: 'game', overlay: null, view: null, selToken: null, selActive: null, inspect: null, lastTotals: {} });
       toast(`${me().name} começa`);
     }
     if (cmd === 'resume') { S = load(SAVE); ui.screen = 'game'; ui.overlay = null; }
     if (cmd === 'menu') { ui.screen = 'menu'; ui.overlay = null; }
-    if (cmd === 'again') { ui.menuNames = S.players.map(p => p.name); ui.menuN = S.players.length; ui.screen = 'menu'; ui.overlay = null; S = null; }
+    if (cmd === 'again') { ui.menuNames = S.players.map(p => p.name); ui.menuBots = S.players.map(p => p.bot); ui.menuN = S.players.length; ui.screen = 'menu'; ui.overlay = null; S = null; }
     render();
   }
 
@@ -452,8 +578,8 @@
     if (ui.overlay === 'rules') return X + `<h1>Como jogar</h1>
       <h3>1 · Conjunto de terrenos</h3><p>No seu turno, pegue <b>um</b> dos cinco conjuntos de três peças e coloque as três no seu tabuleiro, na ordem que quiser. O conjunto é reposto só no fim do turno.</p>
       <h3>2 · Empilhamento</h3><ul><li><b>Água</b> e <b>campo</b>: sempre 1 nível, nada por cima.</li><li><b>Montanha</b>: rocha sobre rocha, até 3 níveis.</li>
-      <li><b>Árvore</b>: copa sozinha (1), ou sobre 1–2 troncos (2–3). Tronco sem copa não é árvore.</li><li><b>Construção</b>: vermelha sobre tronco, rocha ou outra vermelha (2 níveis). Vermelha solta não conta.</li><li>Nada sobre um animal.</li></ul>
-      <h3>3 · Cartas de animais</h3><p>Uma vez por turno, adquira uma carta do mercado (máx. 4 incompletas). O diagrama mostra o habitat; a célula com borda âmbar é onde o animal fica. Os padrões valem em qualquer rotação (sem espelhar).</p>
+      <li><b>Árvore</b>: copa sozinha (1), ou sobre 1–2 troncos (2–3). Tronco sem copa não é árvore.</li><li><b>Construção</b>: vermelha sobre tronco, rocha ou outra vermelha (2 níveis). Vermelha solta (desenhada como obra, com o telhado tracejado) não conta: ponha outra vermelha em cima.</li><li>Nada sobre um animal.</li></ul>
+      <h3>3 · Cartas de animais</h3><p>Uma vez por turno, adquira uma carta do mercado (máx. 4 incompletas). O diagrama mostra o habitat; a célula com borda âmbar é onde o animal fica. Os padrões valem em qualquer rotação, mas a carta não pode ser virada: a imagem espelhada não vale (o jogo avisa quando for o caso).</p>
       <h3>4 · Assentar</h3><p>Clique na carta ativa: as âncoras válidas ficam com contorno âmbar. Aponte para ver o padrão e clique para assentar. Pode fazer isso antes, entre ou depois das peças. Animais assentados ficam para sempre.</p>
       <h3>5 · Pontuação</h3><ul><li>Árvore 1/3/7 por altura 1/2/3.</li><li>Montanha 1/3/7, só se tocar outra montanha.</li><li>Campo: 5 por grupo conectado de 2+.</li><li>Construção: 5 se os vizinhos mostram 3+ cores diferentes.</li>
       <li>Água: maior rio (caminho mais longo, sem contar ramos) — 2,5,8,11,15 para 2–6 peças, +4 por peça extra.</li><li>Animais: o valor alcançado na trilha da carta.</li></ul>

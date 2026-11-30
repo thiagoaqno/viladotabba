@@ -119,16 +119,19 @@
   // ---------- Habitats ----------
   function rotate(q, r, n) { for (let i = 0; i < n; i++) [q, r] = [-r, q + r]; return [q, r]; } // 60° por passo, sem espelhamento
   function reqOk(cell, req) { const c = classify(cell.stack); return !!c && c.t === req[2] && (!req[3] || c.h === req[3]); }
-  function findHabitatMatches(board, card) {
+  // opts.mirror: procura a imagem espelhada (não vale no jogo base; a interface usa só para avisar).
+  function findHabitatMatches(board, card, opts) {
+    const mir = !!(opts && opts.mirror);
     const out = [], seen = new Set();
     for (const k in board) {
       const a = board[k];
       if (a.occ || seen.has(k)) continue;
       for (let n = 0; n < 6; n++) {
+        if (opts && opts.rot !== undefined && n !== opts.rot) continue;
         const cells = [];
         let ok = true;
         for (const req of card.pattern) {
-          const [dq, dr] = rotate(req[0], req[1], n);
+          const [dq, dr] = mir ? rotate(req[0], -req[0] - req[1], n) : rotate(req[0], req[1], n);
           const c = board[key(a.q + dq, a.r + dr)];
           if (!c || !reqOk(c, req)) { ok = false; break; }
           cells.push(key(c.q, c.r));
@@ -190,12 +193,12 @@
   const freshTurn = () => ({ group: null, remaining: [], drafted: false });
   function log(s, text) { s.eventLog.push({ n: s.eventLog.length + 1, round: s.round, text }); }
 
-  function newGame({ names, seed }) {
+  function newGame({ names, seed, bots }) {
     if (!(names.length >= 2 && names.length <= 4)) throw new Error('2 a 4 jogadores');
     seed = (seed >>> 0) || 1;
     const s = {
       version: 0, phase: 'playing', boardSide: 'A', seed, rng: seed, maskId: MASK_INFO.id,
-      players: names.map((name, i) => ({ id: 'p' + i, name, board: emptyBoard(), active: [], completed: [], settled: 0, turnsPlayed: 0 })),
+      players: names.map((name, i) => ({ id: 'p' + i, name, bot: !!(bots && bots[i]), board: emptyBoard(), active: [], completed: [], settled: 0, turnsPlayed: 0 })),
       firstPlayerIndex: 0, currentPlayerIndex: 0, round: 1, bag: [], marketGroups: [], animalDeck: [], animalMarket: [],
       turn: freshTurn(), endTrigger: null, eventLog: [],
     };

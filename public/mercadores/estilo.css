@@ -558,3 +558,41 @@ body.sem-animacao *,body.sem-animacao *::before,body.sem-animacao *::after{anima
 .pontuacao{margin-top:16px;border-top:1px solid var(--border);padding-top:10px}
 .janela[data-janela="resultado"] .caixa{background:radial-gradient(500px 220px at 50% 0,#d4af6714,transparent),var(--surface)}
 @media (max-width:560px){.dlg{grid-template-columns:110px 1fr}.dlg-arte{width:110px}.acoes-turno{flex-direction:column;width:100%}.acao{width:100%}}
+
+/* ================= pilhas do banco em 3D: uma ficha por unidade que sobra ================= */
+.barra-acao .pilha{width:58px;height:84px;border-radius:0;box-shadow:none;background:none;display:block;opacity:1}
+.barra-acao .pilha .torre{position:absolute;left:0;right:0;bottom:14px;height:70px}
+.barra-acao .pilha .disco{position:absolute;left:0;bottom:calc(var(--i) * 5px);width:58px;height:58px;border-radius:50%;
+  background:radial-gradient(circle,#0003 0 50%,transparent 51%),repeating-conic-gradient(var(--c) 0 18deg,color-mix(in srgb,var(--c) 70%,#fff) 18deg 26deg);
+  border:2px solid color-mix(in srgb,var(--c) 60%,#000);box-shadow:0 3px 0 color-mix(in srgb,var(--c) 40%,#000),0 4px 6px #0007;transform:scaleY(.86);transform-origin:bottom}
+.barra-acao .pilha .disco.vazio{background:none;border:2px dashed var(--border);box-shadow:none}
+.barra-acao .pilha .topo-gema{position:absolute;left:0;width:58px;height:50px;bottom:calc(var(--h) * 5px + 4px);display:grid;place-items:center;pointer-events:none}
+.barra-acao .pilha .topo-gema .gema-svg{width:28px;height:28px}
+.barra-acao .pilha.n0 .topo-gema{opacity:.25}
+.barra-acao .pilha .qt{bottom:0}
+.barra-acao .pilha:hover:not(:disabled){transform:translateY(-3px)}
+.barra-acao .pilha.sel,.barra-acao .pilha.usa{transform:translateY(-6px)}
+.barra-acao .pilha.sel .disco:last-of-type,.barra-acao .pilha.usa .disco:last-of-type{box-shadow:0 0 0 3px #5FBF8A,0 0 14px #5fbf8a66}
+.barra-acao .pilha .ok-tag{bottom:auto;top:-4px}
+:root{--banco:104px}
+@media (max-height:860px){:root{--banco:96px}.barra-acao .pilha{width:50px;height:76px}.barra-acao .pilha .disco{width:50px;height:50px;bottom:calc(var(--i) * 3.5px)}.barra-acao .pilha .topo-gema{width:50px;height:44px;bottom:calc(var(--h) * 3.5px + 3px)}.barra-acao .pilha .torre{height:64px}}
+
+/* ================= devolução obrigatória ================= */
+.janela[data-janela="devolver"] .caixa{width:min(560px,100%);text-align:center;border-color:var(--bad)}
+.dv{display:grid;gap:10px;justify-items:center}
+.dv h2{font-size:18px}
+.dv-total{font:700 44px/1 var(--serif);color:var(--muted)}
+.dv-total b{font:inherit}
+.dv-total.acima b{color:var(--bad)}
+.dv-total.ok b{color:var(--ok)}
+.dv-falta{font-size:13px;color:var(--muted)}
+.dv-falta b{color:var(--text);font-size:15px}
+.dv-lista{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:6px 0}
+.dv-item{display:flex;flex-direction:column;align-items:center;gap:4px}
+.dv-item>button:first-child{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border-radius:var(--r2);border:1px solid var(--border);background:var(--raised);transition:border-color var(--t-rapido),transform var(--t-rapido)}
+.dv-item>button:first-child:hover{border-color:var(--gold);transform:translateY(-2px)}
+.dv-item .token{width:40px;height:40px}.dv-item .token .gema-svg{width:22px;height:22px}
+.dv-item b{font:700 15px var(--sans)}
+.dv-item.on>button:first-child{border-color:var(--bad)}
+.dv-menos{font:700 12px var(--sans);color:#f6b4b4;padding:2px 8px;border-radius:999px;border:1px solid #e06c6c88;background:#e06c6c1a}
+.dv .dlg-botoes{justify-content:center}

@@ -51,7 +51,7 @@ module.exports = function attachMercadores(io) {
     for (const id of room.order.filter((x) => room.players[x].bot)) delete room.players[id];
     room.order = room.order.filter((id) => room.players[id]);
     for (let i = 0; i < room.config.robos && room.order.length < MAX; i++) {
-      const id = "robo" + i; room.players[id] = { id, name: "🤖 " + NOMES_ROBO[i], avatar: "🤖", bot: true, sockets: new Set() }; room.order.push(id);
+      const id = "robo" + i; room.players[id] = { id, name: NOMES_ROBO[i], avatar: "robô", bot: true, sockets: new Set() }; room.order.push(id);
     }
     // quem começa é sorteado
     const k = Math.floor(Math.random() * room.order.length), ordem = [...room.order.slice(k), ...room.order.slice(0, k)];

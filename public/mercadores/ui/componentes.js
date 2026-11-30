@@ -31,7 +31,9 @@
   const token = (c, extra = "") => `<span class="token ${c} ${extra}">${A.gema(c, 14)}</span>`;
   function pilhaBanco(c, n, k, { livre = true, usa = 0 } = {}) {
     const rot = c === "o" ? `Ouro: ${n} no banco (só vem quando você reserva)` : `${NOMES[c]}: ${n} no banco${k ? `, ${k} escolhida${k > 1 ? "s" : ""}` : ""}`;
-    return `<button class="pilha ${c} ${n === 0 ? "n0" : n === 1 ? "n1" : ""} ${k ? "sel" : ""} ${usa ? "usa" : ""}" style="--c:var(--g-${c})" data-ficha="${c}" ${livre ? "" : "disabled"} aria-label="${h(rot)}" aria-pressed="${k ? "true" : "false"}"><span class="disco"></span>${A.gema(c, 26)}<span class="qt">${n}</span>${k > 1 ? `<span class="x">×${k}</span>` : ""}${k || usa ? `<span class="ok-tag" aria-hidden="true">✓</span>` : ""}</button>`;
+    // a pilha de verdade: uma ficha empilhada para cada uma que sobra no banco (até 7), a pedra na de cima
+    const altura = Math.min(n, 7), torre = Array.from({ length: altura }, (_, i) => `<span class="disco" style="--i:${i}"></span>`).join("");
+    return `<button class="pilha ${c} ${n === 0 ? "n0" : ""} ${k ? "sel" : ""} ${usa ? "usa" : ""}" style="--c:var(--g-${c});--h:${Math.max(altura - 1, 0)}" data-ficha="${c}" ${livre ? "" : "disabled"} aria-label="${h(rot)}" aria-pressed="${k ? "true" : "false"}"><span class="torre">${torre || '<span class="disco vazio"></span>'}<span class="topo-gema">${A.gema(c, 26)}</span></span><span class="qt">${n}</span>${k > 1 ? `<span class="x">×${k}</span>` : ""}${k || usa ? `<span class="ok-tag" aria-hidden="true">✓</span>` : ""}</button>`;
   }
   // adversário compacto: bônus (cartas, retângulos) e fichas (círculos) por cor, reservas e patronos
   function adversario(p, J, idx, { vez = false } = {}) {

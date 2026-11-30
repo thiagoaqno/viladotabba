@@ -33,7 +33,7 @@
       CARTAS.push({ id: CARTAS.length, nv, cor, pts, custo });
     }
   })();
-  const NOMES_PATRONO = ["Dona Cida", "Seu Tabba", "Prefeito Zé", "Tia Lurdes", "Coronel Bento", "Madre Inês", "Doutor Ivo", "Dona Filó", "Mestre Juca", "Baronesa Lia"];
+  const NOMES_PATRONO = ["Dona Cida", "Seu Tabba", "Prefeito Zé", "Tia Lurdes", "Coronel Bento", "Madre Inês", "Doutor Ivo", "Dona Filó", "Mestre Juca", "Barão Lino"];
   const PATRONOS = [];
   (function () {
     const rnd = semente(7);

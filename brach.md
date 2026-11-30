@@ -30,3 +30,9 @@ Conferido com `node --check` e no navegador do app: partida contra 3 robôs, sem
 - **Barra de ação debaixo do mercado**: o que se está fazendo (Selecionar fichas / Pagamento / Monte), as pilhas do banco maiores com ✓ (nas escolhidas e nas que entram no pagamento), o resumo ("Fichas a pegar: 2/3", "Fichas a utilizar: 2", "Faltam 3 fichas") e os botões grandes (Pegar fichas, Comprar carta, Reservar, Cancelar).
 - **Painel "Compra de carta"**: a ilustração com pontos e pedra, o nome do lugar e a tabela Gema / Custo / Bônus / A pagar, com as cinco pedras. O "a pagar" vem em caixinha verde (você tem) ou vermelha (falta), mais a linha do ouro usado e a mensagem com ✓ ou !.
 - **Topo**: "Seu turno" em destaque dourado e os botões com nome (Histórico, Regras, Config.), que encolhem para ícone em telas menores.
+
+## Limpeza e manual de regras
+
+- **Saíram os textos de ensino repetidos**: as legendas da barra de ação, a explicação do motivo enquanto a escolha está incompleta, o passo a passo do "Seu turno" (agora o painel mostra só o histórico recente), as explicações nos painéis de monte, patrono, coleção e devolução, os nomes embaixo de cada grupo do patrimônio e o "livre" das vagas de reserva. As mensagens de erro continuam, mas só aparecem quando a jogada não vale.
+- **Manual de regras** (`ui/manual.js`, nos botões "Regras" e "Como jogar"): duas páginas de pergaminho com as sete seções (visão geral, componentes, preparação com a tabela de patronos e uma mini mesa, como jogar com as ações A/B/C ilustradas, descontos e patronos, fim da partida, regras importantes e resumo do turno). As ilustrações usam as peças de verdade do jogo e as artes das cartas.
+- **Retratos dos patronos**: o patrono usa `/mercadores/arte/patronos/<id>.webp` quando o arquivo existe (no formato 3:4), com o desenho em SVG por baixo. O 10º patrono virou "Barão Lino", para os retratos baterem com 6 homens e 4 mulheres.

@@ -408,3 +408,78 @@ body.sem-animacao *,body.sem-animacao *::before,body.sem-animacao *::after{anima
   .ba-rot{display:none}
 }
 @media (max-height:860px){:root{--banco:82px}.pilha{width:50px;height:50px}.pilha .gema-svg{width:26px;height:26px}.btn.grande{min-height:38px}.ba-botoes{gap:4px}.ba-botoes .btn{min-height:32px}}
+
+/* ================= manual de regras (pergaminho, duas páginas) ================= */
+.janela[data-janela="regras"] .caixa{width:min(1240px,100%);padding:0;background:#0f1520;border-color:var(--gold2)}
+.janela[data-janela="regras"] .fechar{position:sticky;top:10px;float:right;margin:10px 10px 0 0;z-index:2;background:#14161bcc}
+.manual{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;color:#2b2216;font:13.5px/1.45 var(--sans)}
+.mn-pag{display:grid;gap:10px;align-content:start}
+.manual section,.mn-capa{background:linear-gradient(160deg,#f6ecd6,#eadcbd 70%,#e2d1ab);border:1px solid #c9b48a;border-radius:12px;padding:12px 14px;box-shadow:inset 0 0 30px #b8975a33}
+.manual p{margin:4px 0}
+.manual b{color:#1d1810}
+.mn-capa{position:relative;overflow:hidden;min-height:170px;padding:0;display:grid;grid-template-columns:42% 1fr;background:#152038;border-color:var(--gold2)}
+.mn-heroi{width:100%;height:100%;object-fit:cover;display:block;-webkit-mask-image:linear-gradient(90deg,#000 70%,transparent);mask-image:linear-gradient(90deg,#000 70%,transparent)}
+.mn-titulo{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:14px;color:var(--text)}
+.manual .mn-titulo b{font:700 34px/1 var(--serif);color:var(--gold);letter-spacing:.04em}
+.mn-titulo span{font:600 16px var(--serif);color:#e8d7ae}
+.mn-titulo em{font:italic 500 13px var(--serif);color:#c8bda5;margin-top:10px;padding-top:8px;border-top:1px solid #d4af6755}
+.mn-titulo .mn-losango{color:var(--gold);font-size:18px;margin-bottom:6px}
+.mn-sec{display:inline-flex;align-items:center;gap:10px;margin:-2px 0 8px -4px;padding:4px 30px 4px 4px;font:700 17px var(--serif);color:#f3ead6;background:linear-gradient(90deg,#1b2a48,#22355c);clip-path:polygon(0 0,92% 0,100% 50%,92% 100%,0 100%);border-radius:18px 0 0 18px}
+.mn-num{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#f6ecd6;color:#1b2a48;border:2px solid var(--gold);font:700 15px var(--serif)}
+.mn-comp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mn-item{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start}
+.mn-item>div:last-child{display:grid;gap:3px;font-size:12.5px}
+.mn-item>div:last-child b{font:700 14px var(--serif)}
+.mn-carta .carta{--ch:118px;--cw:85px;pointer-events:none}
+.mn-pat{position:relative;width:76px;border-radius:10px;overflow:hidden;border:2px solid #8f7545;box-shadow:var(--sh2);background:#1d1a17}
+.mn-pat .retrato{display:block;border-radius:0;width:100%;height:auto}
+.mn-pat .mn-pts{position:absolute;left:5px;top:2px;font:700 18px var(--serif);color:#f6d98a;text-shadow:0 1px 3px #000}
+.mn-pat .mn-req{display:flex;gap:2px;justify-content:center;padding:3px}
+.mn-pat .mn-req i{display:flex;align-items:center;font:700 10px var(--sans);font-style:normal;color:#fff}
+.mn-fichas{display:flex;gap:10px;justify-content:center;margin:10px 0 4px}
+.mn-fichas>span{display:flex;flex-direction:column;align-items:center;gap:2px}
+.mn-fichas small{font-size:11px;color:#5a4a32}
+.mn-ficha{--c:var(--g-b);width:34px;height:34px;border-radius:50%;display:inline-grid;place-items:center;vertical-align:middle;
+  background:radial-gradient(circle,#0004 0 50%,transparent 51%),repeating-conic-gradient(var(--c) 0 20deg,color-mix(in srgb,var(--c) 65%,#fff) 20deg 30deg);border:1.5px solid color-mix(in srgb,var(--c) 55%,#000);box-shadow:0 3px 0 color-mix(in srgb,var(--c) 40%,#000),0 4px 6px #0005}
+.mn-ficha.a{--c:var(--g-a)}.mn-ficha.g{--c:var(--g-g)}.mn-ficha.v{--c:var(--g-v)}.mn-ficha.p{--c:var(--g-p)}.mn-ficha.o{--c:var(--g-o)}
+.mn-ficha+.mn-ficha{margin-left:-6px}
+.mn-nota{font-size:12px;color:#4a3d28;text-align:center}
+.mn-prep{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:start}
+.mn-passos{margin:0;padding:0;list-style:none;counter-reset:p;display:grid;gap:5px}
+.mn-passos li{counter-increment:p;display:flex;gap:8px;align-items:baseline}
+.mn-passos li::before{content:counter(p);flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#2b1d02;font:700 12px var(--serif)}
+.mn-tab{border-collapse:collapse;background:#1b2a48;color:#e8e0cc;border-radius:10px;overflow:hidden;font-size:12.5px}
+.mn-tab caption{background:#1b2a48;color:#f3ead6;font:700 13px var(--serif);padding:8px 10px;border-radius:10px 10px 0 0}
+.mn-tab td{padding:6px 12px;border-top:1px solid #ffffff18}
+.mn-mesa{margin-top:10px;padding:10px;border-radius:10px;background:linear-gradient(180deg,#4a2f1c,#2e1d12);display:grid;gap:6px;justify-items:center;box-shadow:inset 0 0 20px #0008}
+.mn-fila{display:flex;gap:6px;align-items:center}
+.mn-monte{width:40px;height:54px;border-radius:6px;display:grid;place-items:center;font:700 16px var(--serif);color:#fff;border:1px solid #ffffff30;box-shadow:2px 2px 0 #0006}
+.mn-monte.nv0{background:#24603f}.mn-monte.nv1{background:#7f5719}.mn-monte.nv2{background:#24407e}
+.mn-mini{position:relative;width:62px;height:54px;border-radius:6px;overflow:hidden;border:1.5px solid #e8d9b8;display:inline-block;vertical-align:middle;box-shadow:0 2px 4px #0006}
+.mn-mini img{width:100%;height:100%;object-fit:cover;display:block}
+.mn-mini i{position:absolute;right:2px;top:1px}
+.mn-banco{margin-top:4px}
+.mn-acao{display:grid;grid-template-columns:auto 150px 1fr auto;gap:10px;align-items:center;padding:8px;border-radius:10px;background:#fbf5e7aa;border:1px solid #cdb98f;margin-top:8px}
+.mn-letra{width:30px;height:30px;margin:0 4px;display:grid;place-items:center;transform:rotate(45deg);background:var(--gold);border:2px solid #8f7545;font:700 15px var(--serif);color:#1b2a48}
+.manual .mn-acao>b{font:700 16px var(--serif);color:#1b2a48}
+.mn-acao ul,.mn-lista{margin:0;padding-left:16px;font-size:12.5px;display:grid;gap:2px}
+.mn-vis{display:flex;align-items:center;gap:6px}
+.mn-vis em,.mn-resumo>em{font:italic 700 14px var(--serif);color:#5a4a32}
+.mn-vaga{width:40px;height:54px;border-radius:6px;background:#cbbd9f;border:1px dashed #8f7545}
+.mn-pilha{width:44px;height:54px;border-radius:6px;display:grid;place-items:center;background:#1f6b45;border:1px solid #ffffff55;box-shadow:3px 3px 0 #164e33,6px 6px 0 #103a26}
+.mn-duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.mn-duo>section{margin:0}
+.mn-caixa{padding:8px 10px;border-radius:10px;background:#fbf5e7aa;border:1px solid #cdb98f}
+.manual .mn-caixa b{display:flex;align-items:center;gap:6px;font:700 14px var(--serif)}
+.mn-caixa p{font-size:12.5px}
+.mn-resumo{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
+.mn-op{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 10px;border-radius:10px;background:#fbf5e7aa;border:1px solid #cdb98f;min-width:100px;text-align:center}
+.manual .mn-op b{font:700 12.5px var(--serif)}
+.mn-op small{font-size:11px;color:#5a4a32}
+.mn-voce{font-size:26px;color:#1b2a48;max-width:110px}
+@media (max-width:980px){.manual{grid-template-columns:1fr}.mn-acao{grid-template-columns:auto 1fr}.mn-acao ul{grid-column:1/-1}.mn-vis{grid-column:1/-1;justify-content:center}.mn-comp,.mn-duo,.mn-prep{grid-template-columns:1fr}.mn-capa{grid-template-columns:1fr}.mn-heroi{height:160px;-webkit-mask-image:linear-gradient(180deg,#000 60%,transparent);mask-image:linear-gradient(180deg,#000 60%,transparent)}}
+/* retrato do patrono: pintura 3:4 por cima do desenho de reserva */
+.retrato{position:relative;display:inline-block;overflow:hidden;width:var(--rs);aspect-ratio:3/4;flex:none;border-radius:8px;background:#1d1a17}
+.retrato svg,.retrato img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.nobre .retrato{height:calc(var(--nobres) - 12px);width:auto}
+.mn-acao{grid-template-columns:auto 120px minmax(0,1fr) auto}.mn-acao ul{font-size:12px}.mn-acao .mn-vis .mn-ficha{width:30px;height:30px}

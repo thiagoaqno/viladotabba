@@ -596,3 +596,18 @@ body.sem-animacao *,body.sem-animacao *::before,body.sem-animacao *::after{anima
 .dv-item.on>button:first-child{border-color:var(--bad)}
 .dv-menos{font:700 12px var(--sans);color:#f6b4b4;padding:2px 8px;border-radius:999px;border:1px solid #e06c6c88;background:#e06c6c1a}
 .dv .dlg-botoes{justify-content:center}
+
+/* ================= animações mais suaves ================= */
+.voa{transform-origin:center;backface-visibility:hidden}
+/* carta nova: vira no lugar, devagar, com um leve quique no fim */
+.carta.entra{animation:entraVira .62s cubic-bezier(.2,.9,.3,1.15) both}
+@keyframes entraVira{0%{transform:perspective(700px) rotateY(-95deg) scale(.92);opacity:0;filter:brightness(1.6)}55%{opacity:1}100%{transform:none;opacity:1;filter:none}}
+/* o destino recebe a peça: pulo curto */
+.pousou{animation:pouso .42s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pouso{0%{transform:scale(1)}35%{transform:scale(1.22)}100%{transform:scale(1)}}
+/* anel de luz que se abre onde a peça pousou */
+.anel-pouso{position:fixed;z-index:81;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:2px solid var(--cor);box-shadow:0 0 12px var(--cor);pointer-events:none;animation:anel .6s ease-out forwards}
+@keyframes anel{0%{transform:scale(.4);opacity:.95}100%{transform:scale(5);opacity:0}}
+/* números que mudam: pulo com brilho dourado */
+.muda{animation:mudaN .55s cubic-bezier(.3,1.5,.5,1)}
+@keyframes mudaN{0%{transform:scale(1)}35%{transform:scale(1.4);color:var(--gold);text-shadow:0 0 12px #d4af6799}100%{transform:scale(1)}}

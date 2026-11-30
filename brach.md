@@ -5,3 +5,4 @@
 - **Pilhas do banco em 3D**: cada pilha empilha uma ficha para cada unidade que sobra (até 7), com a pedra na de cima. Dá para ver de longe quando a cor está baixa (com menos de 4, não dá para pegar 2 iguais).
 
 Conferido no navegador do app: com 11 fichas abriu a janela, devolvi 1, voltou a 10/10 e a vez passou para o robô.
+- **Animações mais suaves** (`ui/animacoes.js`): a peça voa numa curva de verdade (bezier acima da reta), mais devagar (fichas em 0,6 s e cartas em 0,8 s), uma ficha depois da outra com folga. Ela levanta um pouco ao sair, com sombra que cresce no meio do voo, e chega no tamanho do destino em vez de encolher para um borrão. Fica opaca até encostar. Quando pousa, o destino dá um pulo e abre um anel de luz na cor da pedra. A carta que repõe a mesa vira no lugar depois que a outra saiu, e os números pulam com brilho dourado.

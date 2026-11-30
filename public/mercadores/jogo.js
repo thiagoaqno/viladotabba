@@ -13,12 +13,12 @@
   const COR_HEX = { b: "#c9d3de", a: "#2f6fe0", g: "#1fa463", v: "#d63045", p: "#3b3442", o: "#f2c14e" };
   function cartaHTML(id, extra = "", attrs = "") {
     const c = M.CARTAS[id];
-    const custos = M.CORES.filter((k) => c.custo[k]).map((k) => `<span class="custo">${gema(k)}${c.custo[k]}</span>`).join("");
-    return `<div class="carta nv${c.nv} ${extra}" ${attrs} title="Carta de ${M.NOME[c.cor]}${c.pts ? `, ${c.pts} ponto${c.pts > 1 ? "s" : ""}` : ""}"><div class="faixa"></div><div class="topo"><span class="pts">${c.pts || ""}</span>${gema(c.cor, 30)}</div><div class="custos">${custos}</div><span class="mini">${["I", "II", "III"][c.nv]}</span></div>`;
+    const custos = M.CORES.filter((k) => c.custo[k]).map((k) => `<span class="custo" style="background:${COR_HEX[k]}" title="${c.custo[k]} de ${M.NOME[k]}">${c.custo[k]}</span>`).join("");
+    return `<div class="carta nv${c.nv} ${extra}" data-cor="${c.cor}" data-card="${id}" ${attrs} title="Carta de ${M.NOME[c.cor]}${c.pts ? `, ${c.pts} ponto${c.pts > 1 ? "s" : ""}` : ""}"><div class="faixa"></div><div class="topo"><span class="pts">${c.pts || ""}</span>${gema(c.cor, 26)}</div><i class="gema grande ${c.cor}" style="--s:40px"></i><div class="custos">${custos}</div><span class="mini">${["I", "II", "III"][c.nv]}</span></div>`;
   }
   function patronoHTML(id) {
     const p = M.PATRONOS[id];
-    return `<div class="patrono" title="${h(p.nome)}: visita quem tiver esses descontos"><div class="row" style="justify-content:space-between;gap:4px"><span class="pn">${h(p.nome)}</span><span class="pp">${p.pts}</span></div><div class="pede">${M.CORES.filter((c) => p.pede[c]).map((c) => `<span class="pq" style="background:${COR_HEX[c]}">${p.pede[c]}</span>`).join("")}</div></div>`;
+    return `<div class="patrono" data-pat="${id}" title="${h(p.nome)}: visita quem tiver esses descontos"><div class="row" style="justify-content:space-between;gap:4px"><span class="pn">${h(p.nome)}</span><span class="pp">${p.pts}</span></div><div class="pede">${M.CORES.filter((c) => p.pede[c]).map((c) => `<span class="pq" style="background:${COR_HEX[c]}">${p.pede[c]}</span>`).join("")}</div></div>`;
   }
   $("vitrine").innerHTML = M.TODAS.map((c) => gema(c, 44)).join("");
 
@@ -72,6 +72,7 @@
   socket.on("state", (st) => {
     relogio.doEstado(st.now);
     const antes = S; S = st;
+    if (!antes || antes.phase !== "jogando" && st.phase === "jogando" || st.phase === "lobby") anterior = null; // jogo novo: nada voa do jogo velho
     if (st.phase === "lobby") { $("over").classList.add("hidden"); show("lobby"); renderLobby(); return; }
     show("game");
     const minha = minhaVez();
@@ -92,7 +93,8 @@
     const G = S.jogo, minha = minhaVez(), j = eu(), agora = relogio.agora();
     const podeComprar = (id) => j && M.pagamento(j, M.CARTAS[id]);
     // tabuleiro: patronos em cima, depois os níveis III, II e I (o monte à esquerda)
-    let t = `<div class="linha">${G.patronos.map(patronoHTML).join("") || `<span class="muted">Os patronos já foram todos.</span>`}</div>`;
+    const antes = fotografar();
+    let t = `<div class="linha pats">${G.patronos.map(patronoHTML).join("") || `<span class="muted">Os patronos já foram todos.</span>`}</div>`;
     for (const nv of [2, 1, 0]) {
       t += `<div class="linha"><div class="monte nv${nv} ${carta && carta.monte === nv ? "sel" : ""}" data-monte="${nv}">${["I", "II", "III"][nv]}<small>${G.montes[nv]} no monte</small></div>`;
       t += G.mesa[nv].map((id, i) => id == null ? `<div class="vazio"></div>` : cartaHTML(id, `${carta && carta.de === "mesa" && carta.nv === nv && carta.i === i ? "sel" : ""} ${minha && podeComprar(id) ? "pode" : ""}`, `data-nv="${nv}" data-i="${i}"`)).join("") + `</div>`;
@@ -101,22 +103,103 @@
     // banco
     $("banco").innerHTML = M.TODAS.map((c) => {
       const n = G.banco[c], k = pedras.filter((x) => x === c).length;
-      return `<div class="ficha ${k ? "sel" : ""} ${!n || c === M.OURO ? "vazia" : ""}" data-ficha="${c}" title="${M.NOME[c]}${c === M.OURO ? " (só vem quando você reserva)" : ""}">${gema(c, 34)}<span class="n">${n}</span>${k === 2 ? `<span class="x2">×2</span>` : ""}</div>`;
+      return `<div class="ficha ${c} ${k ? "sel" : ""} ${!n ? "vazia" : ""} ${c === M.OURO ? "ouro" : ""}" data-ficha="${c}" title="${M.NOME[c]}${c === M.OURO ? " (só vem quando você reserva)" : ""}">${gema(c, 34)}<span class="n">${n}</span>${k === 2 ? `<span class="x2">×2</span>` : ""}</div>`;
     }).join("");
     // jogadores
     $("jogs").innerHTML = S.players.map((p) => {
       const J = G.J[p.id]; if (!J) return "";
       const b = Object.fromEntries(M.CORES.map((c) => [c, 0])); for (const id of J.cartas) b[M.CARTAS[id].cor]++;
       const vez = G.vez === p.id, pr = S.prazo && S.prazo.quem === p.id && S.prazo.ate ? Math.max(0, (S.prazo.ate - agora) / S.prazo.total) : null;
-      const inv = M.TODAS.map((c) => `<div class="it">${c === M.OURO ? `<span class="bon" style="visibility:hidden">0</span>` : `<span class="bon" style="background:${COR_HEX[c]}" title="desconto de ${M.NOME[c]}">${b[c]}</span>`}${gema(c, 22)}<span class="qt">${J.f[c]}</span></div>`).join("");
+      const inv = M.TODAS.map((c) => `<div class="it" data-inv="${p.id}-${c}">${c === M.OURO ? `<span class="bon" style="visibility:hidden">0</span>` : `<span class="bon" data-bon="${p.id}-${c}" style="background:${COR_HEX[c]}" title="desconto de ${M.NOME[c]}">${b[c]}</span>`}${gema(c, 22)}<span class="qt">${J.f[c]}</span></div>`).join("");
       const meu = ME && p.id === ME.id;
       const res = J.res.map((r, i) => r.id != null ? cartaHTML(r.id, `${meu && carta && carta.de === "res" && carta.i === i ? "sel" : ""} ${meu && minha && podeComprar(r.id) ? "pode" : ""}`, meu ? `data-res="${i}"` : "") : `<div class="costas monte nv${r.nv}">${["I", "II", "III"][r.nv]}</div>`).join("");
       const tot = M.soma(J.f);
-      return `<div class="jog ${vez ? "vez" : ""}"><div class="cab"><span class="av">${p.avatar}</span><div>${h(p.name)}${meu ? " (você)" : ""}<br><small class="muted">${J.cartas.length} carta${J.cartas.length === 1 ? "" : "s"} · ${tot}/10 pedras${J.pat.length ? ` · ${J.pat.map((x) => "🎩 " + h(M.PATRONOS[x].nome)).join(", ")}` : ""}</small></div><span class="ptsj">${J.pts}</span></div><div class="inv">${inv}</div>${res ? `<div class="res"><small class="muted">Reservas:</small>${res}</div>` : ""}${pr != null ? `<span class="barra" data-ate="${S.prazo.ate}" data-total="${S.prazo.total}" style="width:${pr * 100}%"></span>` : ""}</div>`;
+      return `<div class="jog ${vez ? "vez" : ""}" data-jog="${p.id}"><div class="cab"><span class="av">${p.avatar}</span><div>${h(p.name)}${meu ? " (você)" : ""}<br><small class="muted">${J.cartas.length} carta${J.cartas.length === 1 ? "" : "s"} · ${tot}/10 pedras${J.pat.length ? ` · ${J.pat.map((x) => "🎩 " + h(M.PATRONOS[x].nome)).join(", ")}` : ""}</small></div><span class="ptsj" data-pts="${p.id}">${J.pts}</span></div><div class="inv">${inv}</div>${res ? `<div class="res"><small class="muted">Reservas:</small>${res}</div>` : ""}${pr != null ? `<span class="barra" data-ate="${S.prazo.ate}" data-total="${S.prazo.total}" style="width:${pr * 100}%"></span>` : ""}</div>`;
     }).join("");
     // histórico
     $("log").innerHTML = S.log.slice().reverse().map((l) => `<div>${h(l.text)}</div>`).join("");
     desenharAcoes();
+    animar(antes, G);
+  }
+
+  // ---------- animações ----------
+  // Antes de redesenhar, guarda onde estava cada coisa (fichas do banco, cartas, patronos, inventários) e o estado
+  // anterior; depois compara: o que saiu do banco voa para o jogador, o que voltou voa para o banco, a carta comprada
+  // voa da mesa para o desconto da cor dela, a reservada para a área de reservas, o patrono para quem ele visitou.
+  let anterior = null; // o estado do jogo no último desenho
+  const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ret = (el) => el && el.getBoundingClientRect();
+  const sel = (q) => document.querySelector(q);
+  function fotografar() {
+    const r = { fichas: {}, cartas: {}, pats: {}, montes: {} };
+    document.querySelectorAll("[data-ficha]").forEach((el) => (r.fichas[el.dataset.ficha] = ret(el)));
+    document.querySelectorAll(".carta[data-card]").forEach((el) => (r.cartas[el.dataset.card] = { rect: ret(el), html: el.outerHTML }));
+    document.querySelectorAll("[data-pat]").forEach((el) => (r.pats[el.dataset.pat] = { rect: ret(el), html: el.outerHTML }));
+    document.querySelectorAll("[data-monte]").forEach((el) => (r.montes[el.dataset.monte] = ret(el)));
+    return r;
+  }
+  // um clone que voa de "de" (rect) até o centro de "para" (rect), encolhendo para "escala"
+  function voar(html, de, para, { atraso = 0, ms = 650, escala = 0.4, giro = 0 } = {}) {
+    if (!de || !para || calmo) return;
+    const tmp = document.createElement("div"); tmp.innerHTML = html;
+    const el = tmp.firstElementChild; if (!el) return;
+    el.classList.remove("sel", "pode", "entra"); el.classList.add("voa");
+    Object.assign(el.style, { left: de.left + "px", top: de.top + "px", width: de.width + "px", height: de.height + "px", animation: "none" });
+    document.body.appendChild(el);
+    const dx = para.left + para.width / 2 - (de.left + de.width / 2), dy = para.top + para.height / 2 - (de.top + de.height / 2);
+    const meio = `translate(${dx * 0.5}px, ${dy * 0.5 - 60}px) scale(${(1 + escala) / 2 + 0.1}) rotate(${giro / 2}deg)`; // sobe num arco
+    const a = el.animate([
+      { transform: "translate(0,0) scale(1)", opacity: 1 },
+      { transform: meio, opacity: 1, offset: 0.5 },
+      { transform: `translate(${dx}px, ${dy}px) scale(${escala}) rotate(${giro}deg)`, opacity: 0.2 },
+    ], { duration: ms, delay: atraso, easing: "cubic-bezier(.45,.05,.3,1)", fill: "both" });
+    a.onfinish = () => el.remove();
+    setTimeout(() => el.remove(), ms + atraso + 200);
+  }
+  const fichaVoo = (c) => `<div class="ficha ${c} voo">${gema(c)}</div>`;
+  function pulsar(el, atraso = 0) { if (!el || calmo) return; setTimeout(() => { el.classList.remove("muda"); void el.offsetWidth; el.classList.add("muda"); }, atraso); }
+  function animar(foto, G) {
+    const A = anterior; anterior = JSON.parse(JSON.stringify(G));
+    if (!A || !foto || calmo) {
+      // primeira vez: as cartas da mesa entram viradas, uma depois da outra
+      if (!A) document.querySelectorAll(".tabuleiro .carta").forEach((el, k) => { el.classList.add("entra"); el.style.animationDelay = k * 40 + "ms"; });
+      return;
+    }
+    const naMesaAntes = new Set(A.mesa.flat().filter((x) => x != null));
+    let atrasoCarta = 0;
+    for (const pid of Object.keys(G.J)) {
+      const j = G.J[pid], ja = A.J[pid]; if (!ja) continue;
+      // cartas compradas: da mesa (ou da reserva) para o desconto da cor
+      for (const id of j.cartas.filter((x) => !ja.cartas.includes(x))) {
+        const f = foto.cartas[id], cor = M.CARTAS[id].cor, alvo = sel(`[data-bon="${pid}-${cor}"]`);
+        if (f) voar(f.html, f.rect, ret(alvo), { escala: 0.25, giro: -8, ms: 750, atraso: atrasoCarta });
+        pulsar(alvo, 750 + atrasoCarta); atrasoCarta += 120;
+      }
+      // reservas novas: da mesa (ou do monte) para a área de reservas
+      const resAntes = new Set(ja.res.map((r) => r.id).filter((x) => x != null));
+      j.res.forEach((r, i) => {
+        if (r.id != null && resAntes.has(r.id)) return;
+        if (r.id == null && i < ja.res.length) return;
+        const alvo = r.id != null ? sel(`.jog[data-jog="${pid}"] [data-card="${r.id}"]`) : sel(`.jog[data-jog="${pid}"] .res > :last-child`);
+        const f = r.id != null ? foto.cartas[r.id] : null, de = f ? f.rect : foto.montes[r.nv != null ? r.nv : M.CARTAS[r.id].nv];
+        if (alvo && de) { alvo.style.opacity = "0"; setTimeout(() => (alvo.style.opacity = ""), 700); voar(f ? f.html : `<div class="monte nv${r.nv != null ? r.nv : M.CARTAS[r.id].nv}"></div>`, de, ret(alvo), { escala: 0.75, ms: 700 }); }
+      });
+      // fichas: banco -> jogador (pegou, ou ganhou ouro na reserva) e jogador -> banco (pagou ou devolveu)
+      let k = 0;
+      for (const c of M.TODAS) {
+        const d = j.f[c] - ja.f[c], it = sel(`[data-inv="${pid}-${c}"]`), banco = foto.fichas[c];
+        for (let n = 0; n < Math.abs(d); n++, k++) {
+          if (d > 0) voar(fichaVoo(c), banco && { left: banco.left + 13, top: banco.top + 13, width: 40, height: 40 }, ret(it), { atraso: k * 90, escala: 0.6, giro: 200, ms: 600 });
+          else voar(fichaVoo(c), ret(it), banco, { atraso: 150 + k * 70, escala: 1.1, giro: -200, ms: 600 });
+        }
+        if (d) { pulsar(it && it.querySelector(".qt"), 600 + k * 90); pulsar(sel(`[data-ficha="${c}"] .n`), 300 + k * 70); }
+      }
+      // patrono que visitou: voa para o jogador
+      for (const pat of j.pat.filter((x) => !ja.pat.includes(x))) { const f = foto.pats[pat]; if (f) voar(f.html, f.rect, ret(sel(`[data-pts="${pid}"]`)), { escala: 0.3, ms: 900, atraso: 500 }); }
+      if (j.pts !== ja.pts) pulsar(sel(`[data-pts="${pid}"]`), 800);
+    }
+    // carta nova na mesa: vira saindo do monte
+    document.querySelectorAll(".tabuleiro .carta[data-card]").forEach((el) => { if (!naMesaAntes.has(+el.dataset.card)) { el.classList.add("entra"); el.style.animationDelay = "350ms"; } });
   }
   function desenharAcoes() {
     const G = S.jogo, minha = minhaVez(), j = eu();

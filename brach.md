@@ -1,10 +1,11 @@
-# Mercadores da Vila (jogo novo)
+# Mercadores da Vila: visual novo e animações
 
-Jogo de mesa novo, de 2 a 4 com robôs: junte pedras, compre cartas que dão desconto permanente e atraia patronos. Quem chegar a 15 pontos fecha a rodada.
+- **Visual novo** (`public/mercadores/estilo.css`, que saiu de dentro do `index.html`): fundo azul-petróleo com dourado, títulos em Cinzel, painéis de vidro e botões arredondados. As cartas agora são de pergaminho, com a faixa do nível, uma pedra grande e o custo em moedas coloridas. As fichas parecem fichas de cassino e os patronos são medalhões de bronze.
+- **Fichas voam:** do banco para o jogador quando ele pega (num arco, girando, uma depois da outra) e de volta ao banco quando paga ou devolve. Os números que mudaram dão um pulo.
+- **Cartas voam:** a carta comprada vai da mesa (ou da reserva) até o desconto da cor dela no painel do jogador. A reservada vai para a área de reservas, e a do topo do monte sai do próprio monte. A carta que repõe a mesa entra virando.
+- **Patrono:** voa até os pontos de quem ele visitou, e os pontos pulam.
+- **Transições:** as telas entram subindo, a janela do fim sobe com mola, a vez de cada jogador tem um brilho passando e o banco e as cartas reagem ao toque.
+- **Cartas compráveis:** contorno verde que respira devagar e um ✓ no canto.
+- Quem pede menos movimento no sistema (`prefers-reduced-motion`) não vê as animações.
 
-- `public/mercadores/regras.js`: regras (servidor e navegador usam as mesmas), 90 cartas e 10 patronos nossos, gerados por semente fixa, e o robô.
-- `servidor/jogos/mercadores.js`: sala no canal `/mercadores`, no molde do Rumi (entrar, assistir, convite, tempo por vez; quando o tempo acaba, o robô joga pela pessoa).
-- `public/mercadores/index.html` + `jogo.js`: a mesa, com pedras e cartas desenhadas em CSS, sem imagens.
-- Prédio na Vila (`index.html` e `vila/gp-mapa.js`), rota `/mercadores` e placar da Noite.
-
-Conferido com `node --check`. 200 partidas entre robôs terminaram sem travar, com cerca de 28 vezes por jogador.
+Conferido com `node --check`, sem prints (o Thiago testa jogando).

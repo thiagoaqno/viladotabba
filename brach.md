@@ -9,3 +9,11 @@
 - `rules.js`: `newGame` aceita `bots` e marca `bot` em cada jogador. As regras não mudaram.
 
 Conferido: `node --check` nos arquivos; 30 partidas simuladas robô contra jogador aleatório (o robô venceu 30, média 57 x 18 pontos; a jogada mais lenta levou 0,8 s), uma de 4 robôs até o fim (75/67/64/60) e uma partida no navegador com 1 pessoa e 2 robôs sem erro no console.
+
+## Habitats mais claros (pedido do Thiago: "não consigo pôr o Pato na água do lado da casa")
+
+O motor estava certo: as 6 rotações valem (conferido com a construção em cada um dos 6 vizinhos da água). O problema era a tela: a peça vermelha **solta** (1 nível) era desenhada igual a uma construção, e o Pato pede construção **completa** (2 níveis).
+
+- **Vermelho solto vira "obra"**: base de tijolos com o telhado só tracejado; a dica da célula diz "ainda não é construção: falta outra vermelha por cima". A casinha inteira só aparece na construção de 2 níveis.
+- **Diagrama das cartas em mini-diorama 2.5D**: cada casa mostra as camadas pedidas (a montanha de 2 tem 2 rochas, a árvore de 3 tem 2 troncos e a copa, a construção tem a base listrada "qualquer base" e a casinha), e a casa onde o animal fica tem a miniatura dele em cima com contorno âmbar.
+- **Aviso quando a carta escolhida ainda não tem habitat**: "Ainda não há habitat de Pato: o animal fica em água, com construção completa: 2 níveis (...) ao lado".

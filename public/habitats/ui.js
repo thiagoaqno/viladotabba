@@ -68,6 +68,11 @@
       P([[-9, -6], [-2, -14], [8, -14], [11, -8], [6, -6]], '#9c4535') + P([[-9, -6], [-2, -14], [1, -6]], '#d27b64') +
       `<rect x="-3" y="-4" width="3" height="5" fill="#7c3a2c"/></g>`;
   }
+  function obra() {
+    return '<g transform="scale(.9)">' + P([[-7, 1], [-7, -4], [5, -4], [5, 1]], '#e7cfc2') + P([[5, 1], [5, -4], [9, -6], [9, -1]], '#cdb2a4') +
+      '<path d="M-7 -1.5 h12 M-1 -4 v2.5 M3 -1.5 v2.5 M-4 -1.5 v2.5" stroke="#b78b7b" stroke-width=".8"/>' +
+      '<path d="M-9 -4 L-2 -12 L8 -12 L11 -6" fill="none" stroke="#934637" stroke-width="1.3" stroke-dasharray="2 2"/></g>';
+  }
   function deco(stack, x, yt, isNew) {
     const tok = stack[stack.length - 1], c = TC[tok], h = stack.length;
     if (prefs.schematic) return `<text x="${fx(x)}" y="${fx(yt + 4)}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" stroke="#00000055" stroke-width=".6">${GLYPH[tok]}${h}</text>`;
@@ -78,7 +83,7 @@
       case 'gray': { const s = 0.75 + 0.12 * h; return g(`<g transform="scale(${s})">` + P([[-12, 2], [-6, -8], [-1, -4], [5, -12], [12, 2]], c[1]) + P([[-12, 2], [-6, -8], [-2, 2]], c[2]) + P([[-1, -4], [5, -12], [3, 2]], c[2], 'opacity=".7"') + '</g>'); }
       case 'green': return g(crown(h === 1 ? 0.6 : h === 2 ? 0.82 : 1, isNew ? 'crown-new' : ''));
       case 'brown': return g(`<ellipse rx="9" ry="5" fill="${c[2]}"/><ellipse rx="5" ry="2.8" fill="none" stroke="${c[1]}" stroke-width="1.2"/><ellipse rx="1.8" ry="1" fill="${c[1]}"/>`);
-      case 'red': return g(house(h === 1 ? 0.7 : 1));
+      case 'red': return g(h === 1 ? obra() : house(1));
     }
     return '';
   }
@@ -89,6 +94,7 @@
   function describe(c) {
     const cl = H.classify(c.stack);
     let s = `Célula ${c.q},${c.r}: ` + (cl ? `${TERR[cl.t]}${cl.t === 'water' || cl.t === 'field' ? '' : ', altura ' + cl.h}` : 'vazia');
+    if (cl && cl.t === 'red-single') s += ' (ainda não é construção: falta outra vermelha por cima)';
     if (c.occ) s += ` · ${H.getCard(c.occ.cardId).name}`;
     return s;
   }
@@ -139,16 +145,55 @@
   }
 
   // ---------- Diagrama de habitat / cartas ----------
+  // Mini-diorama 2.5D do habitat: cada casa mostra as camadas pedidas (a altura se vê, não se lê)
+  // e a casa do animal leva a miniatura dele em cima, com contorno âmbar.
+  const BASE_ANY = ['#b9a58a', '#8f7c62', '#d3c3a8']; // base de construção: tronco, rocha ou vermelho, tanto faz
+  function reqLayers(q) {
+    const h = q[3] || 1;
+    switch (q[2]) {
+      case 'water': return ['blue'];
+      case 'field': return ['yellow'];
+      case 'mountain': return Array(h).fill('gray');
+      case 'trunk': return Array(h).fill('brown');
+      case 'tree': return [...Array(h - 1).fill('brown'), 'green'];
+      case 'building': return ['any', 'red'];
+      default: return ['red'];
+    }
+  }
+  function reqText(q) {
+    if (q[2] === 'building') return 'Construção completa: 2 níveis (vermelho sobre tronco, rocha ou vermelho)';
+    if (q[2] === 'red-single') return 'Peça vermelha solta';
+    return TERR[q[2]] + (q[3] ? ` com ${q[3]} ${q[3] > 1 ? 'níveis' : 'nível'}` : '');
+  }
   function diagram(card) {
-    const r = 9, pts = card.pattern.map(q => [r * 1.5 * q[0], r * SQ * (q[1] + q[0] / 2), q]);
-    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
-    const vb = [Math.min(...xs) - r - 2, Math.min(...ys) - r - 2, Math.max(...xs) - Math.min(...xs) + 2 * r + 4, Math.max(...ys) - Math.min(...ys) + 2 * r + 4];
-    let s = `<svg class="dia" viewBox="${vb.map(fx).join(' ')}" role="img" aria-label="Habitat: ${esc(card.pattern.map(q => TERR[q[2]] + (q[3] ? ' altura ' + q[3] : '')).join(', '))}">`;
-    pts.forEach(([x, y, q], i) => {
-      s += P(hexPts(x, y, r, 1), TERR_COLOR[q[2]], `stroke="${i === 0 ? '#E69A3E' : '#fff'}" stroke-width="${i === 0 ? 2.4 : 1.2}"`);
-      if (q[3]) s += `<text x="${fx(x)}" y="${fx(y + 3.5)}" text-anchor="middle" font-size="9" font-weight="900" fill="#fff">${q[3]}</text>`;
-      else if (q[2] === 'building') s += `<g transform="translate(${fx(x)},${fx(y + 1)}) scale(.55)">${ICON.red}</g>`;
-    });
+    const r = 11, ys = 0.62, lh = 4.5;
+    const cells = card.pattern.map((q, i) => ({ q, i, x: r * 1.5 * q[0], y: r * SQ * (q[1] + q[0] / 2) * ys })).sort((a, b) => a.y - b.y || a.x - b.x);
+    const xs = cells.map(c => c.x), yv = cells.map(c => c.y);
+    const vb = [Math.min(...xs) - r - 2, Math.min(...yv) - r * ys - 3 * lh - 20, Math.max(...xs) - Math.min(...xs) + 2 * r + 4, Math.max(...yv) - Math.min(...yv) + 2 * r * ys + 3 * lh + 26];
+    const label = card.pattern.map((q, i) => (i === 0 ? 'o animal fica em: ' : '') + reqText(q)).join(' · ');
+    let s = `<svg class="dia" viewBox="${vb.map(fx).join(' ')}" role="img" aria-label="Habitat: ${esc(label)}"><title>${esc(label)} · vale em qualquer rotação</title>`;
+    let anchorTop = null;
+    for (const c of cells) {
+      const layers = reqLayers(c.q);
+      s += P(hexPts(c.x, c.y + lh, r * 0.98, ys), '#000', 'opacity=".08"');
+      layers.forEach((tok, li) => {
+        const cols = tok === 'any' ? BASE_ANY : TC[tok];
+        s += prism(c.x, c.y - li * lh, r * 0.9, cols, lh, ys);
+        if (tok === 'any') s += `<path d="M${fx(c.x - 6)} ${fx(c.y - li * lh + 2)} l3 -3 m1 3 l3 -3 m1 3 l3 -3" stroke="#fff" stroke-width=".8" opacity=".7"/>`;
+      });
+      const top = c.y - (layers.length - 1) * lh, g = inner => `<g transform="translate(${fx(c.x)},${fx(top)})">${inner}</g>`;
+      const last = layers[layers.length - 1];
+      if (last === 'green') s += g(crown(0.3 + 0.08 * layers.length));
+      else if (c.q[2] === 'building') s += g(house(0.55));
+      else if (last === 'gray') s += g(`<g transform="scale(.45)">${P([[-12, 2], [-6, -8], [-1, -4], [5, -12], [12, 2]], TC.gray[1])}${P([[-12, 2], [-6, -8], [-2, 2]], TC.gray[2])}</g>`);
+      else s += g(`<g transform="scale(.75)">${ICON[last]}</g>`);
+      if (c.i === 0) anchorTop = [c.x, top];
+    }
+    if (anchorTop) {
+      const [x, y] = anchorTop;
+      s += `<polygon points="${PP(hexPts(x, y, r * 0.9, ys))}" fill="none" stroke="#E69A3E" stroke-width="2"/>`;
+      s += `<g transform="translate(${fx(x)},${fx(y + 2)}) scale(.42)">${A.miniature(card.id)}</g>`;
+    }
     return s + '</svg>';
   }
   function slotsHTML(card, placed) {
@@ -197,7 +242,7 @@
       if (e) return { err: e };
       const before = H.scorePlayer(p).total, cl = H.clone(p); cl.board[ui.hover].stack.push(tok);
       const nc = H.classify(cl.board[ui.hover].stack), d = H.scorePlayer(cl).total - before;
-      return `${TNAME[tok]} → ${TERR[nc.t]}${nc.t === 'water' || nc.t === 'field' ? '' : ' (altura ' + nc.h + ')'}${d ? ` · ${d > 0 ? '+' : ''}${d} pts` : ''}`;
+      return `${TNAME[tok]} → ${TERR[nc.t]}${nc.t === 'water' || nc.t === 'field' || nc.t === 'red-single' ? '' : ' (altura ' + nc.h + ')'}${nc.t === 'red-single' ? ' — ainda não conta como construção' : ''}${d ? ` · ${d > 0 ? '+' : ''}${d} pts` : ''}`;
     }
     return c.occ || c.stack.length ? describe(c) : '';
   }
@@ -309,7 +354,9 @@
     if (!el) return;
     const st = boardState(), vp = viewed(), inter = interactive();
     const ht = inter || ui.hover ? hoverText(st) : '';
-    const msg = ui.msg ? { err: ui.msg } : ht;
+    const hcard = inter && (ui.selActive || (ui.inspect !== null ? S.animalMarket[ui.inspect] : null));
+    const none = hcard && st.anchors && !st.anchors.size ? H.getCard(hcard) : null;
+    const msg = ui.msg ? { err: ui.msg } : ht || (none ? `Ainda não há habitat de ${none.name}: o animal fica em ${reqText(none.pattern[0]).toLowerCase()}, com ${none.pattern.slice(1).map(q => reqText(q).toLowerCase()).join(' e ')} ao lado` : '');
     const chip = vp !== me() ? `<div class="viewchip">Paisagem de <b>${esc(vp.name)}</b> (somente leitura)<button data-view="${S.currentPlayerIndex}">Voltar</button></div>` : '';
     el.innerHTML = chip + boardSVG(vp, { interactive: inter, state: st }) +
       `<div class="status${msg && msg.err ? ' err' : ''}">${esc(msg && msg.err ? msg.err : msg || (inter ? turnStep() : ''))}</div>`;
@@ -484,7 +531,7 @@
     if (ui.overlay === 'rules') return X + `<h1>Como jogar</h1>
       <h3>1 · Conjunto de terrenos</h3><p>No seu turno, pegue <b>um</b> dos cinco conjuntos de três peças e coloque as três no seu tabuleiro, na ordem que quiser. O conjunto é reposto só no fim do turno.</p>
       <h3>2 · Empilhamento</h3><ul><li><b>Água</b> e <b>campo</b>: sempre 1 nível, nada por cima.</li><li><b>Montanha</b>: rocha sobre rocha, até 3 níveis.</li>
-      <li><b>Árvore</b>: copa sozinha (1), ou sobre 1–2 troncos (2–3). Tronco sem copa não é árvore.</li><li><b>Construção</b>: vermelha sobre tronco, rocha ou outra vermelha (2 níveis). Vermelha solta não conta.</li><li>Nada sobre um animal.</li></ul>
+      <li><b>Árvore</b>: copa sozinha (1), ou sobre 1–2 troncos (2–3). Tronco sem copa não é árvore.</li><li><b>Construção</b>: vermelha sobre tronco, rocha ou outra vermelha (2 níveis). Vermelha solta (desenhada como obra, com o telhado tracejado) não conta: ponha outra vermelha em cima.</li><li>Nada sobre um animal.</li></ul>
       <h3>3 · Cartas de animais</h3><p>Uma vez por turno, adquira uma carta do mercado (máx. 4 incompletas). O diagrama mostra o habitat; a célula com borda âmbar é onde o animal fica. Os padrões valem em qualquer rotação (sem espelhar).</p>
       <h3>4 · Assentar</h3><p>Clique na carta ativa: as âncoras válidas ficam com contorno âmbar. Aponte para ver o padrão e clique para assentar. Pode fazer isso antes, entre ou depois das peças. Animais assentados ficam para sempre.</p>
       <h3>5 · Pontuação</h3><ul><li>Árvore 1/3/7 por altura 1/2/3.</li><li>Montanha 1/3/7, só se tocar outra montanha.</li><li>Campo: 5 por grupo conectado de 2+.</li><li>Construção: 5 se os vizinhos mostram 3+ cores diferentes.</li>

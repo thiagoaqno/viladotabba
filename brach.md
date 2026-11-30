@@ -1,15 +1,20 @@
-# Mercadores: devolução no fim do turno, robôs sem emoji e banco em 3D
+# Mercadores: pedidos dos patronos no padrão clássico
 
-- **Devolução obrigatória em janela própria**: a regra já valia no fim do turno (dá para pegar 3 tendo 8; o servidor segura a vez até a devolução e só então passa para o próximo). O que mudou é a tela: no lugar do painel lateral, que podia passar despercebido, abre no meio a janela "Limite de fichas excedido", sem como fechar. Ela mostra o total (11/10, em vermelho até chegar a 10), quantas faltam devolver e as suas fichas, ouro incluído. Cada toque devolve uma ficha daquela cor e o "−N" desfaz. "Confirmar devolução" só libera com a conta certa.
-- **Robôs sem emoji no nome**: agora são Robozão, Tchuco e Parafuso (o avatar continua sendo a engrenagem).
-- **Pilhas do banco em 3D**: cada pilha empilha uma ficha para cada unidade que sobra (até 7), com a pedra na de cima. Dá para ver de longe quando a cor está baixa (com menos de 4, não dá para pegar 2 iguais).
+Os pedidos eram sorteados por semente e dois patronos tinham exatamente o mesmo pedido (Madre Inês e Dona Filó: 4 ônix + 4 esmeralda). Agora seguem o padrão do jogo clássico, na roda diamante → safira → esmeralda → rubi → ônix → diamante:
 
-Conferido no navegador do app: com 11 fichas abriu a janela, devolvi 1, voltou a 10/10 e a vez passou para o robô.
-- **Animações mais suaves** (`ui/animacoes.js`): a peça voa numa curva de verdade (bezier acima da reta), mais devagar (fichas em 0,6 s e cartas em 0,8 s), uma ficha depois da outra com folga. Ela levanta um pouco ao sair, com sombra que cresce no meio do voo, e chega no tamanho do destino em vez de encolher para um borrão. Fica opaca até encostar. Quando pousa, o destino dá um pulo e abre um anel de luz na cor da pedra. A carta que repõe a mesa vira no lugar depois que a outra saiu, e os números pulam com brilho dourado.
-- **Verso das cartas** (`MercArte.verso`, em SVG): moldura dourada dupla, fundo adamascado, cantos ornamentados, cartela com o diamante dourado, flor-de-lis em cima e embaixo e estrelinhas, como na imagem do Thiago. O fundo segue a cor do nível (I verde, II bronze, III azul). Vale para os montes, para a reserva às cegas, para o voo da carta do monte e para o manual. O número de cartas fica numa etiqueta no canto.
-- **Avisos no tema**: o aviso desce do alto num painel escuro com moldura dourada e losangos nas pontas, com um ícone redondo (vermelho com "!" para jogada que não vale, dourado para informação).
-- **Seleção no banco refeita**: a pilha não levanta mais nem ganha um anel solto. A ficha de cima ganha um contorno verde que acompanha o próprio disco, o ✓ e o ×2 ficam por cima da pedra, dentro da pilha, e o número embaixo fica verde.
-- **Proporções**: a barra de cima ficou mais fina (44 px, 40 em notebook), os patronos mais baixos e o banco com as ações saiu de baixo do mercado para uma coluna ao lado (as 6 pilhas em 2 colunas, os botões embaixo). As cartas cresceram: em 1366×768 foram de 97 para 163 px de altura, e em 1920×1080 chegam a 250. Sem rolagem nas duas telas.
-- **Adversários mais completos**: avatar com aro (dourado na vez), pontos, barra até 15 e uma linha com cartas e fichas. As cartas compradas aparecem em pilhinhas por cor com o desconto, as fichas em círculos com a pedra, as reservas como versos de carta (as escondidas só mostram o nível) e os retratos dos patronos que já visitaram.
-- **Carta comprável brilha**: no lugar do contorno verde com ✓, um halo dourado que respira e um reflexo de luz que atravessa a carta de tempos em tempos. Vale também fora da sua vez: se as suas fichas e descontos pagam a carta, ela brilha para você o tempo todo (na mesa e nas suas reservas). O botão de comprar só libera na sua vez.
-- **A tela não pisca mais quando alguém joga** (`ui/morph.js`): antes cada estado do servidor (e cada toque) trocava o HTML inteiro da partida, então as imagens das cartas e dos retratos eram recriadas e os brilhos recomeçavam, na tela de todo mundo. Agora o HTML novo é comparado com o que está na tela e só o que mudou é tocado (atributo, texto ou o elemento que mudou de identidade). Conferido no navegador do app: nenhuma das 56 imagens da mesa foi recriada ao longo de uma rodada inteira.
+| Patrono | Pede |
+| --- | --- |
+| Dona Cida | 3 diamante, 3 safira, 3 esmeralda |
+| Seu Tabba | 4 diamante, 4 safira |
+| Prefeito Zé | 3 safira, 3 esmeralda, 3 rubi |
+| Tia Lurdes | 4 safira, 4 esmeralda |
+| Coronel Bento | 3 esmeralda, 3 rubi, 3 ônix |
+| Madre Inês | 4 esmeralda, 4 rubi |
+| Doutor Ivo | 3 rubi, 3 ônix, 3 diamante |
+| Dona Filó | 4 rubi, 4 ônix |
+| Mestre Juca | 3 ônix, 3 diamante, 3 safira |
+| Barão Lino | 4 ônix, 4 diamante |
+
+Nenhum se repete, mas eles se sobrepõem. A regra de um patrono por turno já valia: quando dois ou mais podem visitar, o jogador escolhe um (o robô pega o primeiro).
+
+Conferido: 300 partidas de 4 robôs terminaram sem travar, e em 95 vezes alguém pôde escolher entre dois patronos.

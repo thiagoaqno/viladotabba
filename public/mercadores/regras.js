@@ -34,15 +34,15 @@
     }
   })();
   const NOMES_PATRONO = ["Dona Cida", "Seu Tabba", "Prefeito Zé", "Tia Lurdes", "Coronel Bento", "Madre Inês", "Doutor Ivo", "Dona Filó", "Mestre Juca", "Barão Lino"];
-  const PATRONOS = [];
-  (function () {
-    const rnd = semente(7);
-    NOMES_PATRONO.forEach((nome, i) => {
-      const cs = misturar(CORES.slice(), rnd), pede = {};
-      if (i % 2 === 0) cs.slice(0, 3).forEach((c) => (pede[c] = 3)); else cs.slice(0, 2).forEach((c) => (pede[c] = 4));
-      PATRONOS.push({ id: i, nome, pts: 3, pede });
-    });
-  })();
+  // Os pedidos seguem o padrão clássico: cinco patronos pedem 4 + 4 de duas cores vizinhas e cinco pedem 3 + 3 + 3 de
+  // três cores seguidas, na roda diamante → safira → esmeralda → rubi → ônix → diamante. Nenhum pedido se repete, mas
+  // eles se sobrepõem: dá para cumprir dois de uma vez, e aí o jogador escolhe um (um patrono por turno).
+  const PATRONOS = NOMES_PATRONO.map((nome, i) => {
+    const k = i >> 1, pede = {};
+    if (i % 2) for (const d of [0, 1]) pede[CORES[(k + d) % 5]] = 4;
+    else for (const d of [0, 1, 2]) pede[CORES[(k + d) % 5]] = 3;
+    return { id: i, nome, pts: 3, pede };
+  });
 
   const vazio = () => Object.fromEntries(TODAS.map((c) => [c, 0]));
   const soma = (o) => Object.values(o).reduce((s, v) => s + v, 0);

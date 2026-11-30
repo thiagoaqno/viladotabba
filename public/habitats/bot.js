@@ -22,14 +22,18 @@
             const cl = H.classify(c.stack);
             if (cl && cl.t === req[2] && (!req[3] || cl.h === req[3])) ok++;
             else if (cl && !canBecome(c.stack, req)) { dead = true; break; }
+            else if (cl) ok += 0.7 * c.stack.length / need(req); // a caminho: tronco esperando copa, rocha a crescer...
           }
           if (!dead) best = Math.max(best, ok / card.pattern.length);
         }
       }
-      v += best * gain * 0.6;
+      v += (0.4 * best + 1.1 * best * best) * gain; // falta pouco vale bem mais que começar
     }
     return v;
   }
+  const need = req => req[2] === 'building' ? 2 : (req[3] || 1);
+  // Esforço de uma carta: quantas peças o habitat pede no total (altura 3 conta mais, é difícil de juntar).
+  const effort = card => card.pattern.reduce((a, q) => a + need(q) + (need(q) === 3 ? 1.5 : 0), 0);
   // A pilha ainda pode virar o terreno pedido?
   function canBecome(stack, req) {
     const code = stack.map(t => ({ blue: 'B', gray: 'S', brown: 'T', green: 'G', yellow: 'Y', red: 'R' })[t]).join('');
@@ -89,14 +93,15 @@
       if (ms.length) return { type: 'SETTLE_ANIMAL', cardId: oc.cardId, cell: ms[0].target };
     }
     // 2) adquirir uma carta, se tiver vaga sobrando
-    if (!t.drafted && p.active.length < 3 && s.animalMarket.some(Boolean)) {
+    if (!t.drafted && p.active.length < 4 && s.animalMarket.some(Boolean)) {
       let bi = -1, bv = -1e9;
       s.animalMarket.forEach((id, i) => {
         if (!id) return;
         const card = H.getCard(id), clone = H.clone(p);
         clone.active = [{ cardId: id, placed: 0 }];
         const ready = H.findHabitatMatches(p.board, card).length;
-        const v = card.points[1] * 1.2 + card.points[card.points.length - 1] / (card.points.length - 1) - card.pattern.length * 1.5 + habitatProgress(clone) * 2 + ready * 4;
+        const perAnimal = card.points[card.points.length - 1] / (card.points.length - 1);
+        const v = perAnimal * 6 / effort(card) + habitatProgress(clone) * 1.5 + ready * 5;
         if (v > bv) { bv = v; bi = i; }
       });
       if (bi >= 0) return { type: 'DRAFT_ANIMAL', index: bi };

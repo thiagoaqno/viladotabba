@@ -22,3 +22,12 @@ O motor estava certo: as 6 rotações valem (conferido com a construção em cad
 
 - **Tirei os hexágonos decorativos da borda**: confundiam com casas de verdade. O tabuleiro desenha só as 23 casas jogáveis.
 - **Habitat espelhado agora é avisado**: a Garça pede o campo em cima à direita da água; com o campo em cima à esquerda é a imagem espelhada, que não vale (as cartas giram, não viram). Antes o jogo só não aceitava; agora, com a carta selecionada, aponta "Seu habitat de Garça está espelhado..." e, passando o mouse na casa, mostra o padrão em vermelho. `findHabitatMatches(board, card, { mirror: true })` existe só para esse aviso; a regra não mudou.
+
+## Tabela de pontos, painel da carta e robôs mais espertos
+
+- **Pontuação sempre à vista** (coluna da esquerda, recolhível): cada categoria com a regra e quanto o jogador olhado faz nela (árvore 1·3·7, cordilheira 1·3·7 só tocando outra montanha, campo 5 por grupo, construção 5 com 3 cores, animais pela trilha) e a régua do rio (1 a 8 peças = 0·2·5·8·11·15·19·23, +4 por peça a mais), com o comprimento atual aceso e quanto vale a próxima água. Clicar numa categoria acende as casas dela no tabuleiro.
+- **Painel da carta**: clicar numa carta (do mercado ou ativa) abre, no lugar da pontuação, a quantidade de animais e de restantes, a trilha, a lista de peças do habitat com a quantidade de cada uma (ex.: "2× Água") e todos os giros diferentes do padrão em mini-diorama, com "✓ dá agora" nos que já existem no seu tabuleiro. `findHabitatMatches` ganhou `{ rot }` para isso.
+- **Cartas dos adversários** aparecem em miniatura no cartão de cada jogador, com os animais assentados (🐾).
+- **Robôs**: pegavam 3 cartas difíceis (Coruja, Lobo) e travavam. Agora escolhem pelo esforço do habitat (peças e alturas pedidas), continuam pegando até 4 e dão peso maior a habitat quase pronto. Medido em 12 partidas de 3 robôs: de 4,5 para 10,5 animais e de 4,1 para 6,8 cartas por robô; pontos de 71,5 para 90,8.
+
+CI: o único teste que falhou é da Corrida ("a pista molhada seca sem chuva"), sem relação com o Habitats.

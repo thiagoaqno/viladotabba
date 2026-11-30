@@ -127,6 +127,7 @@
       const a = board[k];
       if (a.occ || seen.has(k)) continue;
       for (let n = 0; n < 6; n++) {
+        if (opts && opts.rot !== undefined && n !== opts.rot) continue;
         const cells = [];
         let ok = true;
         for (const req of card.pattern) {

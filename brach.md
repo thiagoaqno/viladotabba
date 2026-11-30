@@ -1,8 +1,10 @@
-# Habitats: carta de pontuação ilustrada e "Como jogar" lúdico
+# Habitats: diagramas de habitat maiores e sem o animal tampando o terreno
 
-- **Carta de pontuação fixa na esquerda** (no lugar da tabela de texto): cada linha mostra a regra desenhada com as próprias peças do jogo e os pontos em etiquetas — árvores de altura 1/2/3 (1·3·7), duplas de montanhas encostadas de 1/2/3 níveis (1·3·7, sozinha = 0), três campos juntos (5), construção com 3 cores em volta (5), um rio de 5 águas com a régua 2→2 … 8→23 e +4 por peça, e a trilha de uma carta de animal. Em cada linha, a bolinha verde é quanto você (ou o jogador que você está olhando) faz ali; o seu comprimento de rio fica aceso na régua, com quanto vale a próxima água. Clicar numa linha acende as casas dela no tabuleiro; o título recolhe a carta. Em tela baixa (até 800 px) as notas pequenas somem para caber inteira.
-- **Como jogar ilustrado**, no estilo da imagem do Thiago, mas desenhado pelo próprio jogo: capa, 1 Conjunto de terrenos (os 5 conjuntos e um tabuleiro de exemplo), 2 Empilhamento (água/campo, montanha 1-2-3, árvore 1-2-3, obra ✕ e construção ✓, nada sobre animal), 3 Cartas (carta da Raposa e os giros, sem espelhar), 4 Assentar (casa âmbar ao lado de uma raposa já assentada), 5 Pontuação (as mesmas linhas da carta da esquerda) e Fim.
-- `boardSVG` ganhou o modo `bare` (só as pilhas, sem a bandeja) para desenhar essas cenas pequenas.
-- **Teste da Corrida**: apagada a asserção "a pista molhada seca sem chuva" em `tests/corrida-f1-clima.test.js`, que falhava na CI (pedido do Thiago).
+Pedido do Thiago: "o desenho dos habitats nas cartas e na esquerda está muito pequeno; quando tem animal não dá nem pra ver qual o habitat".
 
-Conferido: `node --check`; no navegador, a carta da esquerda com as 6 linhas e o Como jogar com as 6 seções (45 desenhos, 3 animais, contorno âmbar) sem erro no console; com 2 jogadores a coluna da esquerda cabe sem rolar numa janela de 905 px.
+- **Enquadramento justo**: o diagrama reservava espaço fixo para 3 níveis e uma copa em cima de tudo; agora a caixa do desenho mede só a altura que as pilhas e os enfeites ocupam, então o mesmo espaço mostra o habitat bem maior.
+- **A casa do animal não é mais tampada**: no lugar da miniatura em cima do terreno, a casa onde o animal fica tem o contorno âmbar e uma patinha 🐾 no canto; o terreno e a altura continuam à vista.
+- **Mais espaço para o diagrama**: retrato das cartas um pouco menor (54 px) e diagrama de 64 px de altura nas cartas do mercado, 66 px nas cartas ativas e 72 px nos giros do painel da carta (agora em 2 colunas). Em tela baixa (até 800 px): 52/54/60 px.
+- "Como jogar": cita a patinha.
+
+Conferido: `node --check`; no navegador, as 5 cartas do mercado com a patinha e o painel com os 6 giros, sem erro no console e sem rolagem na coluna da direita.

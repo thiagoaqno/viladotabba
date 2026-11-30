@@ -168,7 +168,10 @@
     const r = 11, ys = 0.62, lh = 4.5;
     const cells = card.pattern.map((q, i) => { const [a, b] = rot60(q[0], q[1], rot); return { q, i, x: r * 1.5 * a, y: r * SQ * (b + a / 2) * ys }; }).sort((a, b) => a.y - b.y || a.x - b.x);
     const xs = cells.map(c => c.x), yv = cells.map(c => c.y);
-    const vb = [Math.min(...xs) - r - 2, Math.min(...yv) - r * ys - 3 * lh - 20, Math.max(...xs) - Math.min(...xs) + 2 * r + 4, Math.max(...yv) - Math.min(...yv) + 2 * r * ys + 3 * lh + 26];
+    const decoH = q => { const L = reqLayers(q), last = L[L.length - 1]; return last === 'green' ? 26 * (0.3 + 0.08 * L.length) : q[2] === 'building' ? 8 : last === 'gray' ? 6 : 2; };
+    let y0 = 1e9, y1 = -1e9;
+    for (const c of cells) { const t = c.y - (reqLayers(c.q).length - 1) * lh - r * ys - decoH(c.q) - (c.i === 0 ? 3 : 0); y0 = Math.min(y0, t); y1 = Math.max(y1, c.y + r * ys + lh + 1.5); }
+    const vb = [Math.min(...xs) - r - 1.5, y0 - 1, Math.max(...xs) - Math.min(...xs) + 2 * r + 3, y1 - y0 + 2];
     const label = card.pattern.map((q, i) => (i === 0 ? 'o animal fica em: ' : '') + reqText(q)).join(' · ');
     let s = `<svg class="dia" viewBox="${vb.map(fx).join(' ')}" role="img" aria-label="Habitat: ${esc(label)}"><title>${esc(label)} · vale em qualquer rotação</title>`;
     let anchorTop = null;
@@ -191,7 +194,10 @@
     if (anchorTop) {
       const [x, y] = anchorTop;
       s += `<polygon points="${PP(hexPts(x, y, r * 0.9, ys))}" fill="none" stroke="#E69A3E" stroke-width="2"/>`;
-      s += `<g transform="translate(${fx(x)},${fx(y + 2)}) scale(.42)">${A.miniature(card.id)}</g>`;
+      const px = x + r * 0.62, py = y - r * ys * 0.55;
+      s += `<g aria-hidden="true"><circle cx="${fx(px)}" cy="${fx(py)}" r="4.2" fill="#E69A3E" stroke="#fff" stroke-width="1"/>` +
+        `<ellipse cx="${fx(px)}" cy="${fx(py + 1.1)}" rx="1.6" ry="1.3" fill="#fff"/>` +
+        [[-1.9, -0.9], [-0.65, -2.1], [0.65, -2.1], [1.9, -0.9]].map(([dx, dy]) => `<circle cx="${fx(px + dx)}" cy="${fx(py + dy)}" r=".65" fill="#fff"/>`).join('') + '</g>';
     }
     return s + '</svg>';
   }
@@ -608,7 +614,7 @@
         item('<b>Árvore:</b> copa sozinha, ou sobre 1 ou 2 troncos. Tronco sem copa não é árvore.', [1, 2, 3].map(h => cap(scene([[0, 0, tree(h)]]), h)).join('')) +
         item('<b>Construção:</b> vermelha sobre tronco, rocha ou outra vermelha (2 níveis). A vermelha sozinha é só uma obra e não conta.', cap(scene([[0, 0, ['red']]]), 'obra', no) + cap(scene([[0, 0, ['brown', 'red']]]), '', ok) + cap(scene([[0, 0, ['gray', 'red']]]), '', ok)) +
         item('<b>Nada</b> sobre um animal.', cap(scene([[0, 0, ['yellow'], 'raposa']]), '', no)) +
-      '</section><div class="ht-col"><section class="ht"><h2><i>3</i>Cartas de animais</h2><p>Uma vez por turno, adquira uma carta do mercado (até 4 incompletas). O diagrama mostra o habitat; a casa com borda âmbar é onde o animal fica.</p>' +
+      '</section><div class="ht-col"><section class="ht"><h2><i>3</i>Cartas de animais</h2><p>Uma vez por turno, adquira uma carta do mercado (até 4 incompletas). O diagrama mostra o habitat; a casa com borda âmbar e a patinha 🐾 é onde o animal fica.</p>' +
         '<div class="ht-card"><span class="por">' + A.portrait('raposa') + '</span><div><b>Raposa</b>' + diagram(card) + '</div><span class="pb big">★ ' + card.points[card.points.length - 1] + '</span></div>' +
         '<div class="ht-rots">' + [0, 1, 2].map((n, i) => (i ? '<span>↻</span>' : '') + diagram(card, n)).join('') + '<small>vale girado em qualquer direção · virar (espelhar) não vale</small></div></section>' +
         '<section class="ht"><h2><i>4</i>Assentar</h2><div class="ht-one"><p>Clique na carta ativa: as casas onde o animal pode ficar ganham contorno âmbar. Aponte para ver o padrão e clique para assentar. Pode ser antes, entre ou depois das peças, e o animal fica para sempre.</p>' +

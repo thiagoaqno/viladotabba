@@ -320,3 +320,18 @@ button.srow:hover,.srow.on{border-color:var(--accent);background:#eef5e6}
 .left .player{padding:5px 10px}
 .left .player .av{width:36px;height:36px}
 @media (max-height:800px){.scorecard .srow small{display:none}.scorecard .srow .rio{min-width:110px}}
+
+/* diagramas de habitat maiores (pedido do Thiago: "muito pequenos") */
+.card{grid-template-columns:54px 1fr auto}
+.card .por{width:54px;height:54px}
+.card .dia{height:64px;max-width:100%}
+.right .card{max-height:132px}
+.acard .tp{grid-template-columns:54px 1fr}
+.acard .por{width:54px;height:50px}
+.acard .dia{height:66px;max-width:100%}
+.cp-rots{grid-template-columns:repeat(2,1fr);gap:5px}
+.cp-rots .dia{height:72px}
+.cp-top .por{width:44px;height:42px}
+.ht-card .dia{height:70px}
+.ht-rots svg{width:96px}
+@media (max-height:800px){.card .dia{height:52px}.acard .dia{height:54px}.cp-rots .dia{height:60px}}

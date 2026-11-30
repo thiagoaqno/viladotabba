@@ -10,7 +10,7 @@
     const ex = M.CARTAS.find((c) => c.nv === 1 && c.cor === "a") || M.CARTAS[40];
     const exPat = M.PATRONOS[1];
     const porNivel = [0, 1, 2].map((nv) => M.CARTAS.filter((c) => c.nv === nv).length);
-    const mesa = [2, 1, 0].map((nv) => `<div class="mn-fila"><span class="mn-monte nv${nv}">${U.ROMANO[nv]}</span>${M.CARTAS.filter((c) => c.nv === nv).filter((_, k) => k % 5 === 1).slice(0, 4).map((c) => miniCarta(c.id)).join("")}</div>`).join("");
+    const mesa = [2, 1, 0].map((nv) => `<div class="mn-fila"><span class="mn-monte nv${nv}">${A.verso(nv)}<b>${U.ROMANO[nv]}</b></span>${M.CARTAS.filter((c) => c.nv === nv).filter((_, k) => k % 5 === 1).slice(0, 4).map((c) => miniCarta(c.id)).join("")}</div>`).join("");
     const umaL1 = M.CARTAS.find((c) => c.nv === 0 && c.cor === "g"), umaL2 = M.CARTAS.find((c) => c.nv === 1 && c.cor === "b");
     return `<div class="manual">
   <div class="mn-pag">

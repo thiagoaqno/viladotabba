@@ -4,7 +4,7 @@
 // ui/componentes.js, a arte de ui/arte.js e as animações de ui/animacoes.js.
 (function () {
   const M = window.Mercadores, A = window.MercArte, U = window.MercUI, AN = window.MercAnim, { $, h, store } = Comum;
-  const socket = io("/mercadores"), relogio = Comum.relogio();
+  const socket = io("/mercadores"), relogio = Comum.relogio(), morph = window.MercMorph;
   let S = null, ME = null, urlCode = new URLSearchParams(location.search).get("sala"), jogarSozinho = false;
   // o que estou escolhendo
   let pedras = [], carta = null, pat = null, adv = null, grupo = null, devolve = {}, verHist = false;
@@ -15,7 +15,7 @@
 
   // ---------- avisos ----------
   let tmToast;
-  function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.remove("hidden"); clearTimeout(tmToast); tmToast = setTimeout(() => t.classList.add("hidden"), 3000); }
+  function toast(msg, tipo = "erro") { const t = $("toast"); t.className = "toast " + tipo; t.innerHTML = `<span class="t-ico">${tipo === "erro" ? "!" : "✦"}</span><span class="t-txt">${h(msg)}</span>`; t.classList.remove("hidden"); t.style.animation = "none"; void t.offsetWidth; t.style.animation = ""; clearTimeout(tmToast); tmToast = setTimeout(() => t.classList.add("hidden"), 3000); }
   async function act(type, extra = {}) {
     return new Promise((res) => socket.emit("act", { type, ...extra }, (r) => { if (!r || !r.ok) { toast((r && r.error) || "Não deu certo."); res(false); } else res(true); }));
   }
@@ -31,13 +31,13 @@
 
   function renderTopo() {
     const el = $("topoInfo");
-    if (!S || !S.jogo || S.phase === "lobby") { el.innerHTML = S && S.phase === "lobby" ? `<span class="rodada">Sala ${h(S.code)}</span>` : ""; return; }
+    if (!S || !S.jogo || S.phase === "lobby") { morph(el, S && S.phase === "lobby" ? `<span class="rodada">Sala ${h(S.code)}</span>` : ""); return; }
     const G = S.jogo, lider = Math.max(...Object.values(G.J).map((j) => j.pts));
     const meu = minhaVez(), quem = G.vez;
     const txt = S.phase === "fim" ? "Partida encerrada" : meu && esperando ? "Aguardando…" : meu ? (G.escolha ? "Escolha um patrono" : G.devolver ? "Devolva fichas" : "Seu turno") : `Turno de ${h(nomeDe(quem))}`;
     const ico = meu && !esperando ? ICO_PESSOA : ICO_AMPULHETA;
-    el.innerHTML = `<span class="rodada">Rodada ${G.rodada || 1}</span><span class="turno ${meu && !esperando ? "meu" : esperando ? "espera" : "outro"}">${ico}${txt}</span>
-      <span class="progresso" title="Pontos de quem está na frente"><span>Líder ${lider}/${M.META}</span><span class="trilho"><i style="width:${Math.min(100, (lider / M.META) * 100)}%"></i></span></span>${G.ultimaRodada && S.phase === "jogando" ? `<span class="ultima">Última rodada</span>` : ""}`;
+    morph(el, `<span class="rodada">Rodada ${G.rodada || 1}</span><span class="turno ${meu && !esperando ? "meu" : esperando ? "espera" : "outro"}">${ico}${txt}</span>
+      <span class="progresso" title="Pontos de quem está na frente"><span>Líder ${lider}/${M.META}</span><span class="trilho"><i style="width:${Math.min(100, (lider / M.META) * 100)}%"></i></span></span>${G.ultimaRodada && S.phase === "jogando" ? `<span class="ultima">Última rodada</span>` : ""}`);
   }
 
   // ---------- sala de espera ----------
@@ -78,7 +78,7 @@
     socket.emit("join", { code, name: n, id: saved.id, token: saved.token }, enter);
   };
   $("bAssistir").onclick = () => { const code = $("hCode").value.trim().toUpperCase(); if (code.length !== 5) return ($("hErr").textContent = "Coloque o código da sala."); socket.emit("join", { code, watch: true }, enter); };
-  $("bConvite").onclick = async () => { const link = location.origin + "/mercadores/?sala=" + ME.code; try { await navigator.clipboard.writeText(link); toast("Convite copiado! Manda no grupo."); } catch { prompt("Copie o convite:", link); } };
+  $("bConvite").onclick = async () => { const link = location.origin + "/mercadores/?sala=" + ME.code; try { await navigator.clipboard.writeText(link); toast("Convite copiado! Manda no grupo.", "info"); } catch { prompt("Copie o convite:", link); } };
   $("bPronto").onclick = () => act("pronto");
   socket.on("connect", () => {
     const code = urlCode ? urlCode.toUpperCase() : null, saved = code && store.get("mercadores:" + code);
@@ -86,7 +86,7 @@
     else if (saved && saved.id) socket.emit("join", { code, id: saved.id, token: saved.token }, (r) => { if (!enter(r)) show("inicio"); });
     else show("inicio");
   });
-  socket.on("disconnect", () => toast("Conexão perdida… tentando voltar."));
+  socket.on("disconnect", () => toast("Conexão perdida… tentando voltar.", "info"));
   socket.on("removido", () => { toast("O organizador tirou você da sala."); ME = null; S = null; history.replaceState(null, "", "/mercadores/"); show("inicio"); });
   socket.on("state", (st) => {
     relogio.doEstado(st.now);
@@ -109,28 +109,31 @@
   });
 
   // ---------- desenho da partida ----------
+  // dá para pagar (com as fichas e os descontos de agora), seja a vez de quem for: a carta brilha para você
+  const podePagarId = (id) => { const j = eu(); return !!(j && S.phase === "jogando" && M.pagamento(j, M.CARTAS[id])); };
   const podeComprarId = (id) => { const j = eu(); return !!(j && minhaVez() && !S.jogo.devolver && !S.jogo.escolha && M.pagamento(j, M.CARTAS[id])); };
   function desenhar() {
     if (!S || !S.jogo) return;
     const G = S.jogo, foto = AN.fotografar(), j = eu(), agora = relogio.agora();
     renderTopo();
     // adversários (todos menos eu; quem assiste vê todos)
-    $("advs").innerHTML = S.players.filter((p) => !ME || p.id !== ME.id).map((p) => G.J[p.id] ? U.adversario(p, G.J[p.id], idxDe(p.id), { vez: G.vez === p.id }) : "").join("") || `<p class="muted">Sem adversários.</p>`;
-    $("nobres").innerHTML = G.patronos.map((id) => U.nobre(id, j, { sel: pat === id })).join("") || `<p class="muted" style="align-self:center">Os patronos já foram todos.</p>`;
+    morph($("advs"), S.players.filter((p) => !ME || p.id !== ME.id).map((p) => G.J[p.id] ? U.adversario(p, G.J[p.id], idxDe(p.id), { vez: G.vez === p.id }) : "").join("") || `<p class="muted">Sem adversários.</p>`);
+    morph($("nobres"), G.patronos.map((id) => U.nobre(id, j, { sel: pat === id })).join("") || `<p class="muted" style="align-self:center">Os patronos já foram todos.</p>`);
     let m = "";
     for (const nv of [2, 1, 0]) {
       m += `<div class="fileira">${U.monte(nv, G.montes[nv], { sel: carta && carta.monte === nv }).replace('class="monte', `class="monte ${modo === "reservar" && G.montes[nv] ? "alvo" : ""}`)}`;
-      m += G.mesa[nv].map((id, i) => id == null ? `<div class="vaga"></div>` : U.carta(id, { classe: `${podeComprarId(id) ? "pode" : ""} ${modo === "comprar" && !podeComprarId(id) ? "apagada" : ""} ${modo === "reservar" ? "alvo" : ""} ${carta && carta.de === "mesa" && carta.nv === nv && carta.i === i ? "sel" : ""}`, attrs: `data-nv="${nv}" data-i="${i}"` })).join("") + `</div>`;
+      m += G.mesa[nv].map((id, i) => id == null ? `<div class="vaga"></div>` : U.carta(id, { classe: `${podePagarId(id) ? "pode" : ""} ${modo === "comprar" && !podeComprarId(id) ? "apagada" : ""} ${modo === "reservar" ? "alvo" : ""} ${carta && carta.de === "mesa" && carta.nv === nv && carta.i === i ? "sel" : ""}`, attrs: `data-nv="${nv}" data-i="${i}"` })).join("") + `</div>`;
     }
-    $("mercado").innerHTML = m;
+    morph($("mercado"), m);
     desenharBarra(G);
     // o meu patrimônio (quem só assiste vê o de quem está jogando)
     const meuP = ME && ME.id ? S.players.find((p) => p.id === ME.id) : S.players.find((p) => p.id === G.vez) || S.players[0];
-    $("patrimonio").innerHTML = meuP && G.J[meuP.id] ? U.patrimonio(meuP, G.J[meuP.id], idxDe(meuP.id), { vez: G.vez === meuP.id, podeComprar: podeComprarId, selRes: carta && carta.de === "res" ? carta.i : null }) : "";
+    morph($("patrimonio"), meuP && G.J[meuP.id] ? U.patrimonio(meuP, G.J[meuP.id], idxDe(meuP.id), { vez: G.vez === meuP.id, podeComprar: podePagarId, selRes: carta && carta.de === "res" ? carta.i : null }) : "");
     desenharContexto();
     $("partida").classList.toggle("recolhido", !cfgLocal.painel && !temContexto());
     $("partida").dataset.modo = modo || "";
     AN.animar(foto, G);
+    if (ME && G.devolver === ME.id && S.phase === "jogando") dlgDevolver(); else fecharJanela("devolver");
   }
   setInterval(() => { if (S && S.prazo && S.prazo.ate && S.phase === "jogando") { const s = Math.max(0, Math.ceil((S.prazo.ate - relogio.agora()) / 1000)); const t = document.querySelector(".turno"); if (t && s <= 15) t.dataset.tempo = s, t.title = `${s}s restantes`; } }, 500);
 
@@ -163,10 +166,10 @@
         <button class="acao" data-modo="comprar">${ICO_CARTA}<span>Comprar carta</span>${compraveis ? `<i class="acao-n">${compraveis}</i>` : ""}</button>
         <button class="acao" data-modo="reservar" ${j.res.length < M.MAX_RES ? "" : "disabled"}>${ICO_MARCADOR}<span>Reservar carta</span></button></div>`;
     }
-    $("baRot").innerHTML = esq ? `<span class="ba-esq">${esq}</span>` : "";
-    $("banco").innerHTML = pilhas();
-    $("baResumo").innerHTML = resumo;
-    $("baBotoes").innerHTML = botoes;
+    morph($("baRot"), esq ? `<span class="ba-esq">${esq}</span>` : "");
+    morph($("banco"), pilhas());
+    morph($("baResumo"), resumo);
+    morph($("baBotoes"), botoes);
     $("barra").classList.toggle("ativa", meu);
     $("barra").dataset.modo = modo || (pedras.length ? "fichas" : "");
   }
@@ -180,8 +183,8 @@
   const ICO_FICHAS = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><ellipse cx="9" cy="7" rx="6" ry="2.6"/><path d="M3 7v4c0 1.4 2.7 2.6 6 2.6s6-1.2 6-2.6V7"/><ellipse cx="15" cy="15" rx="6" ry="2.6"/><path d="M9 15v2.4c0 1.4 2.7 2.6 6 2.6s6-1.2 6-2.6V15"/></svg>`;
 
   // ---------- painel de contexto ----------
-  const temContexto = () => !!(pat != null || adv || grupo || verHist || (S.jogo && (S.jogo.devolver === (ME && ME.id) || (S.jogo.escolha && S.jogo.escolha.pid === (ME && ME.id)))));
-  function contexto(titulo, html) { $("ctxTitulo").textContent = titulo; $("ctxCorpo").innerHTML = html; }
+  const temContexto = () => !!(pat != null || adv || grupo || verHist || (S.jogo && S.jogo.escolha && S.jogo.escolha.pid === (ME && ME.id)));
+  function contexto(titulo, html) { $("ctxTitulo").textContent = titulo; morph($("ctxCorpo"), html); }
   const ICONE_LOG = (t) => (/pegou/.test(t) ? "◆" : /comprou/.test(t) ? "▣" : /reservou/.test(t) ? "▤" : /visitou|patrono/.test(t) ? "♛" : /venceu|👑/.test(t) ? "★" : /devolveu/.test(t) ? "↩" : "·");
   const historico = (n) => `<div class="historico">${S.log.slice(-n).reverse().map((l) => `<div><i>${ICONE_LOG(l.text)}</i><span>${h(l.text.replace(/^[^\p{L}\p{N}]+/u, ""))}</span></div>`).join("")}</div>`;
   function desenharContexto() {
@@ -189,12 +192,6 @@
     // 1) obrigatórios: escolher patrono, devolver fichas
     if (meu && G.escolha && G.escolha.pid === ME.id) {
       return contexto("Escolha um patrono", `<div class="botoes">${G.escolha.opcoes.map((id) => `<button class="btn" data-escolhe="${id}" style="justify-content:flex-start;gap:10px;min-height:56px">${A.retrato(id, M.PATRONOS[id].nome, 40)}<span>${h(M.PATRONOS[id].nome)}<br><small class="muted">+${M.PATRONOS[id].pts} pontos</small></span></button>`).join("")}</div>`);
-    }
-    if (meu && G.devolver === ME.id) {
-      const excesso = M.soma(j.f) - M.MAX_FICHAS, dado = M.soma(devolve);
-      return contexto("Devolva fichas", `<div class="msg bad">Você está com ${M.soma(j.f)} fichas. Devolva ${excesso} para ficar com ${M.MAX_FICHAS}.</div>
-        <div class="devolver">${M.TODAS.filter((c) => j.f[c]).map((c) => `<button data-dev="${c}" class="${devolve[c] ? "on" : ""}" aria-label="Devolver ${U.NOMES[c]}">${U.token(c)}<b>${devolve[c] ? "−" + devolve[c] : j.f[c]}</b><span class="muted">${U.NOMES[c]}</span></button>`).join("")}</div>
-        <div class="botoes"><button class="btn ouro" id="bDev" ${dado === excesso ? "" : "disabled"}>Devolver ${dado}/${excesso}</button><button class="btn leve" id="bDevLimpa">Recomeçar</button></div>`);
     }
     // 4) patrono, adversário, coleção, histórico
     if (pat != null) {
@@ -269,9 +266,10 @@
     const G = S.jogo;
     const ficha = t.closest("[data-ficha]"), cm = t.closest("#mercado .carta[data-nv]"), mt = t.closest("[data-monte]"), rs = t.closest("[data-res]"), nb = t.closest("#nobres [data-pat]"), av = t.closest("[data-adv]"), gr = t.closest("[data-grupo]");
     if (t.closest("[data-escolhe]")) return jogar({ tipo: "patrono", id: +t.closest("[data-escolhe]").dataset.escolhe });
-    if (t.closest("[data-dev]")) { const c = t.closest("[data-dev]").dataset.dev, j = eu(), ex = M.soma(j.f) - M.MAX_FICHAS; if (M.soma(devolve) < ex && (devolve[c] || 0) < j.f[c]) devolve[c] = (devolve[c] || 0) + 1; else devolve[c] = 0; return desenharContexto(); }
+    if (t.closest("[data-dev]")) { const c = t.closest("[data-dev]").dataset.dev, j = eu(), ex = M.soma(j.f) - M.MAX_FICHAS; if (M.soma(devolve) < ex && (devolve[c] || 0) < j.f[c]) devolve[c] = (devolve[c] || 0) + 1; else devolve[c] = 0; return dlgDevolver(); }
+    if (t.closest("[data-desdev]")) { const c = t.closest("[data-desdev]").dataset.desdev; devolve[c] = Math.max(0, (devolve[c] || 0) - 1); return dlgDevolver(); }
     if (b && b.id === "bDev") return jogar({ tipo: "devolver", fichas: devolve });
-    if (b && b.id === "bDevLimpa") { devolve = {}; return desenharContexto(); }
+    if (b && b.id === "bDevLimpa") { devolve = {}; return dlgDevolver(); }
     if (ficha) return tocarPedra(ficha.dataset.ficha);
     if (b && b.dataset.modo) { limparSel(); modo = b.dataset.modo; return desenhar(); }
     if (cm) { const ref = { de: "mesa", nv: +cm.dataset.nv, i: +cm.dataset.i }; const m0 = modo; limparSel(); carta = ref; desenhar(); return m0 === "reservar" ? dlgReserva() : dlgCompra(); }
@@ -286,7 +284,7 @@
     if (b && b.id === "bVerResultado") return mostrarResultado();
     if (b && b.hasAttribute("data-limpa")) { limparSel(); fecharJanela("acao"); return desenhar(); }
   });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { if ($("janela").innerHTML) return fecharJanela(); if (S && S.jogo) { limparSel(); desenhar(); } } });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { const jj = $("janela").firstElementChild; if (jj && jj.dataset.fixa) return; if (jj) return fecharJanela(); if (S && S.jogo) { limparSel(); desenhar(); } } });
   $("bRecolher").onclick = () => { if (matchMedia("(max-width:1100px)").matches) return $("ctx").classList.toggle("aberto"); cfgLocal.painel = !cfgLocal.painel; store.set("mercadores:pref2", cfgLocal); if (!cfgLocal.painel) limparSel(); desenhar(); };
   $("bHist").onclick = () => { limparSel(); verHist = true; cfgLocal.painel = true; $("ctx").classList.add("aberto"); desenhar(); };
   $("bRegras").onclick = () => janela("regras", regrasHTML());
@@ -303,9 +301,10 @@
   $("bSair").onclick = () => { if (S && S.phase === "jogando" && !confirm("Sair da partida? Você pode voltar pelo mesmo link.")) return; location.href = "/mercadores/"; };
 
   // ---------- janelas ----------
-  function janela(tipo, html) { $("janela").innerHTML = `<div class="janela" data-janela="${tipo}" role="dialog" aria-modal="true"><div class="caixa"><button class="icone fechar" data-fecha aria-label="Fechar">✕</button>${html}</div></div>`; const f = $("janela").querySelector("button"); f && f.focus(); }
+  function janela(tipo, html, { fixa = false } = {}) { const atual = $("janela").firstElementChild; if (atual && atual.dataset.janela === tipo && fixa) { morph(atual.querySelector(".caixa"), html); return; } // a mesma janela fixa (devolução) só atualiza, sem piscar
+    $("janela").innerHTML = `<div class="janela" data-janela="${tipo}" ${fixa ? 'data-fixa="1"' : ""} role="dialog" aria-modal="true"><div class="caixa">${fixa ? "" : '<button class="icone fechar" data-fecha aria-label="Fechar">✕</button>'}${html}</div></div>`; const f = $("janela").querySelector("button"); f && f.focus(); }
   function fecharJanela(tipo) { const j = $("janela").firstElementChild; if (j && (!tipo || j.dataset.janela === tipo)) $("janela").innerHTML = ""; }
-  $("janela").addEventListener("click", (e) => { if (e.target.closest("[data-fecha]") || e.target.classList.contains("janela")) { const era = $("janela").firstElementChild && $("janela").firstElementChild.dataset.janela; fecharJanela(); if (era === "acao") { carta = null; desenhar(); } } });
+  $("janela").addEventListener("click", (e) => { if (e.target.closest("[data-fecha]") || (e.target.classList.contains("janela") && !e.target.dataset.fixa)) { const era = $("janela").firstElementChild && $("janela").firstElementChild.dataset.janela; fecharJanela(); if (era === "acao") { carta = null; desenhar(); } } });
   const regrasHTML = () => window.MercManual.html();
 
   // ---------- janelas de ação: compra (detalhe da carta) e reserva ----------
@@ -334,12 +333,26 @@
   }
   function dlgReserva() {
     const j = eu(), G = S.jogo, meu = minhaVez(), id = idDaRef(carta), cheio = j && j.res.length >= M.MAX_RES;
-    const arte = id != null ? `<img src="${A.arteDe(M.CARTAS[id]).src}" alt="">` : `<span class="monte nv${carta.monte}"><b>${U.ROMANO[carta.monte]}</b></span>`;
+    const arte = id != null ? `<img src="${A.arteDe(M.CARTAS[id]).src}" alt="">` : `<span class="monte nv${carta.monte}">${A.verso(carta.monte)}</span>`;
     janela("acao", `<div class="dlg"><div class="dlg-arte ${id == null ? "costas" : ""}">${arte}</div><div class="dlg-info"><span class="dlg-sup">${id == null ? "Topo do monte " + U.ROMANO[carta.monte] : "Nível " + U.ROMANO[M.CARTAS[id].nv]}</span><h2>Reservar carta?</h2>
       <p class="muted">${cheio ? "Você já tem 3 cartas reservadas." : "A carta vai para as suas reservas."}</p>${G.banco.o && !cheio ? `<div class="dl"><span>Você ganha</span><span class="dcs"><span class="dc">${A.gema("o", 20)}<b>+1</b></span></span></div>` : ""}</div></div>
       <div class="dlg-botoes">${meu ? `<button class="btn" data-fecha>Cancelar</button><button class="btn ouro" id="bReserva" ${cheio ? "disabled" : ""}>Reservar</button>` : `<button class="btn" data-fecha>Fechar</button>`}</div>`);
   }
   document.addEventListener("click", (e) => { if (e.target.closest("#bReservaDlg")) { dlgReserva(); } });
+
+  // ---------- devolução obrigatória: passou de 10 no fim da jogada, escolhe o que volta ao banco ----------
+  // O limite vale no fim do turno: dá para pegar 3 tendo 8 e devolver qualquer ficha (até uma das novas ou o ouro).
+  // O próximo jogador só começa depois daqui (o servidor segura a vez).
+  function dlgDevolver() {
+    const j = eu(); if (!j) return;
+    const total = M.soma(j.f), excesso = total - M.MAX_FICHAS, dado = M.soma(devolve), depois = total - dado;
+    const itens = M.TODAS.filter((c) => j.f[c]).map((c) => `<div class="dv-item ${devolve[c] ? "on" : ""}"><button data-dev="${c}" aria-label="Devolver uma de ${U.NOMES[c]}">${U.token(c)}<b>${j.f[c] - (devolve[c] || 0)}</b></button>${devolve[c] ? `<button class="dv-menos" data-desdev="${c}" aria-label="Ficar com uma de ${U.NOMES[c]}">−${devolve[c]}</button>` : ""}</div>`).join("");
+    janela("devolver", `<div class="dv"><span class="dlg-sup">Limite de fichas excedido</span><h2>Selecione ${excesso === 1 ? "uma ficha" : excesso + " fichas"} para devolver ao banco</h2>
+      <div class="dv-total ${depois > M.MAX_FICHAS ? "acima" : "ok"}"><b>${depois}</b>/${M.MAX_FICHAS}</div>
+      <div class="dv-falta">Devolver: <b>${Math.max(0, excesso - dado)}</b> ficha${excesso - dado === 1 ? "" : "s"}</div>
+      <div class="dv-lista">${itens}</div>
+      <div class="dlg-botoes"><button class="btn leve" id="bDevLimpa" ${dado ? "" : "disabled"}>Recomeçar</button><button class="btn ouro" id="bDev" ${dado === excesso ? "" : "disabled"}>Confirmar devolução</button></div></div>`, { fixa: true });
+  }
 
   // ---------- avisos no meio da tela ----------
   function avisoCentro(html, ms = 1400) {

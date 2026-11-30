@@ -22,16 +22,16 @@ module.exports = function attachMercadores(io) {
   });
   const nome = (room, id) => (room.players[id] ? room.players[id].name : "?");
   function log(room, text) { room.log.push({ t: Date.now(), text }); if (room.log.length > 60) room.log.splice(0, room.log.length - 60); }
-  const quemJoga = (E) => (E.devolver || E.ordem[E.vez]);
+  const quemJoga = (E) => ((E.escolha && E.escolha.pid) || E.devolver || E.ordem[E.vez]);
 
   function publicState(room, pid) {
     const E = room.E;
     return {
       code: room.code, host: room.host, phase: room.phase, config: room.config,
-      players: room.order.map((id) => { const p = room.players[id]; return { id, name: p.name, avatar: p.avatar, bot: !!p.bot, online: !!p.bot || p.sockets.size > 0 }; }),
+      players: room.order.map((id) => { const p = room.players[id]; return { id, name: p.name, avatar: p.avatar, bot: !!p.bot, online: !!p.bot || p.sockets.size > 0, pronto: !!p.bot || !!p.pronto }; }),
       jogo: E ? {
         banco: E.banco, mesa: E.mesa, montes: E.montes.map((m) => m.length), patronos: E.patronos,
-        vez: room.phase === "jogando" ? quemJoga(E) : null, devolver: E.devolver, ultimaRodada: E.ultimaRodada, fim: E.fim,
+        vez: room.phase === "jogando" ? quemJoga(E) : null, devolver: E.devolver, escolha: E.escolha, rodada: E.rodada, ultimaRodada: E.ultimaRodada, fim: E.fim,
         J: Object.fromEntries(Object.entries(E.J).map(([id, j]) => [id, {
           f: j.f, cartas: j.cartas, pat: j.pat, pts: R.pontos(j),
           res: j.res.map((r) => (r.oculta && id !== pid && room.phase === "jogando" ? { nv: R.CARTAS[r.id].nv, oculta: true } : { id: r.id, oculta: r.oculta })),
@@ -74,7 +74,7 @@ module.exports = function attachMercadores(io) {
   function armarVez(room) {
     const E = room.E;
     if (room.phase !== "jogando" || !E) { clearTimeout(room.turnTimer); room.prazo = null; return; }
-    const quem = quemJoga(E), chave = `${room.log.length}|${quem}|${E.devolver ? 1 : 0}`;
+    const quem = quemJoga(E), chave = `${room.log.length}|${quem}|${E.devolver ? 1 : 0}|${E.escolha ? 1 : 0}`;
     if (room.prazo && room.prazo.chave === chave) return;
     clearTimeout(room.turnTimer);
     const p = room.players[quem], ms = p.bot ? ROBO_MS[0] + Math.random() * (ROBO_MS[1] - ROBO_MS[0]) : room.config.tempo * 1000;
@@ -154,8 +154,9 @@ module.exports = function attachMercadores(io) {
           clearTimeout(room.turnTimer);
           for (const id of room.order.filter((x) => room.players[x].bot)) delete room.players[id];
           room.order = room.order.filter((id) => room.players[id]);
-          room.phase = "lobby"; room.E = null; room.prazo = null; return;
+          room.phase = "lobby"; room.E = null; room.prazo = null; for (const id of room.order) room.players[id].pronto = false; return;
         }
+        if (type === "pronto") { if (!me || room.phase !== "lobby") return "Agora não."; me.pronto = !me.pronto; return; }
         if (type === "jogada") {
           if (!me || room.phase !== "jogando") return "Agora não.";
           return fazer(room, me.id, data.acao || {});

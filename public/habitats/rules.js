@@ -119,7 +119,9 @@
   // ---------- Habitats ----------
   function rotate(q, r, n) { for (let i = 0; i < n; i++) [q, r] = [-r, q + r]; return [q, r]; } // 60° por passo, sem espelhamento
   function reqOk(cell, req) { const c = classify(cell.stack); return !!c && c.t === req[2] && (!req[3] || c.h === req[3]); }
-  function findHabitatMatches(board, card) {
+  // opts.mirror: procura a imagem espelhada (não vale no jogo base; a interface usa só para avisar).
+  function findHabitatMatches(board, card, opts) {
+    const mir = !!(opts && opts.mirror);
     const out = [], seen = new Set();
     for (const k in board) {
       const a = board[k];
@@ -128,7 +130,7 @@
         const cells = [];
         let ok = true;
         for (const req of card.pattern) {
-          const [dq, dr] = rotate(req[0], req[1], n);
+          const [dq, dr] = mir ? rotate(req[0], -req[0] - req[1], n) : rotate(req[0], req[1], n);
           const c = board[key(a.q + dq, a.r + dr)];
           if (!c || !reqOk(c, req)) { ok = false; break; }
           cells.push(key(c.q, c.r));

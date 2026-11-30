@@ -103,10 +103,7 @@
   function boardSVG(p, o) {
     o = o || {};
     const cells = Object.values(p.board).sort((a, b) => pos(a.q, a.r)[1] - pos(b.q, b.r)[1] || a.q - b.q);
-    const inMask = new Set(cells.map(c => H.key(c.q, c.r)));
-    const ring = new Map();
-    for (const c of cells) for (const [dq, dr] of H.DIRS) { const k = H.key(c.q + dq, c.r + dr); if (!inMask.has(k)) ring.set(k, [c.q + dq, c.r + dr]); }
-    const plate = [...cells.map(c => [c.q, c.r, true]), ...[...ring.values()].map(([q, r]) => [q, r, false])].sort((a, b) => pos(a[0], a[1])[1] - pos(b[0], b[1])[1]);
+    const plate = cells.map(c => [c.q, c.r, true]);
     let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
     for (const [q, r] of plate) { const [x, y] = pos(q, r); minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); }
     const vb = [minX - R * 1.1, minY - R * 0.9 - 3 * LH - 30, maxX - minX + R * 2.2, maxY - minY + R * 1.9 + 3 * LH + 34];
@@ -134,7 +131,7 @@
       s += '</g>';
       // contornos (no máximo um tipo por célula)
       let cls = null;
-      if (st.patCells?.has(k)) cls = 'pat';
+      if (st.patCells?.has(k)) cls = st.mirror?.has(ui.hover) && !st.anchors?.has(ui.hover) ? 'bad' : 'pat';
       if (st.anchors?.has(k)) cls = ui.hover === k ? 'anchor-hov' : 'anchor';
       else if (st.valid) cls = ui.hover === k ? (st.valid.has(k) ? 'hov-ok' : 'bad') : (st.valid.has(k) ? 'valid' : null);
       if (st.cat?.has(k)) cls = 'cat';
@@ -217,6 +214,8 @@
     if (habitatCard) {
       const ms = matchesFor(habitatCard);
       st.anchors = new Map(ms.map(m => [m.target, m]));
+      st.mirror = new Map(H.findHabitatMatches(p.board, H.getCard(habitatCard), { mirror: true }).filter(m => !st.anchors.has(m.target)).map(m => [m.target, m]));
+      if (ui.hover && st.mirror.has(ui.hover) && !st.patCells) st.patCells = new Set(st.mirror.get(ui.hover).cells);
       if (ui.hover && st.anchors.has(ui.hover)) st.patCells = new Set(st.anchors.get(ui.hover).cells);
       if (ui.selActive) st.ghostAnimal = ui.selActive;
     } else if (ui.selToken !== null && S.turn.remaining[ui.selToken]) {
@@ -235,6 +234,7 @@
         const card = H.getCard(ui.selActive), oc = me().active.find(a => a.cardId === ui.selActive);
         return `Assentar ${card.name} aqui · +${card.points[oc.placed + 1] - card.points[oc.placed]} pts`;
       }
+      if (st.mirror && st.mirror.has(ui.hover)) return { err: 'Aqui o habitat está espelhado: a carta pode girar, mas não pode ser virada' };
       return st.anchors.has(ui.hover) ? 'Habitat disponível para esta carta' : '';
     }
     if (st.valid) {
@@ -356,7 +356,8 @@
     const ht = inter || ui.hover ? hoverText(st) : '';
     const hcard = inter && (ui.selActive || (ui.inspect !== null ? S.animalMarket[ui.inspect] : null));
     const none = hcard && st.anchors && !st.anchors.size ? H.getCard(hcard) : null;
-    const msg = ui.msg ? { err: ui.msg } : ht || (none ? `Ainda não há habitat de ${none.name}: o animal fica em ${reqText(none.pattern[0]).toLowerCase()}, com ${none.pattern.slice(1).map(q => reqText(q).toLowerCase()).join(' e ')} ao lado` : '');
+    const mirrorOnly = none && st.mirror && st.mirror.size;
+    const msg = ui.msg ? { err: ui.msg } : ht || (mirrorOnly ? `Seu habitat de ${none.name} está espelhado: a carta pode girar, mas não pode ser virada` : none ? `Ainda não há habitat de ${none.name}: o animal fica em ${reqText(none.pattern[0]).toLowerCase()}, com ${none.pattern.slice(1).map(q => reqText(q).toLowerCase()).join(' e ')} ao lado` : '');
     const chip = vp !== me() ? `<div class="viewchip">Paisagem de <b>${esc(vp.name)}</b> (somente leitura)<button data-view="${S.currentPlayerIndex}">Voltar</button></div>` : '';
     el.innerHTML = chip + boardSVG(vp, { interactive: inter, state: st }) +
       `<div class="status${msg && msg.err ? ' err' : ''}">${esc(msg && msg.err ? msg.err : msg || (inter ? turnStep() : ''))}</div>`;
@@ -532,7 +533,7 @@
       <h3>1 · Conjunto de terrenos</h3><p>No seu turno, pegue <b>um</b> dos cinco conjuntos de três peças e coloque as três no seu tabuleiro, na ordem que quiser. O conjunto é reposto só no fim do turno.</p>
       <h3>2 · Empilhamento</h3><ul><li><b>Água</b> e <b>campo</b>: sempre 1 nível, nada por cima.</li><li><b>Montanha</b>: rocha sobre rocha, até 3 níveis.</li>
       <li><b>Árvore</b>: copa sozinha (1), ou sobre 1–2 troncos (2–3). Tronco sem copa não é árvore.</li><li><b>Construção</b>: vermelha sobre tronco, rocha ou outra vermelha (2 níveis). Vermelha solta (desenhada como obra, com o telhado tracejado) não conta: ponha outra vermelha em cima.</li><li>Nada sobre um animal.</li></ul>
-      <h3>3 · Cartas de animais</h3><p>Uma vez por turno, adquira uma carta do mercado (máx. 4 incompletas). O diagrama mostra o habitat; a célula com borda âmbar é onde o animal fica. Os padrões valem em qualquer rotação (sem espelhar).</p>
+      <h3>3 · Cartas de animais</h3><p>Uma vez por turno, adquira uma carta do mercado (máx. 4 incompletas). O diagrama mostra o habitat; a célula com borda âmbar é onde o animal fica. Os padrões valem em qualquer rotação, mas a carta não pode ser virada: a imagem espelhada não vale (o jogo avisa quando for o caso).</p>
       <h3>4 · Assentar</h3><p>Clique na carta ativa: as âncoras válidas ficam com contorno âmbar. Aponte para ver o padrão e clique para assentar. Pode fazer isso antes, entre ou depois das peças. Animais assentados ficam para sempre.</p>
       <h3>5 · Pontuação</h3><ul><li>Árvore 1/3/7 por altura 1/2/3.</li><li>Montanha 1/3/7, só se tocar outra montanha.</li><li>Campo: 5 por grupo conectado de 2+.</li><li>Construção: 5 se os vizinhos mostram 3+ cores diferentes.</li>
       <li>Água: maior rio (caminho mais longo, sem contar ramos) — 2,5,8,11,15 para 2–6 peças, +4 por peça extra.</li><li>Animais: o valor alcançado na trilha da carta.</li></ul>

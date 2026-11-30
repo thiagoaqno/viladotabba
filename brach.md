@@ -17,3 +17,8 @@ O motor estava certo: as 6 rotações valem (conferido com a construção em cad
 - **Vermelho solto vira "obra"**: base de tijolos com o telhado só tracejado; a dica da célula diz "ainda não é construção: falta outra vermelha por cima". A casinha inteira só aparece na construção de 2 níveis.
 - **Diagrama das cartas em mini-diorama 2.5D**: cada casa mostra as camadas pedidas (a montanha de 2 tem 2 rochas, a árvore de 3 tem 2 troncos e a copa, a construção tem a base listrada "qualquer base" e a casinha), e a casa onde o animal fica tem a miniatura dele em cima com contorno âmbar.
 - **Aviso quando a carta escolhida ainda não tem habitat**: "Ainda não há habitat de Pato: o animal fica em água, com construção completa: 2 níveis (...) ao lado".
+
+## Sem borda falsa e aviso de habitat espelhado (pedido do Thiago: "não consigo pôr a Garça naquela água")
+
+- **Tirei os hexágonos decorativos da borda**: confundiam com casas de verdade. O tabuleiro desenha só as 23 casas jogáveis.
+- **Habitat espelhado agora é avisado**: a Garça pede o campo em cima à direita da água; com o campo em cima à esquerda é a imagem espelhada, que não vale (as cartas giram, não viram). Antes o jogo só não aceitava; agora, com a carta selecionada, aponta "Seu habitat de Garça está espelhado..." e, passando o mouse na casa, mostra o padrão em vermelho. `findHabitatMatches(board, card, { mirror: true })` existe só para esse aviso; a regra não mudou.

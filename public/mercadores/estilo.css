@@ -741,3 +741,13 @@ body.sem-animacao *,body.sem-animacao *::before,body.sem-animacao *::after{anima
   .av-pilha{height:28px}.av-carta{flex-direction:row;gap:3px}.av-carta .gema-svg{width:10px;height:10px}
   .av-ficha .token{width:20px;height:20px}.av-ficha .token .gema-svg{width:10px;height:10px}.av-ficha b{font-size:10.5px}
   .av-res{width:18px;height:25px}.av-pat .retrato{width:18px}}
+
+/* ================= carta que dá para comprar: brilha (no lugar do contorno verde) ================= */
+/* um halo dourado que respira e um reflexo de luz que atravessa a carta de tempos em tempos; vale também fora da sua vez */
+.carta.pode{outline-color:transparent;box-shadow:0 0 0 1px #f3dc9c,0 0 14px 2px #e8c46a88,var(--sh2);animation:brilhaHalo 2.4s ease-in-out infinite}
+.carta.pode::after{content:"";position:absolute;inset:0;right:auto;top:0;width:100%;height:100%;border-radius:inherit;background:linear-gradient(115deg,transparent 30%,#fff6d455 45%,#ffffffaa 50%,#fff6d455 55%,transparent 70%);background-size:260% 100%;background-repeat:no-repeat;background-position:150% 0;mix-blend-mode:screen;pointer-events:none;box-shadow:none;animation:brilhaReflexo 3.2s ease-in-out infinite;z-index:2}
+@keyframes brilhaHalo{0%,100%{box-shadow:0 0 0 1px #f3dc9c,0 0 10px 1px #e8c46a66,var(--sh2)}50%{box-shadow:0 0 0 1.5px #fff1c4,0 0 22px 5px #e8c46aaa,var(--sh2)}}
+@keyframes brilhaReflexo{0%,55%{background-position:150% 0}85%,100%{background-position:-60% 0}}
+.carta.pode.sel{box-shadow:0 0 0 2px var(--gold),0 0 24px 6px #e8c46aaa,var(--sh3)}
+.carta.pode.apagada{animation:none}
+@media (prefers-reduced-motion:reduce){.carta.pode{box-shadow:0 0 0 1.5px #f3dc9c,0 0 16px 3px #e8c46a99,var(--sh2)}.carta.pode::after{display:none}}

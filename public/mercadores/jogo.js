@@ -109,6 +109,8 @@
   });
 
   // ---------- desenho da partida ----------
+  // dá para pagar (com as fichas e os descontos de agora), seja a vez de quem for: a carta brilha para você
+  const podePagarId = (id) => { const j = eu(); return !!(j && S.phase === "jogando" && M.pagamento(j, M.CARTAS[id])); };
   const podeComprarId = (id) => { const j = eu(); return !!(j && minhaVez() && !S.jogo.devolver && !S.jogo.escolha && M.pagamento(j, M.CARTAS[id])); };
   function desenhar() {
     if (!S || !S.jogo) return;
@@ -120,13 +122,13 @@
     let m = "";
     for (const nv of [2, 1, 0]) {
       m += `<div class="fileira">${U.monte(nv, G.montes[nv], { sel: carta && carta.monte === nv }).replace('class="monte', `class="monte ${modo === "reservar" && G.montes[nv] ? "alvo" : ""}`)}`;
-      m += G.mesa[nv].map((id, i) => id == null ? `<div class="vaga"></div>` : U.carta(id, { classe: `${podeComprarId(id) ? "pode" : ""} ${modo === "comprar" && !podeComprarId(id) ? "apagada" : ""} ${modo === "reservar" ? "alvo" : ""} ${carta && carta.de === "mesa" && carta.nv === nv && carta.i === i ? "sel" : ""}`, attrs: `data-nv="${nv}" data-i="${i}"` })).join("") + `</div>`;
+      m += G.mesa[nv].map((id, i) => id == null ? `<div class="vaga"></div>` : U.carta(id, { classe: `${podePagarId(id) ? "pode" : ""} ${modo === "comprar" && !podeComprarId(id) ? "apagada" : ""} ${modo === "reservar" ? "alvo" : ""} ${carta && carta.de === "mesa" && carta.nv === nv && carta.i === i ? "sel" : ""}`, attrs: `data-nv="${nv}" data-i="${i}"` })).join("") + `</div>`;
     }
     $("mercado").innerHTML = m;
     desenharBarra(G);
     // o meu patrimônio (quem só assiste vê o de quem está jogando)
     const meuP = ME && ME.id ? S.players.find((p) => p.id === ME.id) : S.players.find((p) => p.id === G.vez) || S.players[0];
-    $("patrimonio").innerHTML = meuP && G.J[meuP.id] ? U.patrimonio(meuP, G.J[meuP.id], idxDe(meuP.id), { vez: G.vez === meuP.id, podeComprar: podeComprarId, selRes: carta && carta.de === "res" ? carta.i : null }) : "";
+    $("patrimonio").innerHTML = meuP && G.J[meuP.id] ? U.patrimonio(meuP, G.J[meuP.id], idxDe(meuP.id), { vez: G.vez === meuP.id, podeComprar: podePagarId, selRes: carta && carta.de === "res" ? carta.i : null }) : "";
     desenharContexto();
     $("partida").classList.toggle("recolhido", !cfgLocal.painel && !temContexto());
     $("partida").dataset.modo = modo || "";

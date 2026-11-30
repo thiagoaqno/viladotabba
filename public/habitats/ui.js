@@ -268,6 +268,25 @@
       '<div class="cp-h">Todos os giros (' + rots.length + ') · virar não vale</div>' +
       '<div class="cp-rots">' + rots.map(r => '<figure class="' + (r.ok ? 'ok' : '') + '">' + diagram(card, r.n) + '<figcaption>' + (r.n * 60) + '°' + (r.ok ? ' · ✓ dá agora' : '') + '</figcaption></figure>').join('') + '</div></div>';
   }
+  // ---------- Carta de animal ilustrada ----------
+  // Padrão das cartas: cena cheia, nome com patinha no alto, trilha azul de cubos à direita (maior valor em cima)
+  // e o diagrama do habitat embaixo. Cada animal assentado tira o cubo de baixo e revela o valor; vale o maior revelado.
+  const PAW = '<svg class="paw" viewBox="-6 -6 12 12" aria-hidden="true"><ellipse cx="0" cy="1.6" rx="2.6" ry="2.1"/><circle cx="-3.3" cy="-1.2" r="1.15"/><circle cx="-1.2" cy="-3.3" r="1.15"/><circle cx="1.2" cy="-3.3" r="1.15"/><circle cx="3.3" cy="-1.2" r="1.15"/></svg>';
+  const CUBE = '<svg class="cube" viewBox="-7 -7 14 14" aria-hidden="true"><polygon points="0,-6 6,-3 0,0 -6,-3" fill="#3f7fa3"/><polygon points="-6,-3 0,0 0,6.5 -6,3.5" fill="#1d4d68"/><polygon points="6,-3 0,0 0,6.5 6,3.5" fill="#28607f"/></svg>';
+  function animalCardHTML(c, placed, o) {
+    o = o || {};
+    const n = H.markersOf(c), tag = o.tag || 'div';
+    let trk = '';
+    for (let i = n; i >= 1; i--) {
+      const done = i <= placed;
+      trk += `<span class="cb${done ? ' done' : ''}${i === placed ? ' cur' : ''}" title="${i}º animal: ${c.points[i]} pts${done ? ' (assentado)' : ''}">${done ? PAW : CUBE}<b>${c.points[i]}</b></span>`;
+    }
+    const rest = n - placed;
+    return `<${tag} class="hcard ${o.cls || ''}" ${o.attrs || ''}>${A.cardArt(c.id)}` +
+      `<span class="tag">${PAW}<span>${esc(c.name)}</span></span>` +
+      `<span class="trilha n${n}" aria-label="Trilha de ${n} animais: ${c.points.slice(1).join(', ')} pontos; ${rest} ${rest === 1 ? 'restante' : 'restantes'}">${trk}</span>` +
+      `<span class="hab">${diagram(c)}</span>${o.extra || ''}</${tag}>`;
+  }
   function slotsHTML(card, placed) {
     let s = '<div class="slots">';
     for (let i = 1; i < card.points.length; i++) {
@@ -386,21 +405,17 @@
       if (!id) return `<div class="card" style="opacity:.4;place-items:center;display:grid">—</div>`;
       const c = H.getCard(id), sel = ui.inspect === i, can = matchesFor(id).length > 0;
       const why = t.drafted ? 'Você já adquiriu uma carta neste turno' : p.active.length >= 4 ? '4/4 objetivos ativos' : '';
-      return `<div class="card${sel ? ' sel' : ''}" role="button" tabindex="0" data-inspect="${i}" title="${esc(c.name)} · ${H.markersOf(c)} animais · ${c.points.slice(1).join(' / ')} pts">
-        ${can ? '<span class="can-dot" title="Já existe habitat no seu tabuleiro"></span>' : ''}
-        <span class="por">${A.portrait(id)}</span>
-        <span><div class="nm">${esc(c.name)}</div>${sel ? slotsHTML(c, 0) : diagram(c)}</span>
-        <span class="val"><span class="star">★</span>${c.points[c.points.length - 1]}<small>máx</small></span>
-        ${sel ? `<button class="acq" data-draft="${i}" ${why || S.phase === 'finished' || watch ? 'disabled' : ''} title="${why || 'Levar para seus objetivos'}">Adquirir</button>` : ''}</div>`;
+      return animalCardHTML(c, 0, { cls: 'card' + (sel ? ' sel' : ''), attrs: `role="button" tabindex="0" data-inspect="${i}" title="${esc(c.name)} · ${H.markersOf(c)} animais · ${c.points.slice(1).join(' / ')} pts"`,
+        extra: (can ? '<span class="can-dot" title="Já existe habitat no seu tabuleiro"></span>' : '') +
+          (sel ? `<button class="acq" data-draft="${i}" ${why || S.phase === 'finished' || watch ? 'disabled' : ''} title="${why || 'Levar para seus objetivos'}">Adquirir</button>` : '') });
     }).join('');
 
     const activeHTML = [0, 1, 2, 3].map(i => {
       const oc = p.active[i];
       if (!oc) return `<div class="acard empty" title="Vaga livre: adquira uma carta no mercado">+</div>`;
       const c = H.getCard(oc.cardId), rest = H.markersOf(c) - oc.placed, can = matchesFor(oc.cardId).length > 0;
-      return `<button class="acard${ui.selActive === oc.cardId ? ' sel' : ''}${can ? ' can' : ''}" data-active="${oc.cardId}" title="${can ? 'Há habitat disponível — clique para ver' : 'Ver habitats'} · agora ${c.points[oc.placed]} pts">
-        <span class="tp"><span class="por">${A.portrait(c.id)}</span><span><div class="nm">${esc(c.name)}</div>${diagram(c)}</span></span>
-        ${slotsHTML(c, oc.placed)}<span class="rest"><b>${rest}</b> ${rest === 1 ? 'restante' : 'restantes'}</span></button>`;
+      return animalCardHTML(c, oc.placed, { tag: 'button', cls: 'acard' + (ui.selActive === oc.cardId ? ' sel' : '') + (can ? ' can' : ''),
+        attrs: `data-active="${oc.cardId}" title="${can ? 'Há habitat disponível — clique para ver' : 'Ver habitats'} · agora ${c.points[oc.placed]} pts · ${rest} ${rest === 1 ? 'restante' : 'restantes'}"` });
     }).join('');
     const doneHTML = p.completed.length ? `<button class="done-chip${ui.doneNew ? ' new' : ''}" data-overlay="done" title="Cartas concluídas"><span class="row">${p.completed.map(oc => `<span>${A.portrait(oc.cardId)}</span>`).join('')}</span>${p.completed.length} concluída${p.completed.length > 1 ? 's' : ''}</button>` : '';
 
@@ -471,7 +486,7 @@
     render();
   }
   function settle(k) {
-    const id = ui.selActive, src = document.querySelector(`.acard[data-active="${id}"] .slot1:not(.done) svg`);
+    const id = ui.selActive, src = document.querySelector(`.acard[data-active="${id}"] .art-ani svg`);
     const from = src && src.getBoundingClientRect();
     const r = act({ type: 'SETTLE_ANIMAL', cardId: id, cell: k });
     if (!r) return;
@@ -615,7 +630,7 @@
         item('<b>Construção:</b> vermelha sobre tronco, rocha ou outra vermelha (2 níveis). A vermelha sozinha é só uma obra e não conta.', cap(scene([[0, 0, ['red']]]), 'obra', no) + cap(scene([[0, 0, ['brown', 'red']]]), '', ok) + cap(scene([[0, 0, ['gray', 'red']]]), '', ok)) +
         item('<b>Nada</b> sobre um animal.', cap(scene([[0, 0, ['yellow'], 'raposa']]), '', no)) +
       '</section><div class="ht-col"><section class="ht"><h2><i>3</i>Cartas de animais</h2><p>Uma vez por turno, adquira uma carta do mercado (até 4 incompletas). O diagrama mostra o habitat; a casa com borda âmbar e a patinha 🐾 é onde o animal fica.</p>' +
-        '<div class="ht-card"><span class="por">' + A.portrait('raposa') + '</span><div><b>Raposa</b>' + diagram(card) + '</div><span class="pb big">★ ' + card.points[card.points.length - 1] + '</span></div>' +
+        '<div class="ht-card">' + animalCardHTML(card, 1) + '<p>A trilha azul tem um cubo por animal. Cada animal assentado tira o cubo de baixo e revela o valor; vale o maior número revelado (aqui, ' + card.points[1] + ' pontos).</p></div>' +
         '<div class="ht-rots">' + [0, 1, 2].map((n, i) => (i ? '<span>↻</span>' : '') + diagram(card, n)).join('') + '<small>vale girado em qualquer direção · virar (espelhar) não vale</small></div></section>' +
         '<section class="ht"><h2><i>4</i>Assentar</h2><div class="ht-one"><p>Clique na carta ativa: as casas onde o animal pode ficar ganham contorno âmbar. Aponte para ver o padrão e clique para assentar. Pode ser antes, entre ou depois das peças, e o animal fica para sempre.</p>' +
         '<div class="ht-board sm">' + scene([[0, 0, ['yellow'], 'raposa'], [1, 0, tree(2)], [1, 1, ['yellow']], [2, 0, tree(2)], [0, 1, ['blue']], [-1, 1, ['blue']]], { anchors: new Map([['1,1', {}]]) }) + '</div></div></section></div></div>' +
@@ -639,7 +654,7 @@
       <div class="setting"><span>Escala da interface</span><select data-set="scale" onchange="this.click()">${[0.85, 1, 1.15].map(v => `<option value="${v}" ${prefs.scale === v ? 'selected' : ''}>${Math.round(v * 100)}%</option>`).join('')}</select></div>
       ${S && ui.screen === 'game' ? `<div class="row"><button class="btn ghost" data-overlay="log">Histórico</button><button class="btn ghost" data-cmd="menu">Sair para o menu (partida salva)</button></div>` : ''}`;
     if (ui.overlay === 'log') return X + `<h1>Histórico</h1><ol class="loglist" reversed>${S.eventLog.slice().reverse().map(e => `<li>R${e.round} · ${esc(e.text)}</li>`).join('')}</ol>`;
-    if (ui.overlay === 'done') return X + `<h1>Cartas concluídas</h1>${me().completed.map(oc => { const c = H.getCard(oc.cardId); return `<div class="acard" style="max-width:none;margin:8px 0"><span class="tp"><span class="por">${A.portrait(c.id)}</span><span><div class="nm">${esc(c.name)} · ${c.points[oc.placed]} pts</div>${diagram(c)}</span></span>${slotsHTML(c, oc.placed)}</div>`; }).join('')}`;
+    if (ui.overlay === 'done') return X + `<h1>Cartas concluídas</h1><div class="done-grid">${me().completed.map(oc => animalCardHTML(H.getCard(oc.cardId), oc.placed, { cls: 'big' })).join('')}</div>`;
     if (ui.overlay === 'results') {
       const rows = H.results(S), winners = rows.filter(r => r.winner);
       const reason = S.endTrigger ? (S.endTrigger.reason === 'bag' ? 'a bolsa não conseguiu repor um conjunto' : `${esc(S.endTrigger.by)} ficou com 2 ou menos espaços vazios`) : '';

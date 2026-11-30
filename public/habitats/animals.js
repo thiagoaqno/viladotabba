@@ -160,5 +160,57 @@
   }
   function silhouette(id, faded) { return `<svg viewBox="${VB}" aria-hidden="true" class="${faded ? 'faded' : ''}">${miniature(id)}</svg>`; }
 
-  root.Animals = { SPECIES, miniature, portrait, silhouette, VB };
+  // ---------- Arte da carta (padrão das cartas ilustradas: cena cheia, animal grande) ----------
+  // Cenários low poly por ambiente; viewBox 0 0 120 90, recortado (slice) para caber em qualquer formato de carta.
+  const pine = (x, y, h, c, d) => P([[x, y - h], [x - h * 0.32, y], [x + h * 0.32, y]], c) + P([[x, y - h], [x + h * 0.32, y], [x + h * 0.05, y]], d);
+  const bush = (x, y, r, c) => P([[x - r, y], [x - r * 0.7, y - r * 0.8], [x, y - r * 1.1], [x + r * 0.7, y - r * 0.8], [x + r, y]], c);
+  const leafy = (x, y, h, c, d) => P([[x - 1.2, y], [x - 0.8, y - h * 0.55], [x + 0.8, y - h * 0.55], [x + 1.2, y]], '#7a5537') +
+    P([[x - h * 0.34, y - h * 0.45], [x - h * 0.22, y - h * 0.9], [x + h * 0.12, y - h], [x + h * 0.36, y - h * 0.62], [x + h * 0.2, y - h * 0.4]], c) +
+    P([[x + h * 0.12, y - h], [x + h * 0.36, y - h * 0.62], [x + h * 0.2, y - h * 0.4], [x, y - h * 0.6]], d);
+  const flowers = (pts, c) => pts.map(([x, y]) => C(x, y, 0.9, c)).join('');
+  const sky = (id, a, b) => `<defs><linearGradient id="sk-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="120" height="90" fill="url(#sk-${id})"/>`;
+  const SCENE = {
+    field: id => sky(id, '#9fd3ee', '#e8f5ee') + C(70, 14, 6, '#fff3c4') +
+      P([[0, 48], [22, 38], [46, 45], [70, 34], [98, 42], [120, 36], [120, 60], [0, 60]], '#a9cf86') +
+      pine(10, 48, 14, '#4f8a4f', '#3f7340') + pine(18, 49, 10, '#5a9a57', '#3f7340') + leafy(104, 46, 16, '#69a85c', '#4f8a4f') +
+      P([[0, 52], [40, 47], [80, 52], [120, 47], [120, 90], [0, 90]], '#9cc966') + P([[0, 66], [50, 60], [120, 66], [120, 90], [0, 90]], '#86b955') +
+      flowers([[8, 70], [16, 80], [30, 74], [58, 84], [76, 72], [92, 80], [104, 70], [44, 64]], '#f6d24a') + flowers([[12, 76], [36, 82], [66, 76], [98, 86], [84, 66]], '#f4f1ea') + flowers([[24, 68], [52, 72], [110, 78]], '#e58aa5'),
+    water: id => sky(id, '#a6d8ef', '#eef7f0') +
+      P([[0, 40], [30, 32], [60, 38], [90, 30], [120, 36], [120, 48], [0, 48]], '#9cc6a8') +
+      pine(14, 44, 15, '#4f8a4f', '#3f7340') + pine(24, 45, 11, '#5a9a57', '#3f7340') + leafy(98, 44, 15, '#69a85c', '#4f8a4f') + pine(110, 45, 12, '#4f8a4f', '#3f7340') +
+      P([[0, 46], [120, 46], [120, 90], [0, 90]], '#6fb3d3') + P([[0, 46], [120, 46], [120, 52], [0, 52]], '#8cc7e0') +
+      `<path d="M12 60 h18 M46 66 h24 M82 58 h16 M20 76 h22 M70 80 h26" stroke="#e7f5fb" stroke-width="1" opacity=".75" stroke-linecap="round"/>` +
+      P([[0, 74], [16, 70], [30, 90], [0, 90]], '#86b955') + P([[96, 90], [108, 72], [120, 70], [120, 90]], '#86b955') +
+      `<path d="M6 76 l-2 -12 M10 75 l1 -14 M14 76 l3 -10 M110 74 l-1 -13 M114 73 l2 -11" stroke="#5e8d44" stroke-width="1.3" stroke-linecap="round"/>` + C(4, 63, 1.4, '#7a5537') + C(11, 60, 1.4, '#7a5537') +
+      C(78, 70, 2.4, '#7fbf6a') + C(84, 73, 1.8, '#7fbf6a') + C(79, 69.4, 0.8, '#f4f1ea'),
+    mountain: id => sky(id, '#c7bfe6', '#f4dfe0') +
+      P([[0, 50], [18, 20], [34, 42], [52, 14], [72, 40], [90, 18], [120, 46], [120, 60], [0, 60]], '#a7acc3') +
+      P([[18, 20], [23, 29], [16, 30], [14, 27]], '#f4f1f6') + P([[52, 14], [58, 24], [50, 25], [46, 22]], '#f4f1f6') + P([[90, 18], [96, 27], [88, 28], [85, 24]], '#f4f1f6') +
+      P([[52, 14], [72, 40], [60, 42]], '#8e93ad') + P([[90, 18], [120, 46], [104, 44]], '#8e93ad') +
+      pine(8, 60, 16, '#47705a', '#365848') + pine(16, 60, 12, '#527d63', '#365848') + pine(108, 60, 16, '#47705a', '#365848') + pine(116, 60, 11, '#527d63', '#365848') +
+      P([[0, 58], [40, 54], [86, 58], [120, 55], [120, 90], [0, 90]], '#9cb878') +
+      P([[54, 90], [62, 66], [80, 60], [100, 64], [112, 90]], '#8f969f') + P([[62, 66], [80, 60], [84, 70], [70, 74]], '#b4bac2') + P([[0, 90], [0, 74], [26, 72], [40, 90]], '#86a76a'),
+    tree: id => sky(id, '#bfe3c8', '#eef4dc') +
+      leafy(8, 56, 40, '#4f8a4f', '#3f7340') + leafy(30, 54, 30, '#5f9c54', '#4f8a4f') + leafy(88, 54, 34, '#5f9c54', '#4f8a4f') + leafy(112, 58, 42, '#4f8a4f', '#3f7340') + pine(62, 52, 26, '#3f7a4c', '#2f5f3a') +
+      P([[0, 54], [40, 51], [80, 55], [120, 52], [120, 90], [0, 90]], '#8cb85e') + P([[0, 70], [50, 64], [120, 70], [120, 90], [0, 90]], '#7aa84f') +
+      bush(14, 74, 7, '#5f9c54') + bush(104, 80, 8, '#5f9c54') + bush(96, 72, 5, '#6fae5e') +
+      P([[40, 84], [44, 80], [48, 84]], '#d9883a') + P([[70, 86], [73, 82], [77, 86]], '#e2a03f') + P([[24, 86], [27, 83], [30, 86]], '#c8702f') +
+      C(54, 80, 2.2, '#c94b3c') + C(53.3, 79.4, 0.5, '#fff') + `<path d="M54 82 v3" stroke="#f1e6cf" stroke-width="1.1"/>`,
+    building: id => sky(id, '#f3c6b4', '#f6e6c6') + C(30, 18, 6, '#fff1c9') +
+      P([[0, 52], [26, 42], [56, 48], [86, 38], [120, 46], [120, 60], [0, 60]], '#c9c39b') +
+      `<g transform="translate(92 52)">` + P([[-9, 0], [-9, -14], [9, -14], [9, 0]], '#cbb59a') + P([[-11, -14], [0, -23], [11, -14]], '#bc6551') + P([[0, -23], [11, -14], [6, -14]], '#934637') +
+      `<rect x="-3" y="-8" width="6" height="8" fill="#7a5537"/><rect x="-7" y="-12" width="3" height="3" fill="#f6e3a2"/><rect x="4" y="-12" width="3" height="3" fill="#f6e3a2"/></g>` +
+      leafy(110, 54, 22, '#69a85c', '#4f8a4f') + leafy(8, 54, 18, '#69a85c', '#4f8a4f') +
+      P([[0, 54], [40, 52], [80, 56], [120, 53], [120, 90], [0, 90]], '#a9c477') +
+      P([[0, 72], [70, 72], [70, 66], [0, 66]], '#a59c8c') + `<path d="M0 69 h70 M10 66 v3 M22 69 v3 M34 66 v3 M46 69 v3 M58 66 v3" stroke="#857c6e" stroke-width=".7"/>` +
+      P([[0, 74], [60, 74], [120, 78], [120, 90], [0, 90]], '#94b766') + flowers([[16, 82], [40, 86], [90, 84], [106, 80]], '#f6d24a') + flowers([[30, 80], [80, 88]], '#e58aa5'),
+  };
+  // Duas camadas: o cenário (cobre a carta toda) e o animal grande (posicionado pelo CSS da carta).
+  function cardArt(id) {
+    const env = (SPECIES[id] || {}).bg || 'tree', bg = (SCENE[env] || SCENE.tree)('c-' + id);
+    return `<span class="art-bg"><svg viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${bg}</svg></span>` +
+      `<span class="art-ani"><svg viewBox="-24 -36 48 40" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><ellipse cx="0" cy="0.5" rx="16" ry="3" fill="#000" opacity=".16"/>${miniature(id)}</svg></span>`;
+  }
+
+  root.Animals = { SPECIES, miniature, portrait, silhouette, cardArt, VB };
 })(typeof window !== 'undefined' ? window : globalThis);

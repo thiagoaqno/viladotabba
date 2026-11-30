@@ -1,12 +1,11 @@
 // Mercadores da Vila — a arte desenhada em SVG: as pedras (cada uma com um formato próprio, para não depender só da
 // cor), as cenas das cartas, os retratos dos patronos e os avatares. Tudo nosso, sem imagem de fora.
-// Para trocar uma cena pela ilustração definitiva, ponha o arquivo em /mercadores/arte/<tema>.webp e o nome do tema em
-// ARTE_PRONTA: a carta passa a usar a imagem e a cena vira só o plano de fundo enquanto ela carrega.
+// As cartas usam as ilustrações do Thiago (arte/cartas/); a cena em SVG fica atrás, para quando a imagem não carregar.
 (function (root) {
   const COR = { b: "#E2E8F0", a: "#3478D4", g: "#27965E", v: "#C43C45", p: "#424650", o: "#E5B94F" };
   const ESCURO = { b: "#8a96a8", a: "#1d4c8f", g: "#155c39", v: "#7d1f27", p: "#22252b", o: "#9a7420" };
   const CLARO = { b: "#ffffff", a: "#8fb9f2", g: "#7fd6a8", v: "#f08a90", p: "#8a8f9c", o: "#fbe6a6" };
-  const ARTE_PRONTA = new Set([]); // ex.: "mina", "porto"… quando as imagens chegarem
+
 
   // ---------- pedras: diamante facetado, safira oval, esmeralda retangular, rubi redondo, ônix hexagonal, ouro moeda ----------
   function gema(c, s = 20, extra = "") {
@@ -44,9 +43,27 @@
     else fg = `<rect y="62" width="100" height="18" fill="#9a8a6a"/>` + [[2, 40, 16, "#d9b98a"], [18, 30, 14, "#e8d2a8"], [32, 44, 18, "#c99a6a"], [50, 24, 14, "#e2c79a"], [64, 38, 16, "#d4a878"], [80, 32, 18, "#e8d2a8"]].map(([x, y, w, c]) => `<rect x="${x}" y="${y}" width="${w}" height="${66 - y}" fill="${c}"/><path d="M${x - 2} ${y}l${w / 2 + 2}-8 ${w / 2 + 2} 8Z" fill="#a8452e"/><rect x="${x + 4}" y="${y + 8}" width="3" height="4" fill="#3a2a1a"/><rect x="${x + w - 7}" y="${y + 8}" width="3" height="4" fill="#3a2a1a"/>`).join("") + `<path d="M56 24V12" stroke="#5a4028" stroke-width="2"/><path d="M53 14a3 3 0 0 1 6 0Z" fill="${tom}"/>`;
     return `<svg class="cena" viewBox="0 0 100 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${ceu}${fg}</svg>`;
   }
+  // As ilustrações do Thiago (arte/cartas/<cor>-<folha>-<coluna>.webp): três folhas, uma fileira por cor e dez colunas
+  // que vão da extração ao luxo. Nível I usa as colunas 0-3 (mina, lavra, pedra bruta), nível II as 4-7 (caravana,
+  // obra, lapidário, joia) e nível III as 8-9 (palácio, cidade). Cada carta pega a sua pelo lugar dela no grupo.
+  const COLUNAS = [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9]];
+  const LUGARES = {
+    b: ["Mina na neve", "Pedreira", "Guindaste", "Blocos de mármore", "Caravana", "Aqueduto", "Lapidário", "Diamante", "Palácio", "Catedral"],
+    a: ["Porto", "Navio mercante", "Tecidos ao sol", "Tinturaria", "Tear", "Rolos de seda", "Mercador de tecidos", "Broche de safira", "Feira", "Palácio azul"],
+    g: ["Mina na mata", "Veio de esmeralda", "Esmeraldas brutas", "Esmeralda", "Garimpeiro", "Ponte suspensa", "Lapidário", "Pingente", "Vila na colina", "Vila italiana"],
+    v: ["Mina vermelha", "Garimpo", "Rubis brutos", "Rubi", "Caravana no deserto", "Muralhas", "Lapidário", "Anel de rubi", "Arcadas", "Castelo"],
+    p: ["Mina de ônix", "Galeria", "Carroça de ônix", "Ônix bruto", "Guindaste", "Aqueduto", "Lapidário", "Ônix lapidado", "Pórtico", "Fortaleza"],
+  };
+  const posNoGrupo = new Map();
+  function arteDe(carta) {
+    if (!posNoGrupo.size) { const n = {}; for (const c of root.Mercadores.CARTAS) { const k = c.nv + c.cor; posNoGrupo.set(c.id, (n[k] = (n[k] || 0) + 1) - 1); } }
+    const cols = COLUNAS[carta.nv], k = posNoGrupo.get(carta.id) || 0, folha = Math.floor(k / cols.length) % 3, col = cols[k % cols.length];
+    return { src: `/mercadores/arte/cartas/${carta.cor}-${folha}-${col}.webp`, nome: LUGARES[carta.cor][col] };
+  }
   function arteCarta(carta) {
-    const t = temaDa(carta);
-    return ARTE_PRONTA.has(t) ? `<img class="cena" src="/mercadores/arte/${t}.webp" alt="" loading="lazy">` : cena(carta);
+    const a = arteDe(carta);
+    // a cena em SVG fica atrás: aparece só se a imagem não carregar
+    return `${cena(carta)}<img class="cena" src="${a.src}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`;
   }
 
   // ---------- retratos: um busto em silhueta sobre um medalhão, com o tom do patrono ----------
@@ -63,5 +80,5 @@
     return `<svg class="avatar" width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="20" cy="20" r="19" fill="${tom}" stroke="#D4AF67" stroke-width="1.2"/><circle cx="20" cy="20" r="16" fill="none" stroke="#ffffff22"/>${dentro}</svg>`;
   }
 
-  root.MercArte = { COR, ESCURO, gema, cena, arteCarta, temaDa, NOME_TEMA, retrato, avatar, ARTE_PRONTA };
+  root.MercArte = { COR, ESCURO, gema, cena, arteCarta, arteDe, temaDa, NOME_TEMA, retrato, avatar };
 })(window);

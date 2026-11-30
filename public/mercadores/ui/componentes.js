@@ -12,7 +12,7 @@
 
   function descreverCarta(c) {
     const custo = M.CORES.filter((k) => c.custo[k]).map((k) => `${c.custo[k]} ${c.custo[k] > 1 ? PLURAL[k] : NOMES[k]}`).join(", ");
-    return `Carta nível ${ROMANO[c.nv]}, ${A.NOME_TEMA[A.temaDa(c)]}: dá desconto de ${NOMES[c.cor]}${c.pts ? `, ${c.pts} ponto${c.pts > 1 ? "s" : ""}` : ""}. Custa ${custo}.`;
+    return `Carta nível ${ROMANO[c.nv]}, ${A.arteDe(c).nome}: dá desconto de ${NOMES[c.cor]}${c.pts ? `, ${c.pts} ponto${c.pts > 1 ? "s" : ""}` : ""}. Custa ${custo}.`;
   }
   // a carta (botão): pontos e pedra de bônus no alto, cena no meio, custo na vertical embaixo
   function carta(id, { classe = "", attrs = "" } = {}) {

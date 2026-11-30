@@ -152,7 +152,7 @@
       if (id == null) { carta = null; return desenharContexto(); }
       const c = M.CARTAS[id], conta = j ? U.contaCompra(j, id) : "", pode = podeComprarId(id), reservavel = carta.de === "mesa" && j && j.res.length < M.MAX_RES;
       const motivoRes = carta.de === "res" ? "" : !j ? "" : j.res.length >= M.MAX_RES ? `<div class="msg bad">Você já tem 3 cartas reservadas.</div>` : "";
-      return contexto(carta.de === "res" ? "Carta reservada" : `Carta nível ${U.ROMANO[c.nv]}`, `<div class="carta-grande">${U.carta(id)}<div class="dica"><span><b>${c.pts ? `${c.pts} ponto${c.pts > 1 ? "s" : ""}` : "Sem pontos"}</b></span><span>Desconto permanente de <b>${U.NOMES[c.cor]}</b> ${A.gema(c.cor, 14)}</span><span>${A.NOME_TEMA[A.temaDa(c)]}</span></div></div>
+      return contexto(carta.de === "res" ? "Carta reservada" : `Carta nível ${U.ROMANO[c.nv]}`, `<div class="carta-grande">${U.carta(id)}<div class="dica"><span><b>${c.pts ? `${c.pts} ponto${c.pts > 1 ? "s" : ""}` : "Sem pontos"}</b></span><span>Desconto permanente de <b>${U.NOMES[c.cor]}</b> ${A.gema(c.cor, 14)}</span><span>${A.arteDe(c).nome}</span></div></div>
         ${j ? `<span class="rotulo">Custo da compra</span>${conta}` : ""}${!meu && j ? `<div class="msg info">Aguarde o seu turno para comprar.</div>` : ""}${motivoRes}
         ${meu ? `<div class="botoes"><button class="btn ouro" id="bCompra" ${pode ? "" : "disabled"}>Comprar carta</button>${carta.de === "mesa" ? `<button class="btn" id="bReserva" ${reservavel ? "" : "disabled"}>Reservar${G.banco.o ? " (+1 ouro)" : ""}</button>` : ""}${fechar}</div>` : fechar}`);
     }

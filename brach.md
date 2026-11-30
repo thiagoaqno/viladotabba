@@ -17,3 +17,9 @@ Refeito o visual e a tela da partida a partir da imagem de referência do Thiago
 - O código saiu de um arquivo só: `ui/arte.js` (SVG), `ui/componentes.js` (HTML de cada peça), `ui/animacoes.js` e `jogo.js` (estado e toques).
 
 Conferido com `node --check` e no navegador do app: partida contra 3 robôs, sem erro no console e sem rolagem nas resoluções acima. 300 partidas entre robôs com as regras novas terminaram sem travar.
+
+## Ilustrações das cartas
+
+- As 150 artes do Thiago (três folhas, uma fileira por cor) foram recortadas em `public/mercadores/arte/cartas/<cor>-<folha>-<coluna>.webp` (300×360, 2,7 MB no total).
+- O nível I usa as colunas de extração (mina, pedra bruta), o nível II as de ofício e caravana (lapidário, joia, aqueduto) e o nível III as de palácio e cidade. Cada carta tem a sua, e o nome do lugar aparece no painel.
+- A cena em SVG continua atrás, para quando a imagem não carregar.

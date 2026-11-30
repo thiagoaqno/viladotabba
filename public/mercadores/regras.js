@@ -7,42 +7,17 @@
 //   - No máximo 10 pedras na mão (o excesso volta para o banco) e 3 reservas.
 //   - Patrono: no fim da vez, se os seus descontos cobrem o pedido dele, ele visita você sozinho (3 pontos).
 //   - Chegou a 15 pontos: a rodada vai até o fim; ganha quem tiver mais pontos (empate: quem comprou menos cartas).
-// As cartas e os patronos são nossos: gerados por uma semente fixa, os mesmos em todo jogo.
+// As cartas e os patronos são nossos e fixos: ficam em dados.js (custos, pontos e pedidos, com a composição do jogo
+// de mesa clássico). Só a ordem dos montes e os patronos da mesa são sorteados a cada partida.
 (function (root) {
   const CORES = ["b", "a", "g", "v", "p"], OURO = "o", TODAS = [...CORES, OURO];
   const NOME = { b: "diamante", a: "safira", g: "esmeralda", v: "rubi", p: "ônix", o: "ouro" };
   const META = 15, MAX_FICHAS = 10, MAX_RES = 3, VISIVEIS = 4;
   const FICHAS_POR_JOGADORES = { 2: 4, 3: 5, 4: 7 };
 
-  // gerador fixo: as cartas são sempre as mesmas (só a ordem do monte muda a cada jogo)
-  function semente(s) { return () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  // as cartas e os patronos são fixos e ficam em dados.js; aqui só se sorteia a ordem dos montes e os patronos da mesa
+  const { CARTAS, PATRONOS } = typeof module === "object" && module.exports ? require("./dados.js") : root.MercadoresDados;
   const misturar = (a, rnd) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  // moldes de custo por nível: [quantidades, pontos]
-  const MOLDES = [
-    [[[1, 1, 1, 1], 0], [[1, 1, 1, 2], 0], [[1, 2, 2], 0], [[1, 1, 3], 0], [[2, 2], 0], [[3], 0], [[1, 2], 0], [[4], 1]],
-    [[[3, 2, 2], 1], [[3, 3, 2], 1], [[4, 2, 1], 2], [[5, 3], 2], [[5], 2], [[6], 3]],
-    [[[7], 4], [[7, 3], 5], [[6, 3, 3], 4], [[5, 3, 3, 3], 3]],
-  ];
-  const CARTAS = [];
-  (function () {
-    const rnd = semente(20261130);
-    for (let nv = 0; nv < 3; nv++) for (const cor of CORES) for (const [qtds, pts] of MOLDES[nv]) {
-      // no nível 1 a carta nunca pede a própria cor; nos outros pode
-      const outras = misturar(CORES.filter((c) => nv > 0 || c !== cor), rnd), custo = {};
-      qtds.forEach((q, i) => (custo[outras[i]] = q));
-      CARTAS.push({ id: CARTAS.length, nv, cor, pts, custo });
-    }
-  })();
-  const NOMES_PATRONO = ["Dona Cida", "Seu Tabba", "Prefeito Zé", "Tia Lurdes", "Coronel Bento", "Madre Inês", "Doutor Ivo", "Dona Filó", "Mestre Juca", "Barão Lino"];
-  // Os pedidos seguem o padrão clássico: cinco patronos pedem 4 + 4 de duas cores vizinhas e cinco pedem 3 + 3 + 3 de
-  // três cores seguidas, na roda diamante → safira → esmeralda → rubi → ônix → diamante. Nenhum pedido se repete, mas
-  // eles se sobrepõem: dá para cumprir dois de uma vez, e aí o jogador escolhe um (um patrono por turno).
-  const PATRONOS = NOMES_PATRONO.map((nome, i) => {
-    const k = i >> 1, pede = {};
-    if (i % 2) for (const d of [0, 1]) pede[CORES[(k + d) % 5]] = 4;
-    else for (const d of [0, 1, 2]) pede[CORES[(k + d) % 5]] = 3;
-    return { id: i, nome, pts: 3, pede };
-  });
 
   const vazio = () => Object.fromEntries(TODAS.map((c) => [c, 0]));
   const soma = (o) => Object.values(o).reduce((s, v) => s + v, 0);

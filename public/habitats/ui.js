@@ -106,12 +106,13 @@
     const plate = cells.map(c => [c.q, c.r, true]);
     let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
     for (const [q, r] of plate) { const [x, y] = pos(q, r); minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); }
-    const vb = [minX - R * 1.1, minY - R * 0.9 - 3 * LH - 30, maxX - minX + R * 2.2, maxY - minY + R * 1.9 + 3 * LH + 34];
+    const hmax = Math.max(1, ...cells.map(c => c.stack.length)), top = o.bare ? R * 0.5 + hmax * LH + 30 : R * 0.9 + 3 * LH + 30;
+    const vb = o.bare ? [minX - R * 0.95, minY - top, maxX - minX + R * 1.9, maxY - minY + top + R * 0.62] : [minX - R * 1.1, minY - top, maxX - minX + R * 2.2, maxY - minY + R * 1.9 + 3 * LH + 34];
     const st = o.state || {};
     let s = `<svg viewBox="${vb.map(fx).join(' ')}" ${o.interactive ? 'role="grid" aria-label="Seu tabuleiro"' : 'aria-hidden="true"'}>`;
-    s += `<ellipse cx="${fx((minX + maxX) / 2)}" cy="${fx(maxY + R * 0.7)}" rx="${fx((maxX - minX) / 2 + R * 1.4)}" ry="${fx(R * 0.6)}" fill="#3c4a30" opacity=".12"/>`;
-    for (const [q, r, real] of plate) { const [x, y] = pos(q, r); s += prism(x, y, R * (real ? 1.03 : 0.98), real ? PLATE : ['#efe6d2', '#d3bf9c', '#f8f2e5'], real ? 12 : 9); }
-    for (const c of cells) { const [x, y] = pos(c.q, c.r); s += P(hexPts(x, y, R * 0.86), '#f3ead4', 'stroke="#d8c7a2" stroke-width="1"'); }
+    if (!o.bare) s += `<ellipse cx="${fx((minX + maxX) / 2)}" cy="${fx(maxY + R * 0.7)}" rx="${fx((maxX - minX) / 2 + R * 1.4)}" ry="${fx(R * 0.6)}" fill="#3c4a30" opacity=".12"/>`;
+    if (!o.bare) for (const [q, r, real] of plate) { const [x, y] = pos(q, r); s += prism(x, y, R * (real ? 1.03 : 0.98), real ? PLATE : ['#efe6d2', '#d3bf9c', '#f8f2e5'], real ? 12 : 9); }
+    for (const c of cells) { const [x, y] = pos(c.q, c.r); s += o.bare ? P(hexPts(x, y + 3, R * 0.88), '#000', 'opacity=".1"') : P(hexPts(x, y, R * 0.86), '#f3ead4', 'stroke="#d8c7a2" stroke-width="1"'); }
     const outlines = [];
     for (const c of cells) {
       const k = H.key(c.q, c.r), [x, y] = pos(c.q, c.r), h = c.stack.length, yt = y - h * LH;
@@ -194,25 +195,48 @@
     }
     return s + '</svg>';
   }
-  // ---------- Tabela de pontos ----------
+  // ---------- Carta de pontuação ----------
+  // Cenas pequenas desenhadas com o próprio tabuleiro: [q, r, pilha, animal?]
+  function scene(cells, state) {
+    const board = {};
+    for (const [q, r, stack, occ] of cells) board[H.key(q, r)] = { q, r, stack, occ: occ ? { kind: 'animal', cardId: occ } : null };
+    return boardSVG({ board }, { bare: true, state: state || {} });
+  }
+  const T = (n, t) => Array(n).fill(t);
+  const tree = h => [...T(h - 1, 'brown'), 'green'];
+  const SC = {};
+  function scenes() {
+    if (SC.ok && SC.schem === prefs.schematic) return SC;
+    Object.assign(SC, { ok: true, schem: prefs.schematic,
+      tree: [1, 2, 3].map(h => scene([[0, 0, tree(h)]])),
+      mtn: [1, 2, 3].map(h => scene([[0, 0, T(h, 'gray')], [1, 0, T(h, 'gray')]])),
+      field: scene([[0, 0, ['yellow']], [1, 0, ['yellow']], [2, -1, ['yellow']]]),
+      bld: scene([[0, 0, ['brown', 'red']], [1, 0, ['blue']], [-1, 1, ['yellow']], [0, -1, ['gray']]]),
+      river: scene([[0, 0, ['blue']], [1, 0, ['blue']], [2, -1, ['blue']], [3, -1, ['blue']], [4, -2, ['blue']]]),
+    });
+    return SC;
+  }
   const RIO = [0, 0, 2, 5, 8, 11, 15, 19, 23];
+  const pb = v => '<span class="pb">' + v + '</span>';
+  const sx = (svg, v, cls) => '<span class="sx ' + (cls || '') + '">' + svg + (v !== undefined ? pb(v) : '') + '</span>';
+  // Linhas da pontuação: p = jogador (mostra quanto ele faz) ou null (só a regra, no Como jogar)
+  function scoreRows(p) {
+    const c = scenes(), sc = p ? H.scorePlayer(p) : null, L = sc ? sc.riverLength : 0;
+    const row = (k, name, vis, note) => (p ? '<button class="srow' + (ui.cat === k ? ' on' : '') + '" data-cat="' + k + '" title="Clique para ver no tabuleiro">' : '<div class="srow">') +
+      '<div class="sh"><span>' + name + '</span>' + (sc ? '<b class="mine">' + sc[k] + '</b>' : '') + '</div><div class="sv">' + vis + '</div>' + (note ? '<small>' + note + '</small>' : '') + (p ? '</button>' : '</div>');
+    const nextGain = H.riverPoints(L + 1) - H.riverPoints(L);
+    return row('trees', 'Árvores', c.tree.map((t, i) => sx(t, [1, 3, 7][i])).join(''), 'pela altura; tronco sem copa não conta') +
+      row('mountains', 'Montanhas', c.mtn.map((t, i) => sx(t, [1, 3, 7][i], 'wide')).join(''), 'cada uma, se tocar outra montanha; sozinha = 0') +
+      row('fields', 'Campos', sx(c.field, 5, 'wide'), 'por grupo de 2 ou mais campos juntos') +
+      row('buildings', 'Construções', sx(c.bld, 5, 'wide'), 'se 3 cores ou mais em volta') +
+      row('water', 'Rio', sx(c.river, undefined, 'wide') + '<span class="rio">' + RIO.slice(2).map((v, i) => '<span class="' + (sc && Math.min(L, 8) === i + 2 ? 'on' : '') + '"><small>' + (i + 2) + '</small>' + v + '</span>').join('') + '<span><small>+1</small>+4</span></span>',
+        sc ? 'seu rio: ' + L + (L === 1 ? ' água' : ' águas') + ' = ' + sc.water + ' · a próxima na ponta: +' + nextGain : 'só o caminho mais longo conta, sem os galhos') +
+      row('animals', 'Animais', sx('<svg viewBox="-22 -34 44 38">' + A.miniature('raposa') + '</svg>', undefined, 'ani') + '<span class="trk">' + [3, 7, 12].map(v => '<span>' + v + '</span>').join('') + '</span>', 'o valor alcançado na trilha de cada carta');
+  }
   function pointsHTML(p) {
-    const sc = H.scorePlayer(p), open = prefs.pointsOpen !== false;
-    const head = '<button class="ptshead" data-set="pointsOpen" aria-expanded="' + open + '">Pontuação' + (p !== me() ? ' de ' + esc(p.name) : '') + ' <span>' + (open ? '▾' : '▸') + '</span></button>';
-    if (!open) return '<div class="scorepop">' + head + '</div>';
-    const L = sc.riverLength, nextGain = H.riverPoints(L + 1) - H.riverPoints(L);
-    const rule = {
-      trees: 'altura 1 · 2 · 3 = <b>1 · 3 · 7</b>',
-      mountains: 'cordilheira: tocando outra, 1 · 2 · 3 = <b>1 · 3 · 7</b>; sozinha = 0',
-      fields: '<b>5</b> por grupo de 2+ campos juntos',
-      buildings: '<b>5</b> se 3+ cores em volta',
-      water: 'só o rio mais longo conta',
-      animals: 'valor da trilha de cada carta',
-    };
-    const rows = CAT.map(([k, n]) => '<button data-cat="' + k + '" class="' + (ui.cat === k ? 'on' : '') + '" title="Clique para ver no tabuleiro"><span><b class="cn">' + n + '</b><small>' + rule[k] + '</small></span><b>' + sc[k] + '</b></button>' +
-      (k === 'water' ? '<div class="rio" aria-label="Pontos do rio por comprimento">' + RIO.slice(1).map((v, i) => '<span class="' + (Math.min(L, 8) === i + 1 ? 'on' : '') + '"><small>' + (i + 1) + '</small>' + v + '</span>').join('') + '<span><small>+1</small>+4</span></div>' +
-        '<div class="rionote">Rio de ' + L + ' = ' + sc.water + ' pts · mais 1 água na ponta: +' + nextGain + '</div>' : '')).join('');
-    return '<div class="scorepop">' + head + rows + '<div class="tot"><span>Total</span><span>' + sc.total + '</span></div><div class="est">Estimativa: a paisagem ainda muda até o fim.</div></div>';
+    const open = prefs.pointsOpen !== false, sc = H.scorePlayer(p);
+    const head = '<button class="ptshead" data-set="pointsOpen" aria-expanded="' + open + '"><span>Pontuação' + (p !== me() ? ' de ' + esc(p.name) : '') + '</span><b>' + sc.total + '</b><span>' + (open ? '▾' : '▸') + '</span></button>';
+    return '<div class="scorecard">' + head + (open ? scoreRows(p) + '<div class="est">Estimativa: a paisagem ainda muda até o fim.</div>' : '') + '</div>';
   }
   // ---------- Painel da carta: animais, peças e todos os giros ----------
   function cardPanelHTML() {
@@ -566,25 +590,44 @@
     render();
   }
 
+  // ---------- Como jogar (ilustrado com as peças do jogo) ----------
+  function howtoHTML() {
+    const ok = '<span class="ok">✓</span>', no = '<span class="no">✕</span>';
+    const groups = [['green', 'yellow', 'gray'], ['blue', 'blue', 'yellow'], ['red', 'gray', 'green'], ['yellow', 'yellow', 'green'], ['blue', 'red', 'gray']];
+    const exBoard = scene([[0, 0, ['blue']], [1, 0, ['blue']], [1, -1, ['yellow']], [0, 1, tree(2)], [2, -1, ['brown', 'red']], [2, 0, ['gray', 'gray']], [3, -1, ['gray']], [-1, 1, ['yellow'], 'raposa'], [1, 1, tree(3)], [0, -1, ['green']], [3, -2, ['yellow']]]);
+    const card = H.getCard('raposa');
+    const item = (txt, vis) => '<div class="ht-item"><p>' + txt + '</p><div class="ht-vis">' + vis + '</div></div>';
+    const cap = (svg, t, mark) => '<figure>' + svg + '<figcaption>' + t + (mark || '') + '</figcaption></figure>';
+    return '<div class="howto">' +
+      '<div class="ht-hero"><div class="ht-brand">' + LOGO + ' HABITATS</div><h1>Como jogar</h1><p>Um jogo aconchegante de estratégia na natureza.</p></div>' +
+      '<section class="ht"><h2><i>1</i>Conjunto de terrenos</h2><div class="ht-one"><p>No seu turno, pegue <b>um</b> dos cinco conjuntos de três peças e coloque as três no seu tabuleiro, na ordem que quiser. O conjunto é reposto só no fim do turno.</p>' +
+        '<div class="ht-groups"><small>os 5 conjuntos (escolha um)</small>' + groups.map((g, i) => '<div class="' + (i === 0 ? 'pick' : '') + '">' + g.map(t => tokenSVG(t)).join('') + '</div>').join('') + '</div><span class="ht-arrow">➜</span><div class="ht-board">' + exBoard + '</div></div></section>' +
+      '<div class="ht-grid"><section class="ht"><h2><i>2</i>Empilhamento</h2>' +
+        item('<b>Água e campo:</b> sempre 1 nível, nada por cima.', cap(scene([[0, 0, ['blue']]]), '1') + cap(scene([[0, 0, ['yellow']]]), '1')) +
+        item('<b>Montanha:</b> rocha sobre rocha, até 3 níveis.', [1, 2, 3].map(h => cap(scene([[0, 0, T(h, 'gray')]]), h)).join('')) +
+        item('<b>Árvore:</b> copa sozinha, ou sobre 1 ou 2 troncos. Tronco sem copa não é árvore.', [1, 2, 3].map(h => cap(scene([[0, 0, tree(h)]]), h)).join('')) +
+        item('<b>Construção:</b> vermelha sobre tronco, rocha ou outra vermelha (2 níveis). A vermelha sozinha é só uma obra e não conta.', cap(scene([[0, 0, ['red']]]), 'obra', no) + cap(scene([[0, 0, ['brown', 'red']]]), '', ok) + cap(scene([[0, 0, ['gray', 'red']]]), '', ok)) +
+        item('<b>Nada</b> sobre um animal.', cap(scene([[0, 0, ['yellow'], 'raposa']]), '', no)) +
+      '</section><div class="ht-col"><section class="ht"><h2><i>3</i>Cartas de animais</h2><p>Uma vez por turno, adquira uma carta do mercado (até 4 incompletas). O diagrama mostra o habitat; a casa com borda âmbar é onde o animal fica.</p>' +
+        '<div class="ht-card"><span class="por">' + A.portrait('raposa') + '</span><div><b>Raposa</b>' + diagram(card) + '</div><span class="pb big">★ ' + card.points[card.points.length - 1] + '</span></div>' +
+        '<div class="ht-rots">' + [0, 1, 2].map((n, i) => (i ? '<span>↻</span>' : '') + diagram(card, n)).join('') + '<small>vale girado em qualquer direção · virar (espelhar) não vale</small></div></section>' +
+        '<section class="ht"><h2><i>4</i>Assentar</h2><div class="ht-one"><p>Clique na carta ativa: as casas onde o animal pode ficar ganham contorno âmbar. Aponte para ver o padrão e clique para assentar. Pode ser antes, entre ou depois das peças, e o animal fica para sempre.</p>' +
+        '<div class="ht-board sm">' + scene([[0, 0, ['yellow'], 'raposa'], [1, 0, tree(2)], [1, 1, ['yellow']], [2, 0, tree(2)], [0, 1, ['blue']], [-1, 1, ['blue']]], { anchors: new Map([['1,1', {}]]) }) + '</div></div></section></div></div>' +
+      '<section class="ht"><h2><i>5</i>Pontuação</h2><p>Some no fim do jogo (a carta de pontuação fica sempre na esquerda da tela, com a sua conta):</p><div class="ht-score">' + scoreRows(null) + '</div></section>' +
+      '<section class="ht fim"><h2><i>🏁</i>Fim</h2><p>Quando a bolsa não consegue repor um conjunto, ou alguém termina o turno com 2 espaços vazios ou menos, a rodada é completada e o jogo acaba. Empate: mais animais assentados; persistindo, vitória compartilhada.</p></section>' +
+      '<p class="note">Protótipo: o contorno do tabuleiro (' + H.MASK.length + ' espaços) e o catálogo de ' + H.CARDS.length + ' animais são originais deste jogo, não dados oficiais.</p></div>';
+  }
+
   // ---------- Diálogos ----------
   function renderOverlay() {
     let o = document.getElementById('ov');
     if (!ui.overlay) { if (o) o.remove(); return; }
     if (!o) { o = document.createElement('div'); o.id = 'ov'; document.body.appendChild(o); }
-    o.innerHTML = `<div class="overlay" role="dialog" aria-modal="true"><div class="dialog">${overlayHTML()}</div></div>`;
+    o.innerHTML = `<div class="overlay" role="dialog" aria-modal="true"><div class="dialog${ui.overlay === 'rules' ? ' wide' : ''}">${overlayHTML()}</div></div>`;
   }
   function overlayHTML() {
     const X = '<button class="x" data-close aria-label="Fechar">✕</button>';
-    if (ui.overlay === 'rules') return X + `<h1>Como jogar</h1>
-      <h3>1 · Conjunto de terrenos</h3><p>No seu turno, pegue <b>um</b> dos cinco conjuntos de três peças e coloque as três no seu tabuleiro, na ordem que quiser. O conjunto é reposto só no fim do turno.</p>
-      <h3>2 · Empilhamento</h3><ul><li><b>Água</b> e <b>campo</b>: sempre 1 nível, nada por cima.</li><li><b>Montanha</b>: rocha sobre rocha, até 3 níveis.</li>
-      <li><b>Árvore</b>: copa sozinha (1), ou sobre 1–2 troncos (2–3). Tronco sem copa não é árvore.</li><li><b>Construção</b>: vermelha sobre tronco, rocha ou outra vermelha (2 níveis). Vermelha solta (desenhada como obra, com o telhado tracejado) não conta: ponha outra vermelha em cima.</li><li>Nada sobre um animal.</li></ul>
-      <h3>3 · Cartas de animais</h3><p>Uma vez por turno, adquira uma carta do mercado (máx. 4 incompletas). O diagrama mostra o habitat; a célula com borda âmbar é onde o animal fica. Os padrões valem em qualquer rotação, mas a carta não pode ser virada: a imagem espelhada não vale (o jogo avisa quando for o caso).</p>
-      <h3>4 · Assentar</h3><p>Clique na carta ativa: as âncoras válidas ficam com contorno âmbar. Aponte para ver o padrão e clique para assentar. Pode fazer isso antes, entre ou depois das peças. Animais assentados ficam para sempre.</p>
-      <h3>5 · Pontuação</h3><ul><li>Árvore 1/3/7 por altura 1/2/3.</li><li>Montanha 1/3/7, só se tocar outra montanha.</li><li>Campo: 5 por grupo conectado de 2+.</li><li>Construção: 5 se os vizinhos mostram 3+ cores diferentes.</li>
-      <li>Água: maior rio (caminho mais longo, sem contar ramos) — 2,5,8,11,15 para 2–6 peças, +4 por peça extra.</li><li>Animais: o valor alcançado na trilha da carta.</li></ul>
-      <h3>Fim</h3><p>Quando a bolsa não consegue repor um conjunto ou alguém termina o turno com 2 ou menos espaços vazios, a rodada é completada e o jogo acaba. Empate: mais animais assentados; persistindo, vitória compartilhada.</p>
-      <p class="note">Protótipo: o contorno do tabuleiro (${H.MASK.length} espaços) e o catálogo de ${H.CARDS.length} animais são originais deste jogo, não dados oficiais.</p>`;
+    if (ui.overlay === 'rules') return X + howtoHTML();
     if (ui.overlay === 'settings') return X + `<h1>Configurações</h1>
       ${[['schematic', 'Visão esquemática (símbolo + altura nas células)'], ['contrast', 'Alto contraste'], ['reduced', 'Reduzir animações'], ['warnHabitat', 'Avisar quando houver habitat disponível ao finalizar']].map(([k, n]) => `<div class="setting"><span>${n}</span><button class="btn ${prefs[k] ? '' : 'ghost'}" data-set="${k}">${prefs[k] ? 'Ligado' : 'Desligado'}</button></div>`).join('')}
       <div class="setting"><span>Escala da interface</span><select data-set="scale" onchange="this.click()">${[0.85, 1, 1.15].map(v => `<option value="${v}" ${prefs.scale === v ? 'selected' : ''}>${Math.round(v * 100)}%</option>`).join('')}</select></div>

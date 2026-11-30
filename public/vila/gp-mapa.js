@@ -23,6 +23,7 @@ const LUGARES = {
   // a Fan Zone: as tendas dos jogos de mesa na fileira de cima, as quadras na de baixo
   banco: [6, 6, 8, 5, "tenda", "cartas"], uno: [16, 6, 7, 5, "tenda", "cartas"], truco: [25, 6, 8, 5, "tenda", "cartas"],
   sinuca: [35, 6, 7, 5, "tenda", "cartas"], domino: [44, 6, 7, 5, "tenda", "cartas"], rumi: [53, 6, 7, 5, "tenda", "cartas"],
+  mercadores: [76, 6, 7, 5, "tenda", "cartas"],
   proibida: [62, 6, 7, 5, "tenda", "cartas"], bloqueio: [86, 6, 6, 5, "tenda", "cartas"], ludo: [94, 6, 6, 5, "tenda", "cartas"],
   botao: [102, 6, 6, 5, "tenda", "cartas"], naruto: [110, 6, 6, 5, "tenda", "cartas"], cozinha: [119, 6, 11, 5, "tenda", "cartas"],
   pelada: [8, 15, 10, 5, "quadra", "esportes"], tenis: [22, 15, 10, 5, "quadra", "esportes"],

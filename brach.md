@@ -1,14 +1,11 @@
-# Mercadores: cartas e patronos com atributos fixos (dados.js) e testes
+# Habitats: robôs para jogar junto
 
-- **`public/mercadores/dados.js`**: as 90 cartas e os 10 patronos agora são uma tabela fixa, cada um com id, nível, cor, pontos e custo (ou pedido). Antes, os custos saíam de um sorteio com semente. Só a ordem dos montes e os patronos da mesa são sorteados a cada partida (`regras.js`).
-- **Composição** (a do jogo de mesa clássico):
-  - Nível I: 40 cartas, 8 de cada cor, 35 de 0 ponto e 5 de 1 ponto, com custos de 3 a 5.
-  - Nível II: 30 cartas, 6 de cada cor, 10 de 1 ponto, 15 de 2 e 5 de 3, com custos de 5 a 8.
-  - Nível III: 20 cartas, 4 de cada cor, 5 de 3 pontos, 10 de 4 e 5 de 5, com custos de 7 a 14.
-- **Equilíbrio**: cada cor usa o mesmo conjunto de custos, girado na roda diamante → safira → esmeralda → rubi → ônix, então nenhuma cor sai mais barata. Carta de mais pontos pede mais de uma cor só (o nível II segue a lógica clássica: a de 2 pontos pode custar menos no total, mas pede 5 de uma cor).
-- **Os custos não foram copiados da tabela do jogo original**: a tabela é nossa, com a mesma composição e faixas de custo.
-- **Patronos**: os mesmos 10 (3 pontos cada, 5 de 4+4 e 5 de 3+3+3, sem pedido repetido), agora também no arquivo de dados. Já valia que só entra um patrono por turno (com escolha), que o patrono que saiu não volta e que a conquista não gasta nada.
-- **Testes** (`tests/mercadores-dados.test.js`, pedido do Thiago): conferem a quantidade de cartas, as cores, os pontos, os custos (faixa por nível, mesma soma por cor, dificuldade crescendo com os pontos) e os patronos (composição, sem repetir, n+1 na mesa, um por turno, não voltam, não gastam nada).
-- A interface, as ilustrações e o resto das regras não mudaram. As artes continuam escolhidas pela posição da carta no grupo (nível + cor).
+- **Menu**: cada vaga escolhe 👤 Pessoa ou 🤖 Robô (por padrão a vaga 1 é pessoa e as outras são robôs, com nomes de árvores: Ipê, Jatobá, Aroeira, Quaresmeira). Dá para montar uma partida só de robôs e assistir.
+- **`public/habitats/bot.js`**: o robô usa só o estado público e os mesmos comandos de uma pessoa (`H.dispatch`); nunca olha a bolsa nem o baralho. Ele:
+  - assenta todo animal que já tem habitat;
+  - adquire carta enquanto tiver menos de 3 ativas, preferindo as que já combinam com o tabuleiro e as que pagam mais por animal;
+  - escolhe o conjunto e a ordem/lugar das peças testando todas as ordens, sem deixar peça sem lugar, e dá valor também ao que ainda vai pontuar (troncos esperando copa, construção quase com 3 cores, pedaço de habitat das suas cartas).
+- **No turno do robô** o tabuleiro dele aparece em modo de leitura, cada jogada sai com uma pausa (650 ms; 250 com animações reduzidas), com aviso quando ele adquire ou assenta. Os botões de jogada ficam travados até voltar a vez de uma pessoa.
+- `rules.js`: `newGame` aceita `bots` e marca `bot` em cada jogador. As regras não mudaram.
 
-Conferido: os 8 testes novos passam, e 300 partidas de robôs (2, 3 e 4 jogadores) terminaram sem travar.
+Conferido: `node --check` nos arquivos; 30 partidas simuladas robô contra jogador aleatório (o robô venceu 30, média 57 x 18 pontos; a jogada mais lenta levou 0,8 s), uma de 4 robôs até o fim (75/67/64/60) e uma partida no navegador com 1 pessoa e 2 robôs sem erro no console.

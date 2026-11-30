@@ -190,12 +190,12 @@
   const freshTurn = () => ({ group: null, remaining: [], drafted: false });
   function log(s, text) { s.eventLog.push({ n: s.eventLog.length + 1, round: s.round, text }); }
 
-  function newGame({ names, seed }) {
+  function newGame({ names, seed, bots }) {
     if (!(names.length >= 2 && names.length <= 4)) throw new Error('2 a 4 jogadores');
     seed = (seed >>> 0) || 1;
     const s = {
       version: 0, phase: 'playing', boardSide: 'A', seed, rng: seed, maskId: MASK_INFO.id,
-      players: names.map((name, i) => ({ id: 'p' + i, name, board: emptyBoard(), active: [], completed: [], settled: 0, turnsPlayed: 0 })),
+      players: names.map((name, i) => ({ id: 'p' + i, name, bot: !!(bots && bots[i]), board: emptyBoard(), active: [], completed: [], settled: 0, turnsPlayed: 0 })),
       firstPlayerIndex: 0, currentPlayerIndex: 0, round: 1, bag: [], marketGroups: [], animalDeck: [], animalMarket: [],
       turn: freshTurn(), endTrigger: null, eventLog: [],
     };

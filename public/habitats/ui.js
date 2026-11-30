@@ -22,6 +22,8 @@
   const TERR_COLOR = { water: '#5aa8c8', field: '#e4bf55', mountain: '#9aa2ab', tree: '#62a05a', trunk: '#a87a54', building: '#c86e58', 'red-single': '#e09a83' };
   const GLYPH = { blue: '≈', gray: '▲', brown: '◎', green: '♣', yellow: 'ψ', red: '⌂' };
   const CAT = [['trees', 'Árvores'], ['mountains', 'Montanhas'], ['fields', 'Campos'], ['buildings', 'Construções'], ['water', 'Água (rio)'], ['animals', 'Animais']];
+  const ROBOS = ['Robô Ipê', 'Robô Jatobá', 'Robô Aroeira', 'Robô Quaresmeira'];
+  const menuBots = () => ui.menuBots || [false, true, true, true];
   const AVATARS = ['raposa', 'cervo', 'coruja', 'lobo'];
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const fx = n => +n.toFixed(1);
@@ -161,7 +163,7 @@
   // ---------- Seletores de UI ----------
   const me = () => H.current(S);
   const viewed = () => (ui.view !== null ? S.players[ui.view] : me());
-  const interactive = () => viewed() === me() && S.phase !== 'finished' && !ui.overlay;
+  const interactive = () => viewed() === me() && S.phase !== 'finished' && !ui.overlay && !me().bot;
   function matchesFor(cardId) { return H.findHabitatMatches(me().board, H.getCard(cardId)); }
   function boardState() {
     const st = {}, p = me();
@@ -218,18 +220,34 @@
     renderBoard();
     renderOverlay();
     setTimeout(() => { ui.newLayer = null; ui.newAnimal = null; ui.doneNew = false; }, 0);
+    maybeBot();
+  }
+  // Robôs: um comando por vez, com uma pausa para dar para acompanhar no tabuleiro.
+  let botTimer = 0;
+  const botCanRun = () => S && ui.screen === 'game' && S.phase !== 'finished' && me().bot && !ui.overlay;
+  function maybeBot() { if (!botTimer && botCanRun()) botTimer = setTimeout(botTick, reduced() ? 250 : 650); }
+  function botTick() {
+    botTimer = 0;
+    if (!botCanRun()) return;
+    Object.assign(ui, { view: null, selToken: null, selActive: null, inspect: null, hover: null });
+    const cmd = Bot.next(S), name = me().name;
+    if (!cmd || cmd.type === 'END_TURN' || !act(cmd)) { endTurn(); return; }
+    if (cmd.type === 'PLACE_TOKEN') ui.newLayer = cmd.cell;
+    if (cmd.type === 'SETTLE_ANIMAL') { ui.newAnimal = cmd.cell; toast(name + ' assentou ' + H.getCard(cmd.cardId).name); }
+    if (cmd.type === 'DRAFT_ANIMAL') toast(name + ' adquiriu ' + H.getCard(me().active[me().active.length - 1].cardId).name);
+    render();
   }
 
   const LOGO = '<svg viewBox="0 0 42 26" aria-hidden="true"><polygon points="0,26 14,6 22,16 28,8 42,26" fill="#2f5a3f"/><polygon points="14,6 18,12 14,11 11,14" fill="#fff" opacity=".8"/><polygon points="28,8 31,12 28,12" fill="#fff" opacity=".8"/></svg>';
 
   function gameHTML() {
-    const p = me(), t = S.turn, totals = {};
+    const p = me(), t = S.turn, totals = {}, watch = !!p.bot;
     S.players.forEach(pl => { totals[pl.id] = H.scorePlayer(pl).total; });
     const bumped = id => ui.lastTotals[id] !== undefined && ui.lastTotals[id] !== totals[id];
     const playersHTML = S.players.map((pl, i) => {
       const cur = i === S.currentPlayerIndex, vw = viewed() === pl;
       return `<div class="player${cur ? ' cur' : ''}${vw ? ' viewing' : ''}" role="button" tabindex="0" data-view="${i}" title="${cur ? 'Jogador da vez' : 'Inspecionar a paisagem de ' + esc(pl.name)} · ${pl.active.length} carta(s) ativa(s)">
-        <span class="av">${A.portrait(AVATARS[i % 4])}</span><span class="nm">${esc(pl.name)}</span>
+        <span class="av">${A.portrait(AVATARS[i % 4])}</span><span class="nm">${pl.bot ? '🤖 ' : ''}${esc(pl.name)}</span>
         <button class="pts${bumped(pl.id) ? ' bump' : ''}" data-score="${i}" style="border:0;background:none;color:inherit" title="Ver pontuação por categoria"><span class="star">★</span>${totals[pl.id]}</button></div>`;
     }).join('');
     ui.lastTotals = totals;
@@ -240,7 +258,7 @@
     const groupsHTML = S.marketGroups.map((g, i) => {
       if (t.group === i) return `<div class="group taken" aria-label="Conjunto escolhido">na sua bandeja</div>`;
       if (!g || !g.length) return `<div class="group taken">vazio</div>`;
-      const feas = H.groupFeasible(S, i), dis = t.group !== null || S.phase === 'finished';
+      const feas = H.groupFeasible(S, i), dis = t.group !== null || S.phase === 'finished' || watch;
       return `<button class="group" data-group="${i}" ${dis ? 'disabled' : ''} title="${dis ? 'Você já escolheu um conjunto' : feas ? 'Pegar este conjunto' : 'Sem espaço para estas peças'}" aria-label="Conjunto ${i + 1}: ${g.map(x => TNAME[x]).join(', ')}">${g.map(x => tokenSVG(x)).join('')}</button>`;
     }).join('');
 
@@ -253,7 +271,7 @@
         <span class="por">${A.portrait(id)}</span>
         <span><div class="nm">${esc(c.name)}</div>${sel ? slotsHTML(c, 0) : diagram(c)}</span>
         <span class="val"><span class="star">★</span>${c.points[c.points.length - 1]}<small>máx</small></span>
-        ${sel ? `<button class="acq" data-draft="${i}" ${why || S.phase === 'finished' ? 'disabled' : ''} title="${why || 'Levar para seus objetivos'}">Adquirir</button>` : ''}</div>`;
+        ${sel ? `<button class="acq" data-draft="${i}" ${why || S.phase === 'finished' || watch ? 'disabled' : ''} title="${why || 'Levar para seus objetivos'}">Adquirir</button>` : ''}</div>`;
     }).join('');
 
     const activeHTML = [0, 1, 2, 3].map(i => {
@@ -274,7 +292,7 @@
     return `<div class="app">
       <header><div class="logo">${LOGO}HABITATS</div>
         <span class="pill" title="Peças na bolsa: ${S.bag.length} · cartas no baralho: ${S.animalDeck.length}">Rodada ${S.round}</span>
-        <span class="turn${S.phase === 'lastRound' ? ' last' : ''}" title="${esc(turnStep())}">👤 Vez de ${esc(p.name)} <small>${S.phase === 'lastRound' ? '· última rodada' : ''}</small></span>
+        <span class="turn${S.phase === 'lastRound' ? ' last' : ''}" title="${esc(turnStep())}">${p.bot ? '🤖' : '👤'} Vez de ${esc(p.name)} <small>${p.bot ? '· pensando… ' : ''}${S.phase === 'lastRound' ? '· última rodada' : ''}</small></span>
         <div class="tools"><button class="iconbtn" data-overlay="rules" title="Como jogar" aria-label="Como jogar">?</button><button class="iconbtn" data-overlay="settings" title="Configurações" aria-label="Configurações">⚙</button></div></header>
       <nav class="groups" aria-label="Conjuntos de terrenos">${groupsHTML}</nav>
       <aside class="left" aria-label="Jogadores">${playersHTML}${scoreHTML}</aside>
@@ -282,7 +300,7 @@
       <aside class="right" aria-label="Mercado de animais">${marketHTML}</aside>
       <section class="active" aria-label="Seus objetivos">${activeHTML}${doneHTML}</section>
       <section class="end"><div class="tray" aria-label="Bandeja de peças">${trayTokens}</div>
-        <button class="endbtn" data-end ${canEnd ? '' : 'disabled'} title="${canEnd ? 'Encerrar o turno' + warn : esc(turnStep())}">▶ Finalizar turno</button></section>
+        <button class="endbtn" data-end ${canEnd && !watch ? '' : 'disabled'} title="${canEnd ? 'Encerrar o turno' + warn : esc(turnStep())}">▶ Finalizar turno</button></section>
     </div>`;
   }
 
@@ -360,7 +378,7 @@
     if (!act({ type: 'END_TURN' })) return;
     Object.assign(ui, { selToken: null, selActive: null, inspect: null, view: null, hover: null, cat: null, scorePop: false, focus: null });
     if (S.phase === 'finished') { ui.overlay = 'results'; drop(SAVE); }
-    else toast(`${prev} encerrou · vez de ${me().name}`);
+    else if (!me().bot) toast(`${prev} encerrou · vez de ${me().name}`);
     render();
   }
 
@@ -377,6 +395,7 @@
     if (d.score !== undefined) { e.stopPropagation(); const i = +d.score; ui.scorePop = !(ui.scorePop && ui.view === (i === S.currentPlayerIndex ? null : i)) ; ui.view = i === S.currentPlayerIndex ? null : i; ui.cat = null; render(); return; }
     if (d.cat) { ui.cat = ui.cat === d.cat ? null : d.cat; render(); return; }
     if (d.view !== undefined) { const i = +d.view; ui.view = i === S.currentPlayerIndex || ui.view === i ? null : i; ui.cat = null; ui.hover = null; render(); return; }
+    if (me().bot && (d.group !== undefined || d.tok !== undefined || d.draft !== undefined || d.active || d.end !== undefined)) return;
     if (d.group !== undefined) { if (act({ type: 'SELECT_TOKEN_GROUP', index: +d.group })) { ui.selToken = 0; ui.selActive = null; ui.inspect = null; } render(); return; }
     if (d.tok !== undefined) { const i = +d.tok; ui.selToken = ui.selToken === i ? null : i; ui.selActive = null; ui.inspect = null; ui.view = null; render(); return; }
     if (d.draft !== undefined) { e.stopPropagation(); if (act({ type: 'DRAFT_ANIMAL', index: +d.draft })) { const id = me().active[me().active.length - 1].cardId; ui.inspect = null; ui.selActive = matchesFor(id).length ? id : null; } render(); return; }
@@ -412,31 +431,44 @@
     const n = ui.menuN || 2;
     return `<div class="overlay" style="background:transparent"><div class="dialog menu">
       <div class="brand">${LOGO.replace('viewBox', 'width="56" height="34" viewBox')}HABITATS</div>
-      <p class="note">Monte paisagens com terrenos empilhados e acolha animais em seus habitats. Jogo local (mesmo dispositivo) para 2–4 pessoas.</p>
+      <p class="note">Monte paisagens com terrenos empilhados e acolha animais em seus habitats. De 2 a 4 no mesmo aparelho, com robôs se quiser.</p>
       ${saved && saved.phase !== 'finished' ? `<button class="btn" data-cmd="resume" style="width:100%;margin:8px 0">Continuar partida salva (rodada ${saved.round})</button>` : ''}
       <label for="np">Participantes</label>
       <select id="np">${[2, 3, 4].map(i => `<option ${i === n ? 'selected' : ''}>${i}</option>`).join('')}</select>
-      ${Array.from({ length: n }, (_, i) => `<label for="pn${i}">Jogador ${i + 1}</label><input id="pn${i}" maxlength="16" value="${esc((ui.menuNames || [])[i] || 'Jogador ' + (i + 1))}">`).join('')}
+      ${Array.from({ length: n }, (_, i) => { const bot = menuBots()[i]; return `<label for="pn${i}">Vaga ${i + 1}</label><div style="display:flex;gap:8px"><input id="pn${i}" maxlength="16" value="${esc((ui.menuNames || [])[i] || (bot ? ROBOS[i] : 'Jogador ' + (i + 1)))}"><select id="pb${i}" style="width:auto" aria-label="Quem joga na vaga ${i + 1}"><option value="0" ${bot ? '' : 'selected'}>👤 Pessoa</option><option value="1" ${bot ? 'selected' : ''}>🤖 Robô</option></select></div>`; }).join('')}
       <label for="seed">Semente (opcional, para repetir uma partida)</label><input id="seed" inputmode="numeric" placeholder="aleatória">
       <div class="row"><button class="btn" data-cmd="start">Começar partida</button><button class="btn ghost" data-overlay="rules">Como jogar</button></div>
       <p class="note"><a href="/">← Voltar para a Vila</a> · Lado A do tabuleiro. Solo, lado B e Espíritos ainda não estão disponíveis.</p></div></div>`;
   }
   function bindMenu() {
     const np = document.getElementById('np');
-    if (np) np.onchange = () => { ui.menuNames = [...document.querySelectorAll('[id^=pn]')].map(i => i.value); ui.menuN = +np.value; render(); };
+    const keep = () => {
+      ui.menuNames = [...document.querySelectorAll('[id^=pn]')].map(i => i.value);
+      ui.menuBots = menuBots().map((b, i) => { const sel = document.getElementById('pb' + i); return sel ? sel.value === '1' : b; });
+    };
+    if (np) np.onchange = () => { keep(); ui.menuN = +np.value; render(); };
+    document.querySelectorAll('[id^=pb]').forEach((sel, i) => {
+      sel.onchange = () => {
+        const inp = document.getElementById('pn' + i);
+        if (sel.value === '1' && /^Jogador d$/.test(inp.value)) inp.value = ROBOS[i];
+        if (sel.value === '0' && ROBOS.includes(inp.value)) inp.value = 'Jogador ' + (i + 1);
+        keep();
+      };
+    });
   }
   function menuCmd(cmd) {
     if (cmd === 'start') {
       const names = [...document.querySelectorAll('[id^=pn]')].map((i, k) => i.value.trim() || 'Jogador ' + (k + 1));
+      const bots = names.map((_, k) => document.getElementById('pb' + k).value === '1');
       const sv = document.getElementById('seed').value.trim();
       const seed = sv ? (parseInt(sv, 10) >>> 0) : (Math.random() * 2 ** 32) >>> 0;
-      S = H.newGame({ names, seed }); store(SAVE, S);
+      S = H.newGame({ names, seed, bots }); store(SAVE, S);
       Object.assign(ui, { screen: 'game', overlay: null, view: null, selToken: null, selActive: null, inspect: null, lastTotals: {} });
       toast(`${me().name} começa`);
     }
     if (cmd === 'resume') { S = load(SAVE); ui.screen = 'game'; ui.overlay = null; }
     if (cmd === 'menu') { ui.screen = 'menu'; ui.overlay = null; }
-    if (cmd === 'again') { ui.menuNames = S.players.map(p => p.name); ui.menuN = S.players.length; ui.screen = 'menu'; ui.overlay = null; S = null; }
+    if (cmd === 'again') { ui.menuNames = S.players.map(p => p.name); ui.menuBots = S.players.map(p => p.bot); ui.menuN = S.players.length; ui.screen = 'menu'; ui.overlay = null; S = null; }
     render();
   }
 

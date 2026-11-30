@@ -80,7 +80,7 @@
       j.res.forEach((r, i) => {
         if (i < ja.res.length && (r.id == null || antes.has(r.id))) return;
         const nv = r.id != null ? M.CARTAS[r.id].nv : r.nv, f = r.id != null ? foto.cartas[r.id] : null;
-        const alvo = q(`[data-slots="${pid}"] [data-res="${i}"]`) || q(`[data-res-adv="${pid}"] > :last-child`);
+        const alvo = q(`[data-slots="${pid}"] [data-res="${i}"]`) || q(`[data-res-adv="${pid}"] > :nth-child(${i + 1})`);
         const de = f ? f.rect : foto.montes[nv];
         if (alvo && de) {
           alvo.style.visibility = "hidden";

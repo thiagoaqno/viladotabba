@@ -36,15 +36,21 @@
     return `<button class="pilha ${c} ${n === 0 ? "n0" : ""} ${k ? "sel" : ""} ${usa ? "usa" : ""}" style="--c:var(--g-${c});--h:${Math.max(altura - 1, 0)}" data-ficha="${c}" ${livre ? "" : "disabled"} aria-label="${h(rot)}" aria-pressed="${k ? "true" : "false"}"><span class="torre">${torre || '<span class="disco vazio"></span>'}<span class="topo-gema">${A.gema(c, 26)}</span></span><span class="qt">${n}</span>${k > 1 ? `<span class="x">×${k}</span>` : ""}${k || usa ? `<span class="ok-tag" aria-hidden="true">✓</span>` : ""}</button>`;
   }
   // adversário compacto: bônus (cartas, retângulos) e fichas (círculos) por cor, reservas e patronos
+  // adversário: avatar, nome, pontos e a barra até 15; as cartas compradas em pilhinhas por cor (retângulos, com o
+  // desconto), as fichas (círculos), as reservas como versos de carta (as escondidas só mostram o nível) e os retratos
+  // dos patronos que já visitaram
   function adversario(p, J, idx, { vez = false } = {}) {
-    const b = bonusDe(J);
-    const lb = M.CORES.map((c) => `<span class="bonus-chip ${b[c] ? "" : "zero"}" style="background:var(--g-${c})${c === "b" ? ";color:#1e2430;text-shadow:none" : ""}" data-bon="${p.id}-${c}" title="Desconto de ${NOMES[c]}">${b[c]}</span>`).join("") + `<span></span>`;
-    const lf = M.TODAS.map((c) => `<span class="ficha-chip ${J.f[c] ? "" : "zero"}" data-inv="${p.id}-${c}" title="Fichas de ${NOMES[c]}">${A.gema(c, 11)}${J.f[c]}</span>`).join("");
-    const res = J.res.map((r) => `<span class="costas nv${r.id != null ? M.CARTAS[r.id].nv : r.nv}"></span>`).join("");
-    return `<button class="adv ${vez ? "vez" : ""}" data-adv="${p.id}" aria-label="${h(p.name)}: ${J.pts} pontos. Toque para ver tudo.">
-      <span class="cab">${A.avatar(p.name, idx, p.bot, 34)}<span class="nome">${h(p.name)}<small>${vez ? `<span class="vez-tag">Jogando agora</span>` : p.online ? `${J.cartas.length} carta${J.cartas.length === 1 ? "" : "s"}` : "desconectado"}</small></span><span class="pts" data-pts="${p.id}">${ESTRELA}${J.pts}</span></span>
-      <span class="recursos"><span class="tipo" title="Descontos (cartas)">${I_CARTA}</span>${lb}<span class="tipo" title="Fichas">${I_FICHA}</span>${lf}</span>
-      <span class="rodape"><span>Reservas <b>${J.res.length}/3</b></span><span class="res-adv" data-res-adv="${p.id}">${res}</span><span style="margin-left:auto">Patronos <b>${J.pat.length}</b></span></span></button>`;
+    const b = bonusDe(J), total = M.soma(J.f);
+    const pilhas = M.CORES.map((c) => `<span class="av-pilha ${b[c] ? "" : "zero"}" data-bon="${p.id}-${c}" title="${b[c]} carta${b[c] === 1 ? "" : "s"} de ${NOMES[c]} (desconto +${b[c]})" style="--c:var(--g-${c})">${b[c] > 1 ? '<i class="av-atras"></i>' : ""}<span class="av-carta">${A.gema(c, 12)}<b>${b[c]}</b></span></span>`).join("");
+    const fichas = M.TODAS.map((c) => `<span class="av-ficha ${J.f[c] ? "" : "zero"}" data-inv="${p.id}-${c}" title="${J.f[c]} ficha${J.f[c] === 1 ? "" : "s"} de ${NOMES[c]}"><span class="token ${c}">${A.gema(c, 11)}</span><b>${J.f[c]}</b></span>`).join("");
+    const res = [0, 1, 2].map((i) => { const r = J.res[i]; if (!r) return '<span class="av-res vazia"></span>'; const nv = r.id != null ? M.CARTAS[r.id].nv : r.nv; return `<span class="av-res">${A.verso(nv)}</span>`; }).join("");
+    const pats = J.pat.map((id) => `<span class="av-pat" title="${h(M.PATRONOS[id].nome)}">${A.retrato(id, M.PATRONOS[id].nome, 22)}</span>`).join("");
+    return `<button class="adv ${vez ? "vez" : ""}" data-adv="${p.id}" aria-label="${h(p.name)}: ${J.pts} pontos, ${J.cartas.length} cartas, ${total} fichas, ${J.res.length} reservas. Toque para ver tudo.">
+      <span class="cab"><span class="av-avatar">${A.avatar(p.name, idx, p.bot, 40)}</span><span class="nome">${h(p.name)}<small>${vez ? '<span class="vez-tag">Jogando agora</span>' : p.online ? `${J.cartas.length} carta${J.cartas.length === 1 ? "" : "s"} · ${total}/10 fichas` : "desconectado"}</small></span><span class="pts" data-pts="${p.id}">${ESTRELA}${J.pts}</span></span>
+      <span class="av-barra"><i style="width:${Math.min(100, (J.pts / M.META) * 100)}%"></i></span>
+      <span class="av-pilhas">${pilhas}</span>
+      <span class="av-fichas">${fichas}</span>
+      <span class="av-rodape"><span class="av-reservas" data-res-adv="${p.id}">${res}</span><span class="av-pats">${pats || '<small>sem patronos</small>'}</span></span></button>`;
   }
   // o meu painel: pontos à esquerda, os cinco grupos de cor (+ ouro) no meio, as reservas à direita
   function patrimonio(p, J, idx, { vez = false, podeComprar = () => false, selRes = null } = {}) {

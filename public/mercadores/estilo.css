@@ -648,3 +648,96 @@ body.sem-animacao *,body.sem-animacao *::before,body.sem-animacao *::after{anima
 .toast{top:calc(var(--topo) + 12px);bottom:auto}
 @keyframes toastEntra{from{opacity:0;transform:translate(-50%,-10px) scale(.96)}to{opacity:1;transform:translate(-50%,0)}}
 .monte .m-nv{margin-top:calc(var(--ch) * .13);font-size:calc(var(--ch) * .075);background:#0b1220b3;padding:0 5px;border-radius:4px}
+
+/* ================= proporções: topo fino, banco ao lado do mercado, cartas maiores ================= */
+:root{--topo:44px;--nobres:64px;--base:156px;--colbanco:196px;--adv:248px;
+  /* a altura das cartas agora só disputa com o topo, os patronos e o patrimônio (o banco foi para o lado) */
+  --ch:clamp(110px,min(calc((100vh - var(--topo) - var(--base) - var(--nobres) - 52px) / 3),calc((100vw - var(--adv) - 44px - var(--colbanco) - 80px) / 5 / .72)),250px);
+  --cw:calc(var(--ch) * .72)}
+.topo{height:var(--topo);padding:0 14px;gap:12px}
+.logo b{font-size:17px}
+.turno{padding:4px 16px;font-size:12px}
+.topo .acoes .icone{height:32px}
+.partida{grid-template-columns:var(--adv) 1fr 300px}
+.partida.recolhido{grid-template-columns:var(--adv) 1fr 44px}
+.centro{display:grid;grid-template-columns:auto var(--colbanco);grid-template-rows:auto auto;justify-content:center;align-content:center;column-gap:16px;row-gap:10px;padding:10px}
+.centro .nobres{grid-column:1/-1;height:var(--nobres)}
+.centro .mercado{grid-column:1}
+/* a coluna do banco: título da ação, as 6 pilhas em 2 colunas, o resumo e os botões, um embaixo do outro */
+.barra-acao{grid-column:2;width:var(--colbanco);max-width:none;height:auto;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:14px 12px}
+.barra-acao .ba-rot{min-width:0;justify-content:center;text-align:center}
+.barra-acao .banco{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 14px;justify-items:center;height:auto}
+.ba-resumo{border:0;padding:0;align-items:center;min-width:0}
+.ba-resumo .chips{justify-content:center}
+.ba-botoes{flex-direction:column;align-items:stretch;min-width:0}
+.ba-botoes .btn{width:100%}
+.acoes-turno{flex-direction:column;width:100%}
+.acao{width:100%;justify-content:flex-start}
+/* nobres mais baixos */
+.nobre{padding:4px 10px 4px 4px}
+.nobre .retrato{height:calc(var(--nobres) - 8px)}
+/* números das cartas acompanham o tamanho novo */
+.carta .faixa{height:22%}
+
+/* ================= adversário mais completo ================= */
+.adversarios{padding:10px;gap:10px}
+.adv{padding:12px;border-radius:var(--r3);background:linear-gradient(180deg,#1d232c,#171c23);display:grid;gap:8px}
+.adv.vez{border-color:var(--gold);box-shadow:0 0 0 1px #d4af6755,0 6px 20px #d4af671a}
+.adv .cab{gap:10px}
+.av-avatar{border-radius:50%;padding:2px;background:linear-gradient(135deg,#8f7545,#3a3f48);flex:none}
+.adv.vez .av-avatar{background:linear-gradient(135deg,#f0d79c,#c79c4b)}
+.av-avatar .avatar{display:block}
+.adv .nome{font-size:14px}
+.adv .pts{font-size:22px}
+.av-barra{display:block;height:4px;border-radius:2px;background:var(--border);overflow:hidden}
+.av-barra i{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold))}
+.av-pilhas{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.av-pilha{position:relative;height:40px}
+.av-carta,.av-atras{position:absolute;inset:0 3px 0 0;border-radius:5px;border:1px solid #0006}
+.av-carta{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 85%,#fff),color-mix(in srgb,var(--c) 70%,#000));box-shadow:var(--sh1)}
+.av-carta b{font:700 13px var(--sans);color:#fff;text-shadow:0 1px 2px #000}
+.av-atras{transform:translate(3px,-3px);background:color-mix(in srgb,var(--c) 55%,#000);inset:0 0 0 3px}
+.av-pilha.zero .av-carta{background:transparent;border:1px dashed var(--border);box-shadow:none}
+.av-pilha.zero .av-carta .gema-svg{opacity:.35}.av-pilha.zero .av-carta b{color:var(--muted);text-shadow:none}
+.av-fichas{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.av-ficha{display:flex;flex-direction:column;align-items:center;gap:1px}
+.av-ficha .token{width:24px;height:24px}.av-ficha .token .gema-svg{width:12px;height:12px}
+.av-ficha b{font:700 11.5px var(--sans)}
+.av-ficha.zero{opacity:.35}
+.av-rodape{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.av-reservas{display:flex;gap:4px}
+.av-res{position:relative;width:22px;height:31px;border-radius:3px;overflow:hidden;box-shadow:var(--sh1)}
+.av-res .verso{position:absolute;inset:0;width:100%;height:100%}
+.av-res.vazia{border:1px dashed var(--border);box-shadow:none}
+.av-pats{display:flex;gap:3px}
+.av-pats small{font-size:11px;color:var(--muted)}
+.av-pat .retrato{width:22px;border:1px solid var(--gold2);border-radius:4px}
+
+/* telas baixas (notebook 768): tudo mais compacto, cartas ainda grandes */
+@media (max-height:860px){:root{--topo:40px;--nobres:56px;--base:132px;--colbanco:176px}
+  .barra-acao{gap:8px;padding:10px}
+  .barra-acao .banco{gap:2px 10px}
+  .eu{padding:6px 10px}.eu .pontos b{font-size:22px}
+  .grupo{width:88px;padding:5px}.mini{width:30px;height:40px}.pilha-cartas{height:44px;width:44px}
+  .slot{--ch:calc(var(--base) - 44px)}
+  .adv{padding:9px;gap:6px}.av-pilha{height:32px}}
+@media (max-width:1400px){:root{--adv:226px}}
+@media (max-width:1100px){
+  .centro{display:flex;flex-direction:column}
+  .barra-acao{width:100%;flex-direction:column}
+  .barra-acao .banco{grid-template-columns:repeat(6,1fr)}
+  .acoes-turno{flex-direction:row}
+  :root{--ch:clamp(96px,calc((100vw - 52px) / 5 / .72),190px)}}
+/* coluna dos adversários: sem rolagem lateral e com barra de rolagem discreta */
+.adversarios{overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#343B45 transparent}
+.adv{min-width:0;width:100%}
+.adv .cab{min-width:0}
+.adv .pts{flex:none}
+@media (max-width:1400px){:root{--adv:236px}}
+@media (max-height:860px){
+  .adv{padding:8px 10px;gap:5px}
+  .av-avatar .avatar{width:34px;height:34px}
+  .adv .pts{font-size:19px}
+  .av-pilha{height:28px}.av-carta{flex-direction:row;gap:3px}.av-carta .gema-svg{width:10px;height:10px}
+  .av-ficha .token{width:20px;height:20px}.av-ficha .token .gema-svg{width:10px;height:10px}.av-ficha b{font-size:10.5px}
+  .av-res{width:18px;height:25px}.av-pat .retrato{width:18px}}

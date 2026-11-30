@@ -552,6 +552,14 @@ h = troca(h, "function netStartOnlineNow(m){NET.cfg=netCfg(m.cfg);", "function n
   h = troca(h, "if(!window.WebGLRenderingContext)", () => otimizacao + "\nif(!window.WebGLRenderingContext)", { todas: false, nome: "desempenho do tecido" });
 }
 
+// as colisões do cenário (2026-11-30): peças giradas sem sobra nos cantos, a turbina e o avião caído do Simoun e os postes das
+// tendas beduínas (ferramentas/tiro-colisoes.js; as trocas do avião em tiro-colisoes-trocas.js)
+{
+  for (const [nome, de, para] of require("./tiro-colisoes-trocas.js")) h = troca(h, de, para, { todas: false, nome });
+  const colisoes = fs.readFileSync(path.join(__dirname, "tiro-colisoes.js"), "utf8");
+  h = troca(h, "if(!window.WebGLRenderingContext)", () => colisoes + "\nif(!window.WebGLRenderingContext)", { todas: false, nome: "colisões do cenário" });
+}
+
 // o perfil da Vila (servidor/jogos/tiro-perfil.js): roda antes do jogo, para o progresso do servidor já estar no navegador
 fs.copyFileSync(path.join(__dirname, "..", "servidor", "jogos", "tiro-reset-arsenal.js"), path.join(OUT, "arsenal-versao.js"));
 fs.copyFileSync(path.join(__dirname, "tiro-perfil-cliente.js"), path.join(OUT, "perfil-galera.js"));

@@ -4583,11 +4583,11 @@ M.cls=2;M.color([0.035,0.04,0.045]);for(const[z,y]of[[-0.8,0.15],[-0.52,0.15],[0
 M.cls=2;M.color([0.75,0.76,0.78]);for(let i=0;i<4;i++)for(let k=0;k<7;k++){const f=(a,b)=>ov(0.12+i*0.22+a*0.06,0.08+k*0.135+b*0.05,-0.08);M.surf('cabin',1,1,f,{uL:1,vL:1,flipN:!inward(f)});}
 M.cls=1;M.color([0.36,0.38,0.41]);M.surf('cabin',1,24,(u,v)=>P(XF1-0.1,u*Ri,v*TAU),{uL:Ri,vL:TAU*Ri,flipN:true,pole:()=>[1,0,0]});M.color([0.28,0.3,0.33]);M.quad('cabin',[XF1-0.094,yf,Z(-0.42)],[XF1-0.094,yf,Z(0.42)],[XF1-0.094,yf+1.92,Z(0.42)],[XF1-0.094,yf+1.92,Z(-0.42)],[1,0,0]);M.restore();for(const s of[1,-1])M.place(PF.smPilotSeat(),xd(2.8),yf,Z(s*0.56),0,{cls:2});const ncut=[0.3,0.7,1.1,1.6,2.2,2.9,3.7,4.5,NL];for(let i=0;i<ncut.length-1;i++){const d0=ncut[i],d1=ncut[i+1],s=sec(d0+(d1-d0)*0.35),x0=XF1+NL-d1,x1=XF1+NL-d0;for(const[f0,f1,fh]of[[0,0.35,0.2],[0.35,0.6,0.48],[0.6,0.8,0.7],[0.8,0.97,0.9]]){const h=s.yc+s.ry*Math.sqrt(1-fh*fh);if(!f0)DECOR.col(x0,x1,y0-0.5,h,Z(-f1*s.rz),Z(f1*s.rz),'metal');else for(const sg of[-1,1])DECOR.col(x0,x1,y0-0.5,h,Math.min(Z(sg*f0*s.rz),Z(sg*f1*s.rz)),Math.max(Z(sg*f0*s.rz),Z(sg*f1*s.rz)),'metal');}}
 const TL=7.5,ts=(t)=>{const r=lerp(Rf,0.32,Math.pow(t,1.15));return{x:XR0-TL*t,y:cy+(Rf-r)*0.86,r};};M.save().local(1);M.cls=0;M.color([1,1,1]);M.surf('hull',10,24,(u,v)=>{const s=ts(u),th=v*TAU-Math.PI/2,p=[s.x,s.y+s.r*Math.sin(th),Z(s.r*Math.cos(th))];M.tint=liv(p[0],p[1]-0.35*u);return p;},{uL:TL,vL:TAU*1.2,flipN:true});M.tint=null;M.color([0.1,0.1,0.11]);const te=ts(1);M.save().move(te.x+0.05,te.y,Z(0)).rotZ(Math.PI/2);M.cyl('dark',0.2,0.3,10,{r1:0.24});M.restore();const fa=ts(0.12),fb=ts(0.86),fy=(s)=>s.y+s.r-0.12,F=[[fa.x-0.6,fy(fa)],[fb.x+0.2,fy(fb)],[fb.x-1.6,fy(fb)+5.6],[fa.x-4.2,fy(fa)+5.6]];const fin=(k,d)=>[F[k][0],F[k][1],Z(d)],fth=(k)=>(k<2?0.16:0.07);M.color(blue);for(const s of[-1,1])M.quad('hull',fin(0,s*fth(0)),fin(1,s*fth(1)),fin(2,s*fth(2)),fin(3,s*fth(3)),[0,0,s]);M.quad('hull',fin(0,-fth(0)),fin(0,fth(0)),fin(3,fth(3)),fin(3,-fth(3)),[0.94,0.35,0]);M.quad('hull',fin(3,-fth(3)),fin(3,fth(3)),fin(2,fth(2)),fin(2,-fth(2)),[0,1,0]);M.quad('hull',fin(2,-fth(2)),fin(2,fth(2)),fin(1,fth(1)),fin(1,-fth(1)),[-0.96,-0.27,0]);const fpt=(u,w)=>{const yA=lerp(F[0][1],F[3][1],w),xLE=lerp(F[0][0],F[3][0],w),xTE=lerp(F[1][0],F[2][0],w);return[lerp(xLE,xTE,u),yA];};for(const[w0,w1,col]of[[0.28,0.36,[0.36,0.55,0.86]],[0.42,0.5,[0.64,0.78,0.95]],[0.56,0.62,[0.92,0.94,0.97]],[0.68,0.75,[0.36,0.55,0.86]]]){M.color(col);for(let i=0;i<6;i++){const u0=i/6,u1=(i+1)/6,sag=(u)=>-0.12*Math.sin(u*Math.PI)-0.1*u,p00=fpt(u0,w0+sag(u0)),p10=fpt(u1,w0+sag(u1)),p11=fpt(u1,w1+sag(u1)),p01=fpt(u0,w1+sag(u0));for(const s of[-1,1]){const d=(p)=>s*(lerp(fth(0),fth(3),(p[1]-F[0][1])/5.6)+0.006);M.quad('hull',[p00[0],p00[1],Z(d(p00))],[p10[0],p10[1],Z(d(p10))],[p11[0],p11[1],Z(d(p11))],[p01[0],p01[1],Z(d(p01))],[0,0,s]);}}}
-M.color(white);const hs=ts(0.62);for(const s of[-1,1]){const r0=[hs.x+1.4,hs.y+0.1,Z(s*0.45)],r1=[hs.x-1.1,hs.y+0.1,Z(s*0.45)],t1=[hs.x-2.6,hs.y+0.5,Z(s*6.0)],t0=[hs.x-1.5,hs.y+0.5,Z(s*6.0)];M.quad('hull',r0,r1,t1,t0,[0,1,0]);M.quad('hull',[r0[0],r0[1]-0.14,r0[2]],[t0[0],t0[1]-0.06,t0[2]],[t1[0],t1[1]-0.06,t1[2]],[r1[0],r1[1]-0.14,r1[2]],[0,-1,0]);M.quad('hull',[r0[0],r0[1]-0.14,r0[2]],r0,t0,[t0[0],t0[1]-0.06,t0[2]],[0.9,0,-0.4*s]);for(let k=0;k<3;k++){const f0=k/3,f1=(k+1)/3,la=lerp(r0[0],t0[0],f1),tb=lerp(r1[0],t1[0],f0);DECOR.col(tb,la,r0[1]-0.14,t0[1],Math.min(Z(s*lerp(0.45,6,f0)),Z(s*lerp(0.45,6,f1))),Math.max(Z(s*lerp(0.45,6,f0)),Z(s*lerp(0.45,6,f1))),'metal');}}
-M.restore();DECOR.col(F[2][0],F[0][0],fy(fb),fy(fa)+5.6,Z(-0.18),Z(0.18),'metal');for(let t=0;t<1;t+=0.25){const a=ts(t),b=ts(t+0.25),r=Math.min(a.r,b.r)*0.8;DECOR.col(b.x,a.x,Math.min(a.y,b.y)-r,Math.max(a.y,b.y)+r,Z(-r),Z(r),'metal');}
+M.color(white);const hs=ts(0.62);for(const s of[-1,1]){const r0=[hs.x+1.4,hs.y+0.1,Z(s*0.45)],r1=[hs.x-1.1,hs.y+0.1,Z(s*0.45)],t1=[hs.x-2.6,hs.y+0.5,Z(s*6.0)],t0=[hs.x-1.5,hs.y+0.5,Z(s*6.0)];M.quad('hull',r0,r1,t1,t0,[0,1,0]);M.quad('hull',[r0[0],r0[1]-0.14,r0[2]],[t0[0],t0[1]-0.06,t0[2]],[t1[0],t1[1]-0.06,t1[2]],[r1[0],r1[1]-0.14,r1[2]],[0,-1,0]);M.quad('hull',[r0[0],r0[1]-0.14,r0[2]],r0,t0,[t0[0],t0[1]-0.06,t0[2]],[0.9,0,-0.4*s]);for(let k=0;k<8;k++){const f0=k/8,f1=(k+1)/8,la=lerp(r0[0],t0[0],f1),tb=lerp(r1[0],t1[0],f0);DECOR.col(tb,la,lerp(r0[1],t0[1],f0)-lerp(0.14,0.06,f0),lerp(r0[1],t0[1],f1),Math.min(Z(s*lerp(0.45,6,f0)),Z(s*lerp(0.45,6,f1))),Math.max(Z(s*lerp(0.45,6,f0)),Z(s*lerp(0.45,6,f1))),'metal');}}
+M.restore();for(let k=0;k<12;k++){const w0=k/12,w1=(k+1)/12,wm=(w0+w1)/2;DECOR.col(lerp(F[1][0],F[2][0],wm),lerp(F[0][0],F[3][0],wm),lerp(Math.min(F[0][1],F[1][1]),F[3][1],w0),lerp(Math.max(F[0][1],F[1][1]),F[3][1],w1),Z(-0.18),Z(0.18),'metal');}for(let t=0;t<1-1e-6;t+=0.125){const a=ts(t),b=ts(t+0.125),r=Math.min(a.r,b.r),yc=(a.y+b.y)/2;for(const[kw,kh]of[[0.97,0.4],[0.8,0.65],[0.5,0.9]])DECOR.col(b.x,a.x,yc-kh*r,yc+kh*r,Z(-kw*r),Z(kw*r),'metal');}
 const W0=1.85,W1=15.3,LE=(d)=>cx-1.0-(d-W0)*(7.3/(W1-W0)),TE=(d)=>cx-7.4-(d-W0)*(2.5/(W1-W0)),WY=(d)=>yf+0.12-(d-W0)*0.018,WT=(d)=>lerp(0.62,0.16,(d-W0)/(W1-W0));M.save().local(1);M.cls=0;for(const s of[-1,1]){const pt=(x,y,d)=>[x,y,Z(s*d)],n=(v)=>[v[0],v[1],v[2]*s];M.color([0.86,0.87,0.88]);M.quad('hull',pt(LE(W0),WY(W0),W0),pt(TE(W0),WY(W0),W0),pt(TE(W1),WY(W1),W1),pt(LE(W1),WY(W1),W1),[0,1,0]);M.quad('hull',pt(LE(W0),WY(W0)-WT(W0),W0),pt(TE(W0),WY(W0)-WT(W0),W0),pt(TE(W1),WY(W1)-WT(W1),W1),pt(LE(W1),WY(W1)-WT(W1),W1),[0,-1,0]);M.quad('hull',pt(LE(W0),WY(W0),W0),pt(LE(W0)+0.18,WY(W0)-WT(W0)*0.5,W0),pt(LE(W1)+0.06,WY(W1)-WT(W1)*0.5,W1),pt(LE(W1),WY(W1),W1),n([0.8,0.5,0.3]));M.quad('hull',pt(LE(W0)+0.18,WY(W0)-WT(W0)*0.5,W0),pt(LE(W0),WY(W0)-WT(W0),W0),pt(LE(W1),WY(W1)-WT(W1),W1),pt(LE(W1)+0.06,WY(W1)-WT(W1)*0.5,W1),n([0.8,-0.5,0.3]));M.quad('hull',pt(TE(W0),WY(W0),W0),pt(TE(W0),WY(W0)-WT(W0),W0),pt(TE(W1),WY(W1)-WT(W1),W1),pt(TE(W1),WY(W1),W1),n([-0.95,0,-0.3]));M.quad('hull',pt(LE(W1),WY(W1),W1),pt(TE(W1),WY(W1),W1),pt(TE(W1),WY(W1)-WT(W1),W1),pt(LE(W1),WY(W1)-WT(W1),W1),n([0,0,1]));M.color([0.62,0.64,0.66]);for(const f of[0.72,0.9]){const xa=(d)=>lerp(LE(d),TE(d),f);M.quad('hull',pt(xa(W0+0.3)+0.02,WY(W0+0.3)+0.006,W0+0.3),pt(xa(W0+0.3)-0.02,WY(W0+0.3)+0.006,W0+0.3),pt(xa(W1-0.4)-0.02,WY(W1-0.4)+0.006,W1-0.4),pt(xa(W1-0.4)+0.02,WY(W1-0.4)+0.006,W1-0.4),[0,1,0]);}
 M.color([0.84,0.85,0.86]);for(const d of[5.0,8.4,11.6]){const yb=WY(d)-WT(d);M.boxB('hull',TE(d)-0.9,TE(d)+1.4,yb-0.32,yb+0.02,Z(s*d)-0.14,Z(s*d)+0.14,{bevel:0.08});}
-M.color([0.8,0.81,0.82]);M.boxB('hull',LE(5.7)-2.4,LE(5.7)-0.4,WY(5.7)-WT(5.7)-0.45,WY(5.7)-WT(5.7)+0.02,Z(s*5.7)-0.18,Z(s*5.7)+0.18);M.color(blue);const wa=[LE(W1),WY(W1),W1],wb=[TE(W1),WY(W1),W1],wc=[TE(W1)-0.5,WY(W1)+1.6,W1+0.3],wd=[TE(W1)+0.2,WY(W1)+1.6,W1+0.3];for(const k of[-1,1])M.quad('hull',pt(wa[0],wa[1],wa[2]+k*0.04),pt(wb[0],wb[1],wb[2]+k*0.04),pt(wc[0],wc[1],wc[2]+k*0.02),pt(wd[0],wd[1],wd[2]+k*0.02),n([0,0,k]));for(let d=W0;d<W1-0.01;d+=1){const d1=Math.min(W1,d+1),y=WY((d+d1)/2);DECOR.col(Math.max(TE(d),TE(d1)),Math.min(LE(d),LE(d1)),y-WT(d),y,Math.min(Z(s*d),Z(s*d1)),Math.max(Z(s*d),Z(s*d1)),'metal');}}
+M.color([0.8,0.81,0.82]);M.boxB('hull',LE(5.7)-2.4,LE(5.7)-0.4,WY(5.7)-WT(5.7)-0.45,WY(5.7)-WT(5.7)+0.02,Z(s*5.7)-0.18,Z(s*5.7)+0.18);M.color(blue);const wa=[LE(W1),WY(W1),W1],wb=[TE(W1),WY(W1),W1],wc=[TE(W1)-0.5,WY(W1)+1.6,W1+0.3],wd=[TE(W1)+0.2,WY(W1)+1.6,W1+0.3];for(const k of[-1,1])M.quad('hull',pt(wa[0],wa[1],wa[2]+k*0.04),pt(wb[0],wb[1],wb[2]+k*0.04),pt(wc[0],wc[1],wc[2]+k*0.02),pt(wd[0],wd[1],wd[2]+k*0.02),n([0,0,k]));for(let d=W0;d<W1-0.01;d+=0.5){const d1=Math.min(W1,d+0.5),dm=(d+d1)/2,y=WY(dm);DECOR.col(TE(dm),LE(dm),y-WT(dm),y,Math.min(Z(s*d),Z(s*d1)),Math.max(Z(s*d),Z(s*d1)),'metal');}for(let k=0;k<4;k++){const t=(k+0.5)/4,dz=lerp(wa[2],wd[2],t);DECOR.col(lerp(wb[0],wc[0],t),lerp(wa[0],wd[0],t),lerp(wa[1],wd[1],k/4),lerp(wa[1],wd[1],(k+1)/4),Math.min(Z(s*dz),Z(s*(dz+0.001)))-0.06,Math.max(Z(s*dz),Z(s*(dz+0.001)))+0.06,'metal');}}
 M.restore();smPlace(PF.smJetEngine(),cx+3.6,Z(7.6),0.42);smPlace(PF.smJetEngine(),cx+3.0,Z(-7.6),-0.42);return{top};}
 PF.smSeats3=()=>prefab('smSeats3',(M)=>{const navy=[0.1,0.13,0.22],light=[0.88,0.87,0.84],stripe=[0.52,0.5,0.46];M.local(1);for(let k=0;k<3;k++){const z=-0.4+k*0.4;M.color(navy);M.boxB('cabin',-0.22,0.24,0.36,0.5,z-0.18,z+0.18,{bevel:0.03});M.save().move(-0.2,0.46,z).rotZ(0.16);M.color(navy);M.boxB('cabin',-0.06,0.05,0,0.74,-0.18,0.18,{bevel:0.025});for(let i=0;i<5;i++){M.color(i%2?light:stripe);const za=-0.17+(i/5)*0.34,zb=-0.17+((i+1)/5)*0.34;M.quad('canvas',[-0.066,0.5,za],[-0.066,0.5,zb],[-0.066,0.72,zb],[-0.066,0.72,za],[-1,0,0]);}
 M.color(light);M.quad('canvas',[0.056,0.5,-0.17],[0.056,0.5,0.17],[0.056,0.72,0.17],[0.056,0.72,-0.17],[1,0,0]);M.restore();}
@@ -18211,6 +18211,109 @@ setTimeout(() => {
     return passo(t);
   };
 }
+
+/* COLISÕES (hitboxes) do cenário, 2026-11-30 (o Thiago: "arrumar todas as hitbox dos mapas... especialmente turbinas de aviões,
+   postes etc.", no mapa do deserto, o Simoun). Medido com uma auditoria que monta cada mapa e cruza a malha visível com as caixas
+   de colisão (faces das caixas longe de qualquer coisa desenhada = parede invisível; malha sem caixa perto = atravessa).
+   - Peça girada fora de 90°: a caixa dela virava fatias de 0,5 m, cada uma trocada pela caixa alinhada aos eixos que a contém, e
+     os cantos das fatias sobravam para fora (na turbina do avião, girada 24°, as fatias da borda tinham 5% da face perto do
+     casco). Agora a área girada é cortada em faixas finas (20 cm, ou mais largas em peça grande, até 48 faixas) e cada faixa
+     fica só onde a peça está: o erro na borda cai para uns 10 cm. Peça alinhada (0°, 90°...) continua exatamente igual.
+   - Turbina do avião caído (smJetEngine): a caixa única ia 0,8 m à frente da entrada de ar e cobria os cantos vazios em volta do
+     casco redondo. Agora são degraus que seguem o cilindro, o cone do meio e o suporte de cima.
+   - Tendas beduínas (smBedouin): os postes de madeira (do meio e da frente) não tinham colisão; agora têm.
+   - Poltronas da cabine do avião (smSeats3): sem colisão nenhuma; agora o assento e o encosto colidem.
+   O resto do avião (cauda, estabilizadores, deriva, asa e winglet) é corrigido dentro do smPlane, por troca no
+   ferramentas/tiro-frontline.js. */
+(function () {
+  const col0 = Maker.prototype.col;
+  // o contorno (no chão, x e z) da caixa girada: o fecho convexo dos 8 cantos
+  const fecho = (P) => {
+    P.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], hi = [];
+    for (const p of P) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+    for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; while (hi.length >= 2 && cr(hi[hi.length - 2], hi[hi.length - 1], p) <= 0) hi.pop(); hi.push(p); }
+    return lo.slice(0, -1).concat(hi.slice(0, -1));
+  };
+  // o intervalo (no eixo b) do contorno entre a0 e a1 do eixo a (a0 === a1: só a linha)
+  const intervalo = (Q, ia, a0, a1) => {
+    const ib = 1 - ia; let m = Infinity, M = -Infinity;
+    for (let i = 0; i < Q.length; i++) {
+      const p = Q[i], q = Q[(i + 1) % Q.length];
+      if (p[ia] >= a0 && p[ia] <= a1) { m = Math.min(m, p[ib]); M = Math.max(M, p[ib]); }
+      for (const t of a0 === a1 ? [a0] : [a0, a1]) {
+        if ((p[ia] - t) * (q[ia] - t) < 0) { const b = p[ib] + ((q[ib] - p[ib]) * (t - p[ia])) / (q[ia] - p[ia]); m = Math.min(m, b); M = Math.max(M, b); }
+      }
+    }
+    return m <= M ? [m, M] : null;
+  };
+  Maker.prototype.col = function (x0, x1, y0, y1, z0, z1, m = 'concrete', ray = false, occ = true) {
+    const e = this.m.elements;
+    if (Math.min(Math.abs(e[0]), Math.abs(e[8])) <= 0.02) return col0.call(this, x0, x1, y0, y1, z0, z1, m, ray, occ);
+    const P = []; let ya = Infinity, yb = -Infinity;
+    for (const x of [x0, x1]) for (const y of [y0, y1]) for (const z of [z0, z1]) {
+      const wx = e[0] * x + e[4] * y + e[8] * z + e[12], wy = e[1] * x + e[5] * y + e[9] * z + e[13], wz = e[2] * x + e[6] * y + e[10] * z + e[14];
+      P.push([wx, wz]); ya = Math.min(ya, wy); yb = Math.max(yb, wy);
+    }
+    const Q = fecho(P);
+    let mnx = Infinity, mxx = -Infinity, mnz = Infinity, mxz = -Infinity;
+    for (const [x, z] of Q) { mnx = Math.min(mnx, x); mxx = Math.max(mxx, x); mnz = Math.min(mnz, z); mxz = Math.max(mxz, z); }
+    // as faixas atravessam o lado mais curto (menos caixas); cada uma fica entre o corte no meio dela e o corte cheio
+    const ia = mxx - mnx <= mxz - mnz ? 0 : 1, A0 = ia ? mnz : mnx, A1 = ia ? mxz : mxx, ext = A1 - A0;
+    if (ext < 1e-4) return this;
+    const n = Math.max(2, Math.min(48, Math.ceil(ext / 0.2))), c = ext / n;
+    for (let k = 0; k < n; k++) {
+      const a0 = A0 + k * c, a1 = a0 + c, cheio = intervalo(Q, ia, a0, a1);
+      if (!cheio) continue;
+      const meio = intervalo(Q, ia, a0 + c / 2, a0 + c / 2) || cheio, b0 = (cheio[0] + meio[0]) / 2, b1 = (cheio[1] + meio[1]) / 2;
+      if (b1 - b0 < 1e-4) continue;
+      const bx = ia ? { x0: b0, x1: b1, z0: a0, z1: a1 } : { x0: a0, x1: a1, z0: b0, z1: b1 };
+      this.T.col({ x0: bx.x0, x1: bx.x1, y0: ya, y1: yb, z0: bx.z0, z1: bx.z1 }, m, ray, occ);
+    }
+    return this;
+  };
+
+  // um cilindro deitado no eixo x (centro em y = yc, raio r) em três degraus que seguem a borda redonda
+  const cilindroX = (p, xa, xb, yc, r, m) => {
+    for (const [kz, ky] of [[0.97, 0.4], [0.8, 0.65], [0.5, 0.9]]) p.cols.push({ x0: xa, x1: xb, y0: Math.max(0, yc - ky * r), y1: yc + ky * r, z0: -kz * r, z1: kz * r, m, ray: false, occ: true });
+  };
+  const turbina = PF.smJetEngine;
+  PF.smJetEngine = (...a) => {
+    const p = turbina(...a);
+    if (p.colOk) return p;
+    p.colOk = true; p.cols.length = 0;
+    const ay = 0.92; // o eixo (o casco vai de x -1,8 a 1,8: raio 0,62 na boca, 1,04 no meio)
+    cilindroX(p, -1.85, -0.9, ay, 0.85, 'metal');
+    cilindroX(p, -0.9, 1.8, ay, 1.03, 'metal');
+    p.cols.push({ x0: -2.55, x1: -1.85, y0: ay - 0.3, y1: ay + 0.3, z0: -0.3, z1: 0.3, m: 'metal', ray: false, occ: true }); // o cone do meio
+    p.cols.push({ x0: -1.2, x1: 1.0, y0: ay + 0.9, y1: ay + 1.36, z0: -0.17, z1: 0.17, m: 'metal', ray: false, occ: true }); // o suporte
+    return p;
+  };
+  // as fileiras de 3 poltronas da cabine (smSeats3) não tinham colisão: agora o assento (até 0,5 m, acima do degrau que se sobe
+  // andando) e o encosto inclinado seguram gente e bala; o corredor entre as fileiras dos dois lados continua com 1,2 m
+  const poltronas = PF.smSeats3;
+  PF.smSeats3 = (...a) => {
+    const p = poltronas(...a);
+    if (p.colOk) return p;
+    p.colOk = true;
+    p.cols.push({ x0: -0.22, x1: 0.24, y0: 0, y1: 0.5, z0: -0.58, z1: 0.58, m: 'wood', ray: false, occ: false });
+    p.cols.push({ x0: -0.36, x1: -0.1, y0: 0, y1: 1.15, z0: -0.58, z1: 0.58, m: 'wood', ray: false, occ: false });
+    return p;
+  };
+  const tenda = PF.smBedouin;
+  PF.smBedouin = (w = 7, d = 4.4, seed = 1) => {
+    const p = tenda(w, d, seed);
+    if (p.colOk) return p;
+    p.colOk = true;
+    const hw = w / 2, hd = d / 2, np = Math.max(2, Math.round(w / 2.4));
+    for (let i = 0; i <= np; i++) {
+      const x = -hw + (w * i) / np;
+      p.cols.push({ x0: x - 0.07, x1: x + 0.07, y0: 0, y1: 2.13, z0: -0.37, z1: -0.23, m: 'wood', ray: false, occ: false }); // poste do meio (z = -0,3)
+      p.cols.push({ x0: x - 0.07, x1: x + 0.07, y0: 0, y1: 1.66, z0: hd - 0.07, z1: hd + 0.07, m: 'wood', ray: false, occ: false }); // poste da frente
+    }
+    return p;
+  };
+})();
 
 if(!window.WebGLRenderingContext)$('loadMsg').textContent=_t('WebGL est indisponible sur ce navigateur.');else if(!pwaGate(boot))boot();
 </script>

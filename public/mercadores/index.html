@@ -2,91 +2,89 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="/semzoom.js"></script>
 <title>Mercadores da Vila</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💎</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2 21 9 12 22 3 9Z' fill='%23D4AF67'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Fredoka:wght@500;600;700&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/mercadores/estilo.css">
 </head>
 <body>
-<header class="bar">
-  <div class="bar-in">
-    <a class="tovila" href="/" title="Voltar para a vila">← Vila</a>
-    <div class="brand"><h1>💎 Mercadores da <span>Vila</span></h1></div>
-    <div class="roomtag hidden" id="roomTag"><span class="muted">Sala</span><span class="code" id="rCode"></span><button class="small" id="btnInvite">Convidar</button></div>
+<header class="topo">
+  <a class="logo" href="/" title="Voltar para a Vila"><b>Mercadores</b><span>da Vila</span></a>
+  <div class="info" id="topoInfo"></div>
+  <div class="acoes">
+    <button class="icone" id="bHist" title="Histórico de jogadas" aria-label="Histórico de jogadas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></button>
+    <button class="icone" id="bRegras" title="Regras" aria-label="Regras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg></button>
+    <button class="icone" id="bConfig" title="Configurações" aria-label="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
+    <button class="icone" id="bSair" title="Sair da partida" aria-label="Sair da partida"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
   </div>
 </header>
 
-<div class="wrap">
-  <section id="home" class="hidden">
-    <div class="hero">
-      <div>
-        <h2>Junte pedras,<br>ganhe <em>prestígio</em></h2>
-        <p class="lead">Pegue pedras preciosas, compre cartas que dão desconto para sempre e atraia os patronos da Vila. Quem chegar a 15 pontos fecha a rodada. De 2 a 4, com robôs.</p>
-        <div class="row" id="vitrine" style="margin-top:16px"></div>
-      </div>
-      <div class="panel"><div class="in">
-        <label for="hName">Seu nome</label>
-        <input id="hName" maxlength="8" placeholder="Ex.: Dona Cida" autocomplete="off">
-        <label for="hCode" style="margin-top:14px">Código da sala</label>
-        <input id="hCode" maxlength="5" placeholder="ABCDE" autocomplete="off" style="text-transform:uppercase;letter-spacing:.2em">
-        <div class="row" style="margin-top:14px"><button class="primary" id="btnJoin">Entrar</button><button class="ghost" id="btnWatch">Só assistir</button></div>
-        <div class="or">ou</div>
-        <button id="btnCreate" style="width:100%">Abrir mercado novo</button>
-        <div class="err" id="hErr"></div>
-      </div></div>
+<!-- menu principal -->
+<section id="inicio" class="inicio hidden">
+  <div>
+    <h1>Pedras, cartas<br>e <em>prestígio</em></h1>
+    <p class="lead">Junte pedras preciosas, compre cartas que dão desconto para sempre e conquiste os patronos da Vila. Quem chegar a 15 pontos fecha a rodada. De 2 a 4 jogadores, com a galera ou contra robôs.</p>
+    <div class="vitrine" id="vitrine"></div>
+  </div>
+  <div class="cartao">
+    <div><label class="rotulo" for="hName">Seu nome</label><input id="hName" maxlength="8" placeholder="Ex.: Dona Cida" autocomplete="off"></div>
+    <div class="menu-botoes">
+      <button class="btn ouro" id="bIA"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6"/></svg>Jogar contra robôs</button>
+      <button class="btn" id="bCriar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Criar partida com amigos</button>
     </div>
-  </section>
+    <div class="divisor">ou entre numa sala</div>
+    <div style="display:flex;gap:8px"><input id="hCode" maxlength="5" placeholder="CÓDIGO" autocomplete="off" style="text-transform:uppercase;letter-spacing:.2em" aria-label="Código da sala"><button class="btn" id="bEntrar">Entrar</button><button class="btn leve" id="bAssistir">Assistir</button></div>
+    <div class="menu-botoes"><button class="btn leve" id="bTutorial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14Z"/></svg>Como jogar</button></div>
+    <div class="erro" id="hErr" role="alert"></div>
+  </div>
+</section>
 
-  <section id="lobby" class="hidden">
-    <div class="lobby">
-      <div class="panel"><div class="in">
-        <h2 style="font-size:24px;margin-bottom:12px">No mercado <span class="muted" id="count" style="font:600 15px var(--body)"></span></h2>
-        <div id="plist"></div>
-      </div></div>
-      <div class="panel"><div class="in">
-        <h2 style="font-size:24px;margin-bottom:12px">Partida</h2>
-        <label>Tempo por vez</label><div class="seg" id="cTempo"></div>
-        <label style="margin-top:14px">Robôs</label><div class="seg" id="cRobos"></div>
-        <div id="startBox" style="margin-top:18px"></div>
-        <label style="margin-top:18px">Como joga</label>
-        <ul class="muted" style="margin:0;padding-left:18px;font-size:14px">
-          <li>Na sua vez, <b>uma</b> ação: pegar 3 pedras de cores diferentes; pegar 2 da mesma cor (só se tiver 4 ou mais no banco); reservar uma carta e ganhar 1 ouro; ou comprar uma carta.</li>
-          <li>Toque nas pedras do banco para escolher (toque duas vezes na mesma para pegar 2 dela) e depois em "Pegar".</li>
-          <li>Toque numa carta para comprar ou reservar. O ouro vale qualquer pedra.</li>
-          <li>Cada carta comprada é um <b>desconto permanente</b> de 1 pedra da cor dela.</li>
-          <li>Os <b>patronos</b> visitam sozinhos quem tem os descontos que eles pedem (+3).</li>
-          <li>No máximo 10 pedras e 3 reservas. Chegou a 15 pontos: a rodada termina e ganha quem tiver mais.</li>
-        </ul>
-      </div></div>
-    </div>
-  </section>
+<!-- sala de espera -->
+<section id="sala" class="sala hidden">
+  <div class="cartao">
+    <div class="codigo-sala"><span class="rotulo" style="margin:0">Sala</span><b id="sCode"></b><button class="btn" id="bConvite" style="margin-left:auto">Copiar convite</button></div>
+    <h2>Jogadores <span class="muted" id="sCount" style="font:500 13px var(--sans)"></span></h2>
+    <div id="sLista" style="display:grid;gap:6px"></div>
+    <button class="btn" id="bPronto">Estou pronto</button>
+  </div>
+  <div class="cartao">
+    <h2>Partida</h2>
+    <div><span class="rotulo">Robôs</span><div class="seg" id="cRobos"></div></div>
+    <div><span class="rotulo">Tempo por vez</span><div class="seg" id="cTempo"></div></div>
+    <p class="muted" id="sResumo" style="margin:0;font-size:13px"></p>
+    <div id="sStart"></div>
+  </div>
+</section>
 
-  <section id="game" class="hidden">
-    <div>
-      <div class="tabuleiro" id="tab"></div>
-      <div class="jogs" id="jogs"></div>
-    </div>
-    <div class="lado">
-      <div class="panel">
-        <div class="aviso" id="aviso"></div>
-        <div class="banco" id="banco"></div>
-        <div class="acoes" id="acoes"></div>
-      </div>
-      <div class="panel"><div class="log" id="log"></div></div>
-    </div>
-  </section>
-</div>
-<div class="overlay hidden" id="over"><div class="box" id="overBox"></div></div>
-<div class="toast hidden" id="toast"></div>
+<!-- a partida -->
+<main id="partida" class="partida hidden">
+  <aside class="adversarios" id="advs" aria-label="Adversários"></aside>
+  <div class="centro">
+    <div class="nobres" id="nobres" aria-label="Patronos"></div>
+    <div class="mercado" id="mercado" aria-label="Mercado de cartas"></div>
+    <div class="banco" id="banco" aria-label="Banco de pedras"></div>
+  </div>
+  <aside class="contexto" id="ctx" aria-live="polite">
+    <div class="ctx-cab"><h3 id="ctxTitulo"></h3><button class="icone" id="bRecolher" title="Recolher painel" aria-label="Recolher painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></button></div>
+    <div class="ctx-corpo" id="ctxCorpo"></div>
+  </aside>
+  <section class="patrimonio" id="patrimonio" aria-label="Seu patrimônio"></section>
+</main>
+
+<div id="janela"></div>
+<div class="toast hidden" id="toast" role="status"></div>
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="/noite.js"></script>
 <script src="/comum.js"></script>
 <script src="/mercadores/regras.js"></script>
+<script src="/mercadores/ui/arte.js"></script>
+<script src="/mercadores/ui/componentes.js"></script>
+<script src="/mercadores/ui/animacoes.js"></script>
 <script src="/mercadores/jogo.js"></script>
 </body>
 </html>

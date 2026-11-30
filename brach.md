@@ -1,11 +1,19 @@
-# Mercadores da Vila: visual novo e animações
+# Mercadores da Vila: interface nova (mesa de jogo comercial)
 
-- **Visual novo** (`public/mercadores/estilo.css`, que saiu de dentro do `index.html`): fundo azul-petróleo com dourado, títulos em Cinzel, painéis de vidro e botões arredondados. As cartas agora são de pergaminho, com a faixa do nível, uma pedra grande e o custo em moedas coloridas. As fichas parecem fichas de cassino e os patronos são medalhões de bronze.
-- **Fichas voam:** do banco para o jogador quando ele pega (num arco, girando, uma depois da outra) e de volta ao banco quando paga ou devolve. Os números que mudaram dão um pulo.
-- **Cartas voam:** a carta comprada vai da mesa (ou da reserva) até o desconto da cor dela no painel do jogador. A reservada vai para a área de reservas, e a do topo do monte sai do próprio monte. A carta que repõe a mesa entra virando.
-- **Patrono:** voa até os pontos de quem ele visitou, e os pontos pulam.
-- **Transições:** as telas entram subindo, a janela do fim sobe com mola, a vez de cada jogador tem um brilho passando e o banco e as cartas reagem ao toque.
-- **Cartas compráveis:** contorno verde que respira devagar e um ✓ no canto.
-- Quem pede menos movimento no sistema (`prefers-reduced-motion`) não vê as animações.
+Refeito o visual e a tela da partida a partir da imagem de referência do Thiago, com nome e arte nossos.
 
-Conferido com `node --check`, sem prints (o Thiago testa jogando).
+- **Design system** (`public/mercadores/estilo.css`): tokens de cor (a paleta pedida), tipografia (Cinzel nos títulos, Inter no resto), espaços, raios, sombras e tempos. Fundo de mármore escuro bem discreto.
+- **Layout 16:9 sem rolagem** (conferido em 1366×768 e 1280×720): adversários à esquerda, patronos + mercado + banco no centro, painel de contexto à direita (dá para recolher) e o patrimônio fixo embaixo. Em tablet e celular, tudo fica numa coluna só e o painel vira uma gaveta que sobe de baixo.
+- **Cartas**: pontos e pedra de bônus no alto, cena ilustrada (mina, oficina, mercado, caravana, joalheria, porto, navio, palácio, castelo, cidade, em SVG nosso) e custo na vertical. Estados: comprável (contorno verde + ✓), selecionada (dourado), passar o mouse, carta nova entrando a partir do monte. Para trocar as cenas pelas ilustrações definitivas, basta pôr os arquivos em `/mercadores/arte/<tema>.webp` e listar o tema em `ARTE_PRONTA` (`ui/arte.js`).
+- **Pedras com formato próprio** (não dependem só da cor): diamante facetado, safira oval, esmeralda retangular, rubi redondo, ônix hexagonal e ouro em moeda.
+- **Conta da compra** no painel: custo, desconto, a pagar, o que você tem, o que falta, e o ouro usado como coringa. Quando não dá para comprar, a mensagem diz exatamente o que falta.
+- **Patronos** com retrato, pontos e progresso de cada pedido (2/3, ✓). Ficam destacados quando faltam até 2 descontos. Quando dois ou mais podem visitar, o jogador escolhe (regra nova em `regras.js`, robô pega o primeiro).
+- **Patrimônio**: cinco grupos por cor, cada um com a pilha de cartas e o desconto (+N, retangular) separados das fichas (circulares). Mais o ouro, o total de fichas (x/10) e três vagas de reserva tracejadas. Tocar num grupo mostra as cartas dele.
+- **Adversários**: descontos e fichas por cor, reservas (só o nível das escondidas) e patronos. Tocar abre tudo no painel.
+- **Banco** em pilhas pseudo-3D. A escolha de pedras explica o que falta ou por que não vale (ouro, 2 iguais sem 4 no banco, máximo de 3).
+- **Barra de cima**: rodada (contada pelo servidor agora), de quem é a vez, o líder até 15, "Última rodada", histórico, regras, configurações (animações e painel) e sair.
+- **Menu** (contra robôs com um toque, criar, entrar, assistir, como jogar), **sala** (avatares, conectado, **pronto**, robôs, tempo) e **resultado** (classificação com desempate, cartas, patronos, rodadas e estatísticas).
+- **Animações** de 160 a 450 ms (`ui/animacoes.js`): fichas, cartas compradas e reservadas, patrono, pontos, carta nova e faixa de troca de turno. Desligam com o movimento reduzido do sistema ou na configuração.
+- O código saiu de um arquivo só: `ui/arte.js` (SVG), `ui/componentes.js` (HTML de cada peça), `ui/animacoes.js` e `jogo.js` (estado e toques).
+
+Conferido com `node --check` e no navegador do app: partida contra 3 robôs, sem erro no console e sem rolagem nas resoluções acima. 300 partidas entre robôs com as regras novas terminaram sem travar.

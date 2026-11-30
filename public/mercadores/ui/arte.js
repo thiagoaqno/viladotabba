@@ -1,0 +1,67 @@
+// Mercadores da Vila — a arte desenhada em SVG: as pedras (cada uma com um formato próprio, para não depender só da
+// cor), as cenas das cartas, os retratos dos patronos e os avatares. Tudo nosso, sem imagem de fora.
+// Para trocar uma cena pela ilustração definitiva, ponha o arquivo em /mercadores/arte/<tema>.webp e o nome do tema em
+// ARTE_PRONTA: a carta passa a usar a imagem e a cena vira só o plano de fundo enquanto ela carrega.
+(function (root) {
+  const COR = { b: "#E2E8F0", a: "#3478D4", g: "#27965E", v: "#C43C45", p: "#424650", o: "#E5B94F" };
+  const ESCURO = { b: "#8a96a8", a: "#1d4c8f", g: "#155c39", v: "#7d1f27", p: "#22252b", o: "#9a7420" };
+  const CLARO = { b: "#ffffff", a: "#8fb9f2", g: "#7fd6a8", v: "#f08a90", p: "#8a8f9c", o: "#fbe6a6" };
+  const ARTE_PRONTA = new Set([]); // ex.: "mina", "porto"… quando as imagens chegarem
+
+  // ---------- pedras: diamante facetado, safira oval, esmeralda retangular, rubi redondo, ônix hexagonal, ouro moeda ----------
+  function gema(c, s = 20, extra = "") {
+    const f = COR[c], d = ESCURO[c], l = CLARO[c];
+    let corpo;
+    if (c === "b") corpo = `<path d="M12 2 21 9 12 22 3 9Z" fill="${f}" stroke="${d}" stroke-width="1.2" stroke-linejoin="round"/><path d="M3 9h18M8 9l4 13 4-13M7.5 5.5 8 9M16.5 5.5 16 9M12 2 8 9M12 2l4 7" fill="none" stroke="${d}" stroke-width=".7" opacity=".7"/><path d="M12 3.5 15.5 8.2H8.5Z" fill="${l}" opacity=".8"/>`;
+    else if (c === "a") corpo = `<ellipse cx="12" cy="12" rx="7.5" ry="10" fill="${f}" stroke="${d}" stroke-width="1.2"/><ellipse cx="12" cy="12" rx="4" ry="6" fill="none" stroke="${d}" stroke-width=".7" opacity=".7"/><ellipse cx="9.6" cy="7.6" rx="2" ry="3" fill="${l}" opacity=".75"/>`;
+    else if (c === "g") corpo = `<path d="M7 2.5h10l3.5 3.5v12L17 21.5H7L3.5 18V6Z" fill="${f}" stroke="${d}" stroke-width="1.2" stroke-linejoin="round"/><path d="M8.5 6h7l1.5 1.5v9L15.5 18h-7L7 16.5v-9Z" fill="none" stroke="${d}" stroke-width=".7" opacity=".75"/><path d="M8.5 6h7l-1 2h-5Z" fill="${l}" opacity=".7"/>`;
+    else if (c === "v") corpo = `<circle cx="12" cy="12" r="9.5" fill="${f}" stroke="${d}" stroke-width="1.2"/><path d="M12 2.5 15 9 21.5 12 15 15 12 21.5 9 15 2.5 12 9 9Z" fill="none" stroke="${d}" stroke-width=".7" opacity=".6"/><circle cx="9" cy="8.4" r="2.6" fill="${l}" opacity=".7"/>`;
+    else if (c === "p") corpo = `<path d="M12 2 20.7 7v10L12 22 3.3 17V7Z" fill="${f}" stroke="${d}" stroke-width="1.2" stroke-linejoin="round"/><path d="M12 6.5 16 9v6L12 17.5 8 15V9Z" fill="none" stroke="#9aa0ad" stroke-width=".7" opacity=".7"/><path d="M12 2 20.7 7 16 9 12 6.5Z" fill="${l}" opacity=".55"/>`;
+    else corpo = `<circle cx="12" cy="12" r="10" fill="${f}" stroke="${d}" stroke-width="1.2"/><circle cx="12" cy="12" r="7.3" fill="none" stroke="${d}" stroke-width=".8"/><path d="M7.5 15.5h9l-1-6-2.2 2.2L12 8l-1.3 3.7L8.5 9.5Z" fill="${d}"/><circle cx="8.5" cy="7.5" r="2" fill="${l}" opacity=".7"/>`;
+    return `<svg class="gema-svg ${extra}" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${corpo}</svg>`;
+  }
+
+  // ---------- cenas das cartas ----------
+  const TEMAS = [["mina", "oficina", "mercado", "caravana"], ["joalheria", "porto", "navio", "mercado", "cidade"], ["palacio", "castelo", "cidade", "porto"]];
+  const NOME_TEMA = { mina: "Mina", oficina: "Oficina", mercado: "Mercado", caravana: "Caravana", joalheria: "Joalheria", porto: "Porto", navio: "Navio mercante", palacio: "Palácio", castelo: "Castelo", cidade: "Cidade" };
+  const temaDa = (carta) => { const t = TEMAS[carta.nv]; return t[(carta.id * 7 + carta.nv) % t.length]; };
+  const CEUS = [["#f6d6a8", "#c9894f"], ["#bcd7ef", "#e8d9b8"], ["#e9c0a0", "#8a6d9a"], ["#cfe3d6", "#f0dcb0"]];
+  function cena(carta) {
+    const t = temaDa(carta), k = `c${carta.id}`, [c1, c2] = CEUS[carta.id % CEUS.length], tom = COR[carta.cor], esc = ESCURO[carta.cor];
+    const ceu = `<defs><linearGradient id="${k}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient><linearGradient id="${k}m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a6f9a"/><stop offset="1" stop-color="#173f5c"/></linearGradient></defs><rect width="100" height="80" fill="url(#${k}s)"/>`;
+    const morros = `<path d="M0 52 Q20 38 40 48 T80 44 T100 46V80H0Z" fill="#7f8f6a" opacity=".55"/><path d="M0 60 Q25 50 50 58 T100 56V80H0Z" fill="#5f6e48" opacity=".7"/>`;
+    const agua = `<rect y="56" width="100" height="24" fill="url(#${k}m)"/><path d="M5 62h12M30 66h16M60 63h14M80 70h12M15 72h10" stroke="#ffffff55" stroke-width="1"/>`;
+    let fg = "";
+    if (t === "mina") fg = `<path d="M0 30 L28 8 L55 34 L75 18 L100 36V80H0Z" fill="#6b5a4a"/><path d="M0 44 L30 22 L60 46 L100 40V80H0Z" fill="#54463a"/><path d="M38 80V58a12 12 0 0 1 24 0V80Z" fill="#1d1612"/><path d="M38 58a12 12 0 0 1 24 0" fill="none" stroke="#8a6a3a" stroke-width="3"/><path d="M30 80 44 64M70 80 56 64M34 75h32M38 70h24" stroke="#3a2c20" stroke-width="1.5"/><circle cx="50" cy="56" r="2" fill="#ffcf6a"/><path d="M47 52 50 48 53 52Z" fill="${tom}" stroke="${esc}" stroke-width=".6"/>`;
+    else if (t === "oficina") fg = morros + `<path d="M18 80V46l22-14 22 14v34Z" fill="#a8825a"/><path d="M14 47 40 30l26 17" fill="none" stroke="#6b3e22" stroke-width="5" stroke-linejoin="round"/><rect x="48" y="24" width="7" height="16" fill="#5a4a3a"/><circle cx="52" cy="18" r="4" fill="#ffffff66"/><circle cx="58" cy="11" r="5" fill="#ffffff44"/><rect x="30" y="56" width="16" height="24" fill="#3a2414"/><circle cx="38" cy="66" r="3" fill="#ff9a3a"/><rect x="66" y="66" width="22" height="5" fill="#3a3a40"/><rect x="72" y="71" width="10" height="9" fill="#2a2a30"/>`;
+    else if (t === "mercado") fg = `<rect y="54" width="100" height="26" fill="#b69a72"/>` + [8, 38, 68].map((x, i) => `<rect x="${x}" y="40" width="26" height="24" fill="#7a5638"/><path d="M${x - 2} 40 h30 l-3-10 h-24Z" fill="${["#c43c45", "#3478d4", "#27965e"][i]}"/><path d="M${x + 3} 30 v10 M${x + 10} 30 v10 M${x + 17} 30 v10" stroke="#fff6" stroke-width="2"/><rect x="${x + 3}" y="50" width="20" height="5" fill="#e9c27a"/><circle cx="${x + 8}" cy="49" r="2.2" fill="${tom}"/><circle cx="${x + 15}" cy="49" r="2.2" fill="#e5b94f"/>`).join("") + `<circle cx="22" cy="70" r="3" fill="#3a2a20"/><rect x="20" y="72" width="4" height="8" fill="#4a3a6a"/><circle cx="76" cy="70" r="3" fill="#3a2a20"/><rect x="74" y="72" width="4" height="8" fill="#7a3a2a"/>`;
+    else if (t === "caravana") fg = `<path d="M0 50 Q30 40 55 50 T100 46V80H0Z" fill="#e2b877"/><path d="M0 62 Q35 52 70 62 T100 60V80H0Z" fill="#c99a58"/><circle cx="80" cy="20" r="7" fill="#fff3c4"/>` + [[18, 58], [44, 60], [68, 58]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="9" ry="5" fill="#6b4a2a"/><path d="M${x - 4} ${y - 4}q4-7 8 0" fill="#7a5532"/><path d="M${x + 7} ${y - 2}q5-8 3-11" stroke="#6b4a2a" stroke-width="2.5" fill="none"/><path d="M${x - 6} ${y + 4}v7M${x - 2} ${y + 4}v7M${x + 3} ${y + 4}v7M${x + 6} ${y + 4}v7" stroke="#5a3a20" stroke-width="1.5"/><rect x="${x - 5}" y="${y - 9}" width="8" height="5" fill="${tom}" opacity=".9"/>`).join("");
+    else if (t === "joalheria") fg = `<rect y="60" width="100" height="20" fill="#8a7458"/><rect x="14" y="20" width="72" height="44" fill="#6b4a32"/><path d="M10 22h80l-6-10H16Z" fill="#3a2418"/><rect x="20" y="30" width="26" height="24" fill="#2a1d14"/><rect x="54" y="30" width="26" height="24" fill="#2a1d14"/><rect x="22" y="32" width="22" height="20" fill="#f3e2b8" opacity=".85"/><rect x="56" y="32" width="22" height="20" fill="#f3e2b8" opacity=".85"/><path d="M29 42 33 37 37 42 33 48Z" fill="${tom}" stroke="${esc}" stroke-width=".8"/><circle cx="67" cy="42" r="4.5" fill="#e5b94f" stroke="#9a7420"/><path d="M40 16h20" stroke="#e5b94f" stroke-width="3"/>`;
+    else if (t === "porto") fg = agua + `<rect x="0" y="46" width="44" height="12" fill="#8a6a48"/><path d="M4 58v10M14 58v10M24 58v10M34 58v10" stroke="#5a4028" stroke-width="2"/><rect x="6" y="34" width="14" height="12" fill="#c9a77a"/><path d="M4 34l9-6 9 6Z" fill="#9a3a2a"/><rect x="24" y="38" width="10" height="8" fill="#7a5a38"/><path d="M58 60h30l-5 7H63Z" fill="#5a3a22"/><path d="M73 60V36" stroke="#3a2a1a" stroke-width="1.5"/><path d="M73 38l12 18H73Z" fill="#f3ead6"/>`;
+    else if (t === "navio") fg = agua + `<path d="M18 58h64l-9 12H27Z" fill="#5a3a22"/><path d="M22 58h56" stroke="#3a2414" stroke-width="2"/><path d="M38 58V14M60 58V20" stroke="#3a2a1a" stroke-width="2"/><path d="M38 16q16 10 0 22Z" fill="#f3ead6"/><path d="M38 38q14 8 0 18Z" fill="#e9dcc0"/><path d="M60 22q12 8 0 18Z" fill="#f3ead6"/><path d="M60 40q10 6 0 15Z" fill="#e9dcc0"/><path d="M38 12l8 3-8 3Z" fill="${tom}"/>`;
+    else if (t === "palacio") fg = morros + `<rect x="14" y="40" width="72" height="34" fill="#efe3c8"/><rect x="40" y="26" width="20" height="16" fill="#e5d6b4"/><path d="M38 28a12 12 0 0 1 24 0Z" fill="${tom}" stroke="${esc}" stroke-width=".8"/><path d="M50 14v4" stroke="#9a7420" stroke-width="1.5"/>` + [18, 26, 34, 62, 70, 78].map((x) => `<rect x="${x}" y="46" width="3" height="24" fill="#cdbb95"/>`).join("") + `<rect x="44" y="54" width="12" height="20" fill="#7a5a38"/><path d="M10 40h80" stroke="#cdbb95" stroke-width="3"/><rect y="74" width="100" height="6" fill="#bca77d"/>`;
+    else if (t === "castelo") fg = `<path d="M0 46 L30 30 L60 44 L100 34V80H0Z" fill="#7f8f6a"/><rect x="20" y="34" width="60" height="40" fill="#9a9488"/>` + [16, 44, 72].map((x, i) => `<rect x="${x}" y="${i === 1 ? 16 : 24}" width="12" height="${i === 1 ? 58 : 50}" fill="#aaa498"/><path d="M${x} ${i === 1 ? 16 : 24}h3v-4h3v4h3v-4h3v4" fill="#aaa498"/><rect x="${x + 4}" y="${i === 1 ? 26 : 34}" width="4" height="6" fill="#2a2620"/>`).join("") + `<path d="M50 12V4l7 2-7 2" fill="${tom}" stroke="${esc}" stroke-width=".6"/><path d="M42 74V60a8 8 0 0 1 16 0v14Z" fill="#3a2a1a"/><rect y="72" width="100" height="8" fill="#5f6e48"/>`;
+    else fg = `<rect y="62" width="100" height="18" fill="#9a8a6a"/>` + [[2, 40, 16, "#d9b98a"], [18, 30, 14, "#e8d2a8"], [32, 44, 18, "#c99a6a"], [50, 24, 14, "#e2c79a"], [64, 38, 16, "#d4a878"], [80, 32, 18, "#e8d2a8"]].map(([x, y, w, c]) => `<rect x="${x}" y="${y}" width="${w}" height="${66 - y}" fill="${c}"/><path d="M${x - 2} ${y}l${w / 2 + 2}-8 ${w / 2 + 2} 8Z" fill="#a8452e"/><rect x="${x + 4}" y="${y + 8}" width="3" height="4" fill="#3a2a1a"/><rect x="${x + w - 7}" y="${y + 8}" width="3" height="4" fill="#3a2a1a"/>`).join("") + `<path d="M56 24V12" stroke="#5a4028" stroke-width="2"/><path d="M53 14a3 3 0 0 1 6 0Z" fill="${tom}"/>`;
+    return `<svg class="cena" viewBox="0 0 100 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${ceu}${fg}</svg>`;
+  }
+  function arteCarta(carta) {
+    const t = temaDa(carta);
+    return ARTE_PRONTA.has(t) ? `<img class="cena" src="/mercadores/arte/${t}.webp" alt="" loading="lazy">` : cena(carta);
+  }
+
+  // ---------- retratos: um busto em silhueta sobre um medalhão, com o tom do patrono ----------
+  const TONS = ["#7a4a2a", "#3a4a7a", "#2a6a4a", "#7a2a3a", "#4a3a5a", "#6a5a2a", "#2a5a6a", "#5a2a4a", "#3a3a3a", "#7a5a3a"];
+  function retrato(i, nome = "", s = 56) {
+    const tom = TONS[i % TONS.length], chapeu = i % 3 === 0, cabelo = i % 3 === 1;
+    const ini = nome.split(" ").filter((x) => x.length > 2).map((x) => x[0]).join("").slice(0, 2);
+    return `<svg class="retrato" width="${s}" height="${s}" viewBox="0 0 56 56" aria-hidden="true" focusable="false"><defs><radialGradient id="rt${i}" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="${tom}"/><stop offset="1" stop-color="#14161b"/></radialGradient></defs><rect width="56" height="56" rx="10" fill="url(#rt${i})"/><path d="M8 56c2-12 10-17 20-17s18 5 20 17Z" fill="#1d1a17"/><path d="M22 40l6 6 6-6" fill="#e9dcc0"/><circle cx="28" cy="27" r="9" fill="#d8b896"/>${chapeu ? `<path d="M15 21h26l-4-3c-1-6-5-8-9-8s-8 2-9 8Z" fill="#1d1a17"/>` : cabelo ? `<path d="M18 28c-1-11 5-14 10-14s11 3 10 14c-2-5-5-7-10-7s-8 2-10 7Z" fill="#5a3420"/>` : `<path d="M19 25c0-7 4-10 9-10s9 3 9 10c-3-3-6-4-9-4s-6 1-9 4Z" fill="#3a2a1e"/>`}<text x="50" y="52" text-anchor="end" font-family="Cinzel, serif" font-size="9" font-weight="700" fill="#D4AF67">${ini}</text></svg>`;
+  }
+  // avatar do jogador: medalhão com a inicial (robô tem uma engrenagem)
+  function avatar(nome = "?", i = 0, robo = false, s = 40) {
+    const tom = TONS[(i * 3 + 1) % TONS.length], ini = (nome.replace(/[^\p{L}\p{N}]/gu, "")[0] || "?").toUpperCase();
+    const dentro = robo ? `<g transform="translate(20 20)" fill="#D4AF67"><circle r="6.5"/><circle r="3" fill="#191E25"/>${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<rect x="-1.6" y="-10" width="3.2" height="4" transform="rotate(${a})"/>`).join("")}</g>` : `<text x="20" y="26.5" text-anchor="middle" font-family="Cinzel, serif" font-size="18" font-weight="700" fill="#F3EFE6">${ini}</text>`;
+    return `<svg class="avatar" width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="20" cy="20" r="19" fill="${tom}" stroke="#D4AF67" stroke-width="1.2"/><circle cx="20" cy="20" r="16" fill="none" stroke="#ffffff22"/>${dentro}</svg>`;
+  }
+
+  root.MercArte = { COR, ESCURO, gema, cena, arteCarta, temaDa, NOME_TEMA, retrato, avatar, ARTE_PRONTA };
+})(window);

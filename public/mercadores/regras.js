@@ -54,7 +54,7 @@
     const patronos = misturar(PATRONOS.map((p) => p.id), rnd).slice(0, n + 1);
     const J = {};
     for (const id of ordem) J[id] = { f: vazio(), cartas: [], res: [], pat: [] };
-    return { banco, montes, mesa, patronos, J, ordem: ordem.slice(), vez: 0, ultimaRodada: false, devolver: null, fim: null };
+    return { banco, montes, mesa, patronos, J, ordem: ordem.slice(), vez: 0, rodada: 1, ultimaRodada: false, devolver: null, escolha: null, fim: null };
   }
   function bonus(j) { const b = Object.fromEntries(CORES.map((c) => [c, 0])); for (const id of j.cartas) b[CARTAS[id].cor]++; return b; }
   function pontos(j) { return j.cartas.reduce((s, id) => s + CARTAS[id].pts, 0) + j.pat.reduce((s, id) => s + PATRONOS[id].pts, 0); }
@@ -71,6 +71,18 @@
     for (const c of CORES) falta += Math.max(0, (carta.custo[c] || 0) - b[c] - j.f[c]);
     return Math.max(0, falta - j.f[OURO]);
   }
+  // a conta da compra, cor a cor: custo original, desconto, a pagar, o que tem, o que falta; e quanto ouro cobre
+  function custoEfetivo(j, carta) {
+    const b = bonus(j), linhas = [];
+    let falta = 0;
+    for (const c of CORES) {
+      const orig = carta.custo[c] || 0; if (!orig) continue;
+      const desc = Math.min(orig, b[c]), apagar = orig - desc, tem = j.f[c], usa = Math.min(apagar, tem), f = apagar - usa;
+      linhas.push({ c, orig, desc, apagar, tem, usa, falta: f }); falta += f;
+    }
+    const ouro = Math.min(falta, j.f[OURO]);
+    return { linhas, ouro, falta: falta - ouro, pode: falta <= j.f[OURO] };
+  }
   const atende = (j, pat) => { const b = bonus(j); return CORES.every((c) => b[c] >= (PATRONOS[pat].pede[c] || 0)); };
 
   function repor(E, nv, i) { E.mesa[nv][i] = E.montes[nv].length ? E.montes[nv].pop() : null; }
@@ -79,6 +91,13 @@
     if (E.fim) return { erro: "O jogo acabou." };
     const j = E.J[pid];
     if (!j) return { erro: "Você não está no jogo." };
+    if (E.escolha) { // mais de um patrono quis visitar: quem jogou escolhe um
+      if (E.escolha.pid !== pid) return { erro: "Esperando outro jogador escolher o patrono." };
+      const id = parseInt(a.id);
+      if (a.tipo !== "patrono" || !E.escolha.opcoes.includes(id)) return { erro: "Escolha qual patrono vai visitar você." };
+      E.escolha = null;
+      return concluirVez(E, pid, receberPatrono(E, pid, id));
+    }
     if (E.devolver) {
       if (E.devolver !== pid) return { erro: "Esperando outro jogador devolver pedras." };
       if (a.tipo !== "devolver") return { erro: `Você passou de ${MAX_FICHAS} pedras: devolva o excesso.` };
@@ -132,11 +151,21 @@
     if (soma(j.f) > MAX_FICHAS) { E.devolver = pid; return { texto: texto + " e precisa devolver pedras" }; }
     return fecharVez(E, pid, texto);
   }
+  function receberPatrono(E, pid, pat) {
+    E.patronos = E.patronos.filter((p) => p !== pat); E.J[pid].pat.push(pat);
+    return `${PATRONOS[pat].nome} visitou e deu +${PATRONOS[pat].pts}`;
+  }
   function fecharVez(E, pid, texto) {
-    const j = E.J[pid], pat = E.patronos.find((p) => atende(j, p));
-    if (pat != null) { E.patronos = E.patronos.filter((p) => p !== pat); j.pat.push(pat); texto += ` · ${PATRONOS[pat].nome} veio visitar (+3)`; }
+    const j = E.J[pid], aptos = E.patronos.filter((p) => atende(j, p));
+    if (aptos.length > 1) { E.escolha = { pid, opcoes: aptos }; return { texto: texto + " e vai escolher um patrono" }; }
+    if (aptos.length === 1) texto += " · " + receberPatrono(E, pid, aptos[0]);
+    return concluirVez(E, pid, texto);
+  }
+  function concluirVez(E, pid, texto) {
+    const j = E.J[pid];
     if (pontos(j) >= META) E.ultimaRodada = true;
     E.vez = (E.vez + 1) % E.ordem.length;
+    if (E.vez === 0 && !E.ultimaRodada) E.rodada = (E.rodada || 1) + 1;
     if (E.ultimaRodada && E.vez === 0) {
       const rank = E.ordem.slice().sort((x, y) => pontos(E.J[y]) - pontos(E.J[x]) || E.J[x].cartas.length - E.J[y].cartas.length);
       E.fim = { vencedor: rank[0], rank };
@@ -147,6 +176,7 @@
   // ---------- robô ----------
   function jogadaRobo(E, pid) {
     const j = E.J[pid];
+    if (E.escolha && E.escolha.pid === pid) return { tipo: "patrono", id: E.escolha.opcoes[0] };
     if (E.devolver === pid) { // devolve as que tem mais (nunca o ouro, se der)
       const excesso = soma(j.f) - MAX_FICHAS, d = vazio(), f = { ...j.f };
       for (let k = 0; k < excesso; k++) { const c = CORES.filter((x) => f[x] > 0).sort((x, y) => f[y] - f[x])[0] || OURO; f[c]--; d[c]++; }
@@ -179,7 +209,7 @@
     return { tipo: "passar" };
   }
 
-  const api = { CORES, OURO, TODAS, NOME, META, MAX_FICHAS, MAX_RES, CARTAS, PATRONOS, novoJogo, bonus, pontos, pagamento, faltam, atende, aplicar, jogadaRobo, soma };
+  const api = { CORES, OURO, TODAS, NOME, META, MAX_FICHAS, MAX_RES, CARTAS, PATRONOS, novoJogo, bonus, pontos, pagamento, faltam, custoEfetivo, atende, aplicar, jogadaRobo, soma };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.Mercadores = api;
 })(typeof window !== "undefined" ? window : globalThis);

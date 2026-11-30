@@ -1,10 +1,14 @@
-# Habitats: diagramas de habitat maiores e sem o animal tampando o terreno
+# Habitats: cartas de animais no padrão das cartas ilustradas
 
-Pedido do Thiago: "o desenho dos habitats nas cartas e na esquerda está muito pequeno; quando tem animal não dá nem pra ver qual o habitat".
+Pedido do Thiago: as cartas dos animais seguem o padrão da imagem de referência (cena cheia, nome com patinha, trilha azul de pontos à direita, habitat embaixo). Elenco e pontos continuam os de hoje; a arte segue vetorial.
 
-- **Enquadramento justo**: o diagrama reservava espaço fixo para 3 níveis e uma copa em cima de tudo; agora a caixa do desenho mede só a altura que as pilhas e os enfeites ocupam, então o mesmo espaço mostra o habitat bem maior.
-- **A casa do animal não é mais tampada**: no lugar da miniatura em cima do terreno, a casa onde o animal fica tem o contorno âmbar e uma patinha 🐾 no canto; o terreno e a altura continuam à vista.
-- **Mais espaço para o diagrama**: retrato das cartas um pouco menor (54 px) e diagrama de 64 px de altura nas cartas do mercado, 66 px nas cartas ativas e 72 px nos giros do painel da carta (agora em 2 colunas). Em tela baixa (até 800 px): 52/54/60 px.
-- "Como jogar": cita a patinha.
+- **Carta nova** (`animalCardHTML` em `ui.js`), a mesma no mercado, nas cartas ativas, nas concluídas e no Como jogar:
+  - **cena de fundo** do ambiente do animal (campo, água, montanha, floresta, construção), low poly, cobrindo a carta toda (`Animals.cardArt` em `animals.js`), com o animal grande em primeiro plano;
+  - **etiqueta do nome** creme com patinha 🐾 no canto de cima;
+  - **trilha azul** à direita, um cubo por animal, o maior valor em cima. Cada animal assentado tira o cubo de baixo (vira patinha) e o valor que vale agora fica destacado em branco; segue o esquema de valor acumulado das regras de referência (a-poor/game-room, `rules-harmonies.md`);
+  - **habitat** embaixo, numa plaquinha clara sobre a cena.
+- Mercado: o "★ máx" saiu (o topo da trilha já mostra); o botão Adquirir fica no canto de baixo à esquerda e a bolinha âmbar de "já tem habitat" ao lado da trilha.
+- Cartas ativas: o "N restantes" saiu do corpo (os cubos que sobram mostram; continua no título).
+- Como jogar: a carta da Raposa de exemplo é a carta nova, com a explicação da trilha.
 
-Conferido: `node --check`; no navegador, as 5 cartas do mercado com a patinha e o painel com os 6 giros, sem erro no console e sem rolagem na coluna da direita.
+Conferido: `node --check`; no navegador (1440×900, 1440×780 e 400 px), mercado, cartas ativas e Como jogar sem erro no console.

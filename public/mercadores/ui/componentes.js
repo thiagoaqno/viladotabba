@@ -29,9 +29,9 @@
     return `<button class="nobre ${falta <= 2 ? "perto" : ""} ${sel ? "sel" : ""}" data-pat="${id}" aria-label="Patrono ${h(p.nome)}, ${p.pts} pontos${b ? `, faltam ${falta} descontos` : ""}">${A.retrato(id, p.nome, 64)}<span class="np"><span class="nn">${h(p.nome)}</span><span class="req">${req}</span></span><span class="pts">${p.pts}</span></button>`;
   }
   const token = (c, extra = "") => `<span class="token ${c} ${extra}">${A.gema(c, 14)}</span>`;
-  function pilhaBanco(c, n, k, { livre = true } = {}) {
+  function pilhaBanco(c, n, k, { livre = true, usa = 0 } = {}) {
     const rot = c === "o" ? `Ouro: ${n} no banco (só vem quando você reserva)` : `${NOMES[c]}: ${n} no banco${k ? `, ${k} escolhida${k > 1 ? "s" : ""}` : ""}`;
-    return `<button class="pilha ${c} ${n === 0 ? "n0" : n === 1 ? "n1" : ""} ${k ? "sel" : ""}" style="--c:var(--g-${c})" data-ficha="${c}" ${livre ? "" : "disabled"} aria-label="${h(rot)}" aria-pressed="${k ? "true" : "false"}"><span class="disco"></span>${A.gema(c, 26)}<span class="qt">${n}</span>${k > 1 ? `<span class="x">×${k}</span>` : ""}</button>`;
+    return `<button class="pilha ${c} ${n === 0 ? "n0" : n === 1 ? "n1" : ""} ${k ? "sel" : ""} ${usa ? "usa" : ""}" style="--c:var(--g-${c})" data-ficha="${c}" ${livre ? "" : "disabled"} aria-label="${h(rot)}" aria-pressed="${k ? "true" : "false"}"><span class="disco"></span>${A.gema(c, 26)}<span class="qt">${n}</span>${k > 1 ? `<span class="x">×${k}</span>` : ""}${k || usa ? `<span class="ok-tag" aria-hidden="true">✓</span>` : ""}</button>`;
   }
   // adversário compacto: bônus (cartas, retângulos) e fichas (círculos) por cor, reservas e patronos
   function adversario(p, J, idx, { vez = false } = {}) {
@@ -58,16 +58,20 @@
   }
   // a conta da compra (tabela) e a mensagem do que falta
   function contaCompra(J, id) {
-    const c = M.CARTAS[id], k = M.custoEfetivo(J, c);
-    const linhas = k.linhas.map((l) => `<tr><td>${A.gema(l.c, 14)}${NOMES[l.c]}</td><td>${l.orig}</td><td class="${l.desc ? "desc" : "zero"}">${l.desc ? "−" + l.desc : "0"}</td><td><b>${l.apagar}</b></td><td>${l.tem}</td><td class="${l.falta ? "falta" : "zero"}">${l.falta || "—"}</td></tr>`).join("");
+    const c = M.CARTAS[id], k = M.custoEfetivo(J, c), b = bonusDe(J);
+    const linhas = M.CORES.map((cor) => {
+      const l = k.linhas.find((x) => x.c === cor) || { orig: 0, desc: 0, apagar: 0, tem: J.f[cor], falta: 0 };
+      const caixa = !l.orig ? "" : l.falta ? "falta" : l.apagar ? "paga" : "livre";
+      return `<tr class="${l.orig ? "" : "nada"}"><td>${A.gema(cor, 18)}<span class="sr">${NOMES[cor]}</span></td><td>${l.orig}</td><td class="${l.desc ? "desc" : ""}">−${Math.min(l.orig, b[cor]) || 0}</td><td><span class="pagar ${caixa}" title="${l.orig ? `você tem ${l.tem}${l.falta ? `, faltam ${l.falta}` : ""}` : ""}">${l.apagar}</span></td></tr>`;
+    }).join("");
     const faltas = k.linhas.filter((l) => l.falta);
     let msg;
-    if (k.pode) msg = `<div class="msg ok">Você tem o necessário${k.ouro ? ` (usando ${k.ouro} ouro como coringa)` : ""}.</div>`;
+    if (k.pode) msg = `<div class="msg ok msg-icone"><span class="bola">✓</span>Você possui os recursos necessários${k.ouro ? ` (usando ${k.ouro} ouro como coringa)` : ""}.</div>`;
     else {
       const lista = faltas.map((l) => `${l.falta} ${l.falta > 1 ? PLURAL[l.c] : NOMES[l.c]}`).join(" e ");
-      msg = `<div class="msg bad">Você precisa de mais ${lista}${J.f.o ? ` — seu${J.f.o > 1 ? "s" : ""} ${J.f.o} ouro cobre${J.f.o > 1 ? "m" : ""} só ${J.f.o}` : ""}.</div>`;
+      msg = `<div class="msg bad msg-icone"><span class="bola">!</span>Você precisa de mais ${lista}${J.f.o ? ` (seu${J.f.o > 1 ? "s" : ""} ${J.f.o} ouro já entra${J.f.o > 1 ? "m" : ""} na conta)` : ""}.</div>`;
     }
-    return `<table class="tabela-custo"><thead><tr><th>Pedra</th><th>Custo</th><th>Desc.</th><th>Pagar</th><th>Tem</th><th>Falta</th></tr></thead><tbody>${linhas}</tbody></table>${msg}`;
+    return `<table class="tabela-custo compra"><thead><tr><th>Gema</th><th>Custo</th><th>Bônus</th><th>A pagar</th></tr></thead><tbody>${linhas}</tbody></table>${k.ouro ? `<div class="ouro-linha">${A.gema("o", 16)} ${k.ouro} ouro entra como coringa</div>` : ""}${msg}`;
   }
   root.MercUI = { carta, monte, nobre, token, pilhaBanco, adversario, patrimonio, contaCompra, bonusDe, NOMES, PLURAL, ROMANO, ESTRELA, h, descreverCarta };
 })(window);

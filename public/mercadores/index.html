@@ -16,9 +16,9 @@
   <a class="logo" href="/" title="Voltar para a Vila"><b>Mercadores</b><span>da Vila</span></a>
   <div class="info" id="topoInfo"></div>
   <div class="acoes">
-    <button class="icone" id="bHist" title="Histórico de jogadas" aria-label="Histórico de jogadas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></button>
-    <button class="icone" id="bRegras" title="Regras" aria-label="Regras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg></button>
-    <button class="icone" id="bConfig" title="Configurações" aria-label="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
+    <button class="icone" id="bHist" title="Histórico de jogadas" aria-label="Histórico de jogadas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span>Histórico</span></button>
+    <button class="icone" id="bRegras" title="Regras" aria-label="Regras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg><span>Regras</span></button>
+    <button class="icone" id="bConfig" title="Configurações" aria-label="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span>Config.</span></button>
     <button class="icone" id="bSair" title="Sair da partida" aria-label="Sair da partida"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
   </div>
 </header>
@@ -66,7 +66,7 @@
   <div class="centro">
     <div class="nobres" id="nobres" aria-label="Patronos"></div>
     <div class="mercado" id="mercado" aria-label="Mercado de cartas"></div>
-    <div class="banco" id="banco" aria-label="Banco de pedras"></div>
+    <div class="barra-acao" id="barra"><div class="ba-rot" id="baRot"></div><div class="banco" id="banco" aria-label="Banco de pedras"></div><div class="ba-resumo" id="baResumo" aria-live="polite"></div><div class="ba-botoes" id="baBotoes"></div></div>
   </div>
   <aside class="contexto" id="ctx" aria-live="polite">
     <div class="ctx-cab"><h3 id="ctxTitulo"></h3><button class="icone" id="bRecolher" title="Recolher painel" aria-label="Recolher painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></button></div>

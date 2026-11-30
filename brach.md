@@ -23,3 +23,10 @@ Conferido com `node --check` e no navegador do app: partida contra 3 robôs, sem
 - As 150 artes do Thiago (três folhas, uma fileira por cor) foram recortadas em `public/mercadores/arte/cartas/<cor>-<folha>-<coluna>.webp` (300×360, 2,7 MB no total).
 - O nível I usa as colunas de extração (mina, pedra bruta), o nível II as de ofício e caravana (lapidário, joia, aqueduto) e o nível III as de palácio e cidade. Cada carta tem a sua, e o nome do lugar aparece no painel.
 - A cena em SVG continua atrás, para quando a imagem não carregar.
+
+## Pedras lapidadas e barra de ação
+
+- **Pedras novas** (`ui/arte.js`): cada uma é lapidada de verdade, com contorno, mesa e facetas, e cada faceta recebe o tom da luz que vem do alto à esquerda, mais o brilho. Ficam num `<svg>` de símbolos e cada ícone só aponta para o símbolo. O ouro virou uma moeda serrilhada com estrela em relevo.
+- **Barra de ação debaixo do mercado**: o que se está fazendo (Selecionar fichas / Pagamento / Monte), as pilhas do banco maiores com ✓ (nas escolhidas e nas que entram no pagamento), o resumo ("Fichas a pegar: 2/3", "Fichas a utilizar: 2", "Faltam 3 fichas") e os botões grandes (Pegar fichas, Comprar carta, Reservar, Cancelar).
+- **Painel "Compra de carta"**: a ilustração com pontos e pedra, o nome do lugar e a tabela Gema / Custo / Bônus / A pagar, com as cinco pedras. O "a pagar" vem em caixinha verde (você tem) ou vermelha (falta), mais a linha do ouro usado e a mensagem com ✓ ou !.
+- **Topo**: "Seu turno" em destaque dourado e os botões com nome (Histórico, Regras, Config.), que encolhem para ícone em telas menores.

@@ -8,16 +8,48 @@
 
 
   // ---------- pedras: diamante facetado, safira oval, esmeralda retangular, rubi redondo, ônix hexagonal, ouro moeda ----------
+  // Cada pedra é lapidada de verdade: o contorno (lista de pontos), uma mesa no meio (o mesmo contorno menor e um pouco
+  // para cima) e as facetas entre os dois, cada uma com o tom da luz que vem do alto à esquerda. As seis ficam num
+  // <svg> escondido (símbolos #gm-b … #gm-o) e cada ícone só usa o símbolo: leve, nítido em qualquer tamanho.
+  const mix = (a, b, t) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const x = p(a), y = p(b); return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
+  const TOM = { b: ["#9fb3c8", "#ffffff", "#dfe9f5"], a: ["#0d2f6b", "#7fb6ff", "#2f6fd6"], g: ["#06422a", "#6fe3a6", "#1f9a5c"], v: ["#5a0a14", "#ff8f9a", "#d0283c"], p: ["#0e0f12", "#9aa0ae", "#3a3e48"] };
+  const poligono = (n, rx, ry, giro = 0, cx = 12, cy = 12) => Array.from({ length: n }, (_, i) => { const a = giro + (i / n) * Math.PI * 2; return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]; });
+  const CONTORNO = {
+    b: [[12, 2.2], [16.8, 3.2], [21.5, 8.6], [12, 22], [2.5, 8.6], [7.2, 3.2]],                   // brilhante (coroa + pavilhão)
+    a: poligono(16, 8, 10.4, -Math.PI / 2),                                                       // oval
+    g: [[7, 2.5], [17, 2.5], [20.5, 6], [20.5, 18], [17, 21.5], [7, 21.5], [3.5, 18], [3.5, 6]],  // retangular (corte esmeralda)
+    v: poligono(12, 10, 10, -Math.PI / 2),                                                        // redondo
+    p: poligono(6, 10.3, 10.3, -Math.PI / 2),                                                     // hexagonal
+  };
+  function simboloPedra(c) {
+    const [esc, cla, base] = TOM[c], P = CONTORNO[c];
+    const mesaEsc = c === "g" ? 0.62 : c === "b" ? 0.5 : 0.52, oy = c === "b" ? -3.2 : -0.8;
+    const T = P.map(([x, y]) => [12 + (x - 12) * mesaEsc, 12 + oy + (y - 12) * mesaEsc]);
+    const pts = (L) => L.map((p) => p.map((v) => v.toFixed(2)).join(",")).join(" ");
+    let facetas = "";
+    for (let i = 0; i < P.length; i++) {
+      const j = (i + 1) % P.length, mx = (P[i][0] + P[j][0]) / 2 - 12, my = (P[i][1] + P[j][1]) / 2 - 12, m = Math.hypot(mx, my) || 1;
+      const luz = (-(mx / m) * 0.6 - (my / m) * 0.8 + 1) / 2; // 1 = de frente para a luz
+      facetas += `<polygon points="${pts([P[i], P[j], T[j], T[i]])}" fill="${luz > 0.5 ? mix(base, cla, (luz - 0.5) * 1.5) : mix(esc, base, luz * 2)}"/>`;
+    }
+    // no diamante, o pavilhão (a ponta de baixo) ganha os cortes em leque
+    const leque = c === "b" ? [3, 4].map((k) => `<line x1="12" y1="22" x2="${T[k][0].toFixed(2)}" y2="${T[k][1].toFixed(2)}" stroke="#8fa3ba" stroke-width=".4"/>`).join("") : "";
+    return `<symbol id="gm-${c}" viewBox="0 0 24 24"><defs><linearGradient id="gmt-${c}" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="${mix(base, cla, 0.55)}"/><stop offset=".55" stop-color="${base}"/><stop offset="1" stop-color="${mix(esc, base, 0.6)}"/></linearGradient></defs>
+      <polygon points="${pts(P)}" fill="${esc}" stroke="${mix(esc, "#000000", 0.4)}" stroke-width=".9" stroke-linejoin="round"/>${facetas}${leque}
+      <polygon points="${pts(T)}" fill="url(#gmt-${c})" stroke="${mix(cla, "#ffffff", 0.3)}" stroke-width=".35" stroke-opacity=".7"/>
+      <path d="M${T[0][0].toFixed(1)} ${(T[0][1] + 0.6).toFixed(1)} l-2.6 2.2 l1.2 .3Z" fill="#fff" opacity=".85"/><circle cx="${(T[T.length - 1][0] + 0.8).toFixed(1)}" cy="${(T[T.length - 1][1] + 0.3).toFixed(1)}" r=".7" fill="#fff" opacity=".9"/></symbol>`;
+  }
+  // o ouro: moeda com borda serrilhada e uma estrela em relevo
+  const SIMBOLO_OURO = `<symbol id="gm-o" viewBox="0 0 24 24"><defs><radialGradient id="gmo" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fff0b8"/><stop offset=".45" stop-color="#e9be55"/><stop offset="1" stop-color="#8a6116"/></radialGradient></defs>
+    <circle cx="12" cy="12" r="10.4" fill="#7a5512"/><circle cx="12" cy="11.6" r="10" fill="url(#gmo)" stroke="#6a4a10" stroke-width=".6"/><circle cx="12" cy="11.6" r="7.2" fill="none" stroke="#9a7420" stroke-width=".8" stroke-dasharray="1.2 .9"/>
+    <path d="m12 6.4 1.6 3.4 3.7.4-2.8 2.5.8 3.7L12 14.5l-3.3 1.9.8-3.7-2.8-2.5 3.7-.4Z" fill="#b8892a" stroke="#fff2c0" stroke-width=".5"/><ellipse cx="8.2" cy="6.8" rx="2.4" ry="1.3" fill="#fff" opacity=".55" transform="rotate(-30 8.2 6.8)"/></symbol>`;
+  if (typeof document !== "undefined" && !document.getElementById("gm-sprite")) {
+    const d = document.createElement("div");
+    d.innerHTML = `<svg id="gm-sprite" width="0" height="0" style="position:absolute" aria-hidden="true">${["b", "a", "g", "v", "p"].map(simboloPedra).join("")}${SIMBOLO_OURO}</svg>`;
+    document.body.prepend(d.firstElementChild);
+  }
   function gema(c, s = 20, extra = "") {
-    const f = COR[c], d = ESCURO[c], l = CLARO[c];
-    let corpo;
-    if (c === "b") corpo = `<path d="M12 2 21 9 12 22 3 9Z" fill="${f}" stroke="${d}" stroke-width="1.2" stroke-linejoin="round"/><path d="M3 9h18M8 9l4 13 4-13M7.5 5.5 8 9M16.5 5.5 16 9M12 2 8 9M12 2l4 7" fill="none" stroke="${d}" stroke-width=".7" opacity=".7"/><path d="M12 3.5 15.5 8.2H8.5Z" fill="${l}" opacity=".8"/>`;
-    else if (c === "a") corpo = `<ellipse cx="12" cy="12" rx="7.5" ry="10" fill="${f}" stroke="${d}" stroke-width="1.2"/><ellipse cx="12" cy="12" rx="4" ry="6" fill="none" stroke="${d}" stroke-width=".7" opacity=".7"/><ellipse cx="9.6" cy="7.6" rx="2" ry="3" fill="${l}" opacity=".75"/>`;
-    else if (c === "g") corpo = `<path d="M7 2.5h10l3.5 3.5v12L17 21.5H7L3.5 18V6Z" fill="${f}" stroke="${d}" stroke-width="1.2" stroke-linejoin="round"/><path d="M8.5 6h7l1.5 1.5v9L15.5 18h-7L7 16.5v-9Z" fill="none" stroke="${d}" stroke-width=".7" opacity=".75"/><path d="M8.5 6h7l-1 2h-5Z" fill="${l}" opacity=".7"/>`;
-    else if (c === "v") corpo = `<circle cx="12" cy="12" r="9.5" fill="${f}" stroke="${d}" stroke-width="1.2"/><path d="M12 2.5 15 9 21.5 12 15 15 12 21.5 9 15 2.5 12 9 9Z" fill="none" stroke="${d}" stroke-width=".7" opacity=".6"/><circle cx="9" cy="8.4" r="2.6" fill="${l}" opacity=".7"/>`;
-    else if (c === "p") corpo = `<path d="M12 2 20.7 7v10L12 22 3.3 17V7Z" fill="${f}" stroke="${d}" stroke-width="1.2" stroke-linejoin="round"/><path d="M12 6.5 16 9v6L12 17.5 8 15V9Z" fill="none" stroke="#9aa0ad" stroke-width=".7" opacity=".7"/><path d="M12 2 20.7 7 16 9 12 6.5Z" fill="${l}" opacity=".55"/>`;
-    else corpo = `<circle cx="12" cy="12" r="10" fill="${f}" stroke="${d}" stroke-width="1.2"/><circle cx="12" cy="12" r="7.3" fill="none" stroke="${d}" stroke-width=".8"/><path d="M7.5 15.5h9l-1-6-2.2 2.2L12 8l-1.3 3.7L8.5 9.5Z" fill="${d}"/><circle cx="8.5" cy="7.5" r="2" fill="${l}" opacity=".7"/>`;
-    return `<svg class="gema-svg ${extra}" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${corpo}</svg>`;
+    return `<svg class="gema-svg ${extra}" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#gm-${c}"/></svg>`;
   }
 
   // ---------- cenas das cartas ----------

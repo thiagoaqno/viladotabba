@@ -114,8 +114,7 @@
       m += G.mesa[nv].map((id, i) => id == null ? `<div class="vaga"></div>` : U.carta(id, { classe: `${podeComprarId(id) ? "pode" : ""} ${carta && carta.de === "mesa" && carta.nv === nv && carta.i === i ? "sel" : ""}`, attrs: `data-nv="${nv}" data-i="${i}"` })).join("") + `</div>`;
     }
     $("mercado").innerHTML = m;
-    const livre = minhaVez() && !G.devolver && !G.escolha;
-    $("banco").innerHTML = M.TODAS.map((c) => U.pilhaBanco(c, G.banco[c], pedras.filter((x) => x === c).length, { livre: c === "o" || (livre && G.banco[c] > 0) || !minhaVez() })).join("");
+    desenharBarra(G);
     // o meu patrimônio (quem só assiste vê o de quem está jogando)
     const meuP = ME && ME.id ? S.players.find((p) => p.id === ME.id) : S.players.find((p) => p.id === G.vez) || S.players[0];
     $("patrimonio").innerHTML = meuP && G.J[meuP.id] ? U.patrimonio(meuP, G.J[meuP.id], idxDe(meuP.id), { vez: G.vez === meuP.id, podeComprar: podeComprarId, selRes: carta && carta.de === "res" ? carta.i : null }) : "";
@@ -124,6 +123,45 @@
     AN.animar(foto, G);
   }
   setInterval(() => { if (S && S.prazo && S.prazo.ate && S.phase === "jogando") { const s = Math.max(0, Math.ceil((S.prazo.ate - relogio.agora()) / 1000)); const t = document.querySelector(".turno"); if (t && s <= 15) t.dataset.tempo = s, t.title = `${s}s restantes`; } }, 500);
+
+  // ---------- barra de ação (debaixo do mercado) ----------
+  // À esquerda o que se está fazendo, no meio as pilhas do banco, depois o resumo das fichas (as que você vai pegar ou
+  // as que vai gastar na compra) e à direita os botões. Pilhas escolhidas ou que entram no pagamento ganham o ✓.
+  const fichasChips = (lista) => lista.map(([c, n]) => `<span class="chip-ficha">${U.token(c)}<b>×${n}</b></span>`).join("");
+  function desenharBarra(G) {
+    const meu = minhaVez(), livre = meu && !G.devolver && !G.escolha, j = eu();
+    let rot = "", resumo = "", botoes = "", usa = {};
+    const cartaId = carta && carta.monte == null && j ? (carta.de === "res" ? j.res[carta.i] && j.res[carta.i].id : G.mesa[carta.nv][carta.i]) : null;
+    if (!S.jogo || S.phase !== "jogando") rot = `<b>Partida encerrada</b>`;
+    else if (!meu) rot = `<b>Turno de ${h(nomeDe(G.vez))}</b><small>aguarde a sua vez</small>`;
+    else if (G.escolha || G.devolver) rot = `<b>${G.escolha ? "Escolha um patrono" : "Devolva fichas"}</b><small>no painel ao lado</small>`;
+    else if (cartaId != null) {
+      const k = M.custoEfetivo(j, M.CARTAS[cartaId]), pode = podeComprarId(cartaId);
+      for (const l of k.linhas) if (l.usa) usa[l.c] = l.usa;
+      if (k.ouro) usa.o = k.ouro;
+      const total = Object.values(usa).reduce((s, v) => s + v, 0);
+      rot = `<b>Pagamento</b><small>${carta.de === "res" ? "carta reservada" : "carta do mercado"}</small>`;
+      resumo = pode ? `<span class="ba-tit">Fichas a utilizar: ${total}</span><span class="chips">${fichasChips(Object.entries(usa))}${total ? "" : `<span class="muted">nenhuma: os descontos pagam tudo</span>`}</span>` : `<span class="ba-tit falta">Faltam ${k.falta} ficha${k.falta > 1 ? "s" : ""}</span><span class="chips">${fichasChips(k.linhas.filter((l) => l.falta).map((l) => [l.c, l.falta]))}</span>`;
+      botoes = `<button class="btn ouro grande" id="bCompra" ${pode ? "" : "disabled"}>${ICO_CARRINHO}Comprar carta</button>${carta.de === "mesa" ? `<button class="btn" id="bReserva" ${j.res.length < M.MAX_RES ? "" : "disabled"} title="${j.res.length < M.MAX_RES ? "Reservar e ganhar 1 ouro" : "Você já tem 3 cartas reservadas"}">Reservar${G.banco.o ? " +1 ouro" : ""}</button>` : ""}<button class="btn leve" data-limpa>✕ Cancelar</button>`;
+    } else if (carta && carta.monte != null) {
+      rot = `<b>Monte ${U.ROMANO[carta.monte]}</b><small>reservar sem ver</small>`;
+      resumo = `<span class="ba-tit">Reserva às cegas</span><span class="chips">${G.banco.o ? fichasChips([["o", 1]]) + `<span class="muted">vem para você</span>` : `<span class="muted">o banco está sem ouro</span>`}</span>`;
+      botoes = `<button class="btn ouro grande" id="bReserva" ${j.res.length < M.MAX_RES ? "" : "disabled"}>Reservar do monte</button><button class="btn leve" data-limpa>✕ Cancelar</button>`;
+    } else {
+      const v = pedras.length ? validar(pedras) : null, alvo = pedras.length === 2 && pedras[0] === pedras[1] ? 2 : Math.min(3, M.CORES.filter((c) => G.banco[c] > 0).length);
+      rot = `<b>Selecionar fichas</b><small>${pedras.length ? "toque de novo para tirar" : "3 diferentes ou 2 iguais"}</small>`;
+      const cont = {}; for (const c of pedras) cont[c] = (cont[c] || 0) + 1;
+      resumo = `<span class="ba-tit">Fichas a pegar: ${pedras.length}/${alvo}</span><span class="chips">${pedras.length ? fichasChips(Object.entries(cont)) : `<span class="muted">nenhuma escolhida</span>`}</span>${v && !v.ok ? `<small class="ba-motivo">${h(v.motivo)}</small>` : ""}`;
+      botoes = `<button class="btn ouro grande" id="bPega" ${v && v.ok ? "" : "disabled"}>${ICO_FICHAS}Pegar fichas</button>${pedras.length ? `<button class="btn leve" data-limpa>✕ Cancelar</button>` : ""}`;
+    }
+    $("baRot").innerHTML = `${ICO_FICHAS}<span>${rot}</span>`;
+    $("banco").innerHTML = M.TODAS.map((c) => U.pilhaBanco(c, G.banco[c], pedras.filter((x) => x === c).length, { livre: c === "o" || (livre && G.banco[c] > 0) || !meu, usa: usa[c] || 0 })).join("");
+    $("baResumo").innerHTML = resumo;
+    $("baBotoes").innerHTML = botoes;
+    $("barra").classList.toggle("ativa", meu);
+  }
+  const ICO_CARRINHO = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L22 7H6"/></svg>`;
+  const ICO_FICHAS = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><ellipse cx="9" cy="7" rx="6" ry="2.6"/><path d="M3 7v4c0 1.4 2.7 2.6 6 2.6s6-1.2 6-2.6V7"/><ellipse cx="15" cy="15" rx="6" ry="2.6"/><path d="M9 15v2.4c0 1.4 2.7 2.6 6 2.6s6-1.2 6-2.6V15"/></svg>`;
 
   // ---------- painel de contexto ----------
   const temContexto = () => !!(carta || pedras.length || pat != null || adv || grupo || verHist || (S.jogo && (S.jogo.devolver === (ME && ME.id) || (S.jogo.escolha && S.jogo.escolha.pid === (ME && ME.id)))));
@@ -146,22 +184,21 @@
     if (carta) {
       if (carta.monte != null) {
         const pode = meu && j.res.length < M.MAX_RES;
-        return contexto(`Monte ${U.ROMANO[carta.monte]}`, `<p class="dica">${G.montes[carta.monte]} cartas viradas. Você pode reservar a de cima sem ver: ela vai para as suas reservas${G.banco.o ? " e você ganha 1 ouro" : " (o banco está sem ouro)"}.</p>${!meu ? `<div class="msg info">Aguarde o seu turno.</div>` : j.res.length >= M.MAX_RES ? `<div class="msg bad">Você já tem 3 cartas reservadas.</div>` : ""}<div class="botoes"><button class="btn ouro" id="bReserva" ${pode ? "" : "disabled"}>Reservar do monte</button>${fechar}</div>`);
+        return contexto(`Monte ${U.ROMANO[carta.monte]}`, `<div class="monte-grande">${U.monte(carta.monte, G.montes[carta.monte])}</div><p class="dica">${G.montes[carta.monte]} cartas viradas. Reservar a de cima sem ver: ela vai para as suas reservas${G.banco.o ? " e você ganha 1 ouro" : " (o banco está sem ouro)"}.</p>${!meu ? `<div class="msg info">Aguarde o seu turno.</div>` : !pode ? `<div class="msg bad">Você já tem 3 cartas reservadas.</div>` : ""}`);
       }
       const id = carta.de === "res" ? j.res[carta.i].id : G.mesa[carta.nv][carta.i];
       if (id == null) { carta = null; return desenharContexto(); }
-      const c = M.CARTAS[id], conta = j ? U.contaCompra(j, id) : "", pode = podeComprarId(id), reservavel = carta.de === "mesa" && j && j.res.length < M.MAX_RES;
-      const motivoRes = carta.de === "res" ? "" : !j ? "" : j.res.length >= M.MAX_RES ? `<div class="msg bad">Você já tem 3 cartas reservadas.</div>` : "";
-      return contexto(carta.de === "res" ? "Carta reservada" : `Carta nível ${U.ROMANO[c.nv]}`, `<div class="carta-grande">${U.carta(id)}<div class="dica"><span><b>${c.pts ? `${c.pts} ponto${c.pts > 1 ? "s" : ""}` : "Sem pontos"}</b></span><span>Desconto permanente de <b>${U.NOMES[c.cor]}</b> ${A.gema(c.cor, 14)}</span><span>${A.arteDe(c).nome}</span></div></div>
-        ${j ? `<span class="rotulo">Custo da compra</span>${conta}` : ""}${!meu && j ? `<div class="msg info">Aguarde o seu turno para comprar.</div>` : ""}${motivoRes}
-        ${meu ? `<div class="botoes"><button class="btn ouro" id="bCompra" ${pode ? "" : "disabled"}>Comprar carta</button>${carta.de === "mesa" ? `<button class="btn" id="bReserva" ${reservavel ? "" : "disabled"}>Reservar${G.banco.o ? " (+1 ouro)" : ""}</button>` : ""}${fechar}</div>` : fechar}`);
+      const c = M.CARTAS[id], a = A.arteDe(c);
+      const info = `<div class="compra-topo"><div class="compra-arte"><img src="${a.src}" alt="${h(a.nome)}"><span class="ca-pts">${c.pts || ""}</span><span class="ca-gema">${A.gema(c.cor, 30)}</span></div><div class="compra-info"><b>${h(a.nome)}</b><span>Nível ${U.ROMANO[c.nv]} · ${c.pts ? `${c.pts} ponto${c.pts > 1 ? "s" : ""}` : "sem pontos"}</span><span>Desconto permanente: ${A.gema(c.cor, 16)} <b>${U.NOMES[c.cor]}</b></span></div></div>`;
+      const motivoRes = carta.de === "mesa" && j && j.res.length >= M.MAX_RES ? `<div class="msg bad">Você já tem 3 cartas reservadas.</div>` : "";
+      return contexto(carta.de === "res" ? "Carta reservada" : "Compra de carta", `${info}${j ? `<span class="rotulo">Custo da carta</span>${U.contaCompra(j, id)}` : ""}${!meu && j ? `<div class="msg info">Aguarde o seu turno para comprar.</div>` : ""}${motivoRes}`);
     }
-    // 3) pedras escolhidas
+    // 3) pedras escolhidas: o painel só explica (os botões ficam na barra de baixo)
     if (pedras.length) {
-      const v = validar(pedras), alvo = pedras.length === 2 && pedras[0] === pedras[1] ? 2 : Math.min(3, M.CORES.filter((c) => G.banco[c] > 0).length);
-      return contexto("Pegar pedras", `<span class="rotulo">Selecionadas: ${pedras.length}/${alvo}</span><div class="sel-gemas">${pedras.map((c) => `<span>${A.gema(c, 14)}${U.NOMES[c]}</span>`).join("")}</div>
-        <div class="msg ${v.ok ? "ok" : "info"}">${v.ok ? `Pronto: ${pedras.length} ficha${pedras.length > 1 ? "s" : ""} vão para você${M.soma(j.f) + pedras.length > M.MAX_FICHAS ? ` (vai passar de 10: depois devolve ${M.soma(j.f) + pedras.length - M.MAX_FICHAS})` : ""}.` : v.motivo}</div>
-        <div class="botoes"><button class="btn ouro" id="bPega" ${v.ok ? "" : "disabled"}>Confirmar coleta</button><button class="btn leve" data-limpa>Cancelar</button></div>`);
+      const v = validar(pedras);
+      return contexto("Pegar fichas", `<div class="dica"><span>Toque nas pilhas do banco: <b>3 cores diferentes</b> ou <b>2 da mesma</b> (se tiver 4 ou mais dela no banco).</span></div>
+        <div class="msg ${v.ok ? "ok" : "info"}">${v.ok ? `Pronto: ${pedras.length} ficha${pedras.length > 1 ? "s" : ""} vão para você${M.soma(j.f) + pedras.length > M.MAX_FICHAS ? ` (vai passar de 10: depois devolve ${M.soma(j.f) + pedras.length - M.MAX_FICHAS})` : ""}. Confirme na barra de baixo.` : v.motivo}</div>
+        <span class="rotulo">Suas fichas agora: ${M.soma(j.f)}/${M.MAX_FICHAS}</span>`);
     }
     // 4) patrono, adversário, coleção, histórico
     if (pat != null) {

@@ -332,3 +332,79 @@ body.sem-animacao *,body.sem-animacao *::before,body.sem-animacao *::after{anima
 .nobre .nn{overflow:hidden;text-overflow:ellipsis}
 .nobre .req{flex-wrap:nowrap;gap:3px}
 .nobre .req-chip{padding:1px 3px;font-size:10.5px}
+
+/* ================= barra de ação (debaixo do mercado) ================= */
+:root{--banco:98px}
+.barra-acao{width:100%;max-width:calc(var(--cw) * 5 + 40px + 420px);height:var(--banco);display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:16px;padding:8px 14px;border-radius:var(--r3);
+  background:linear-gradient(180deg,#1c222b,#151a21);border:1px solid var(--border);box-shadow:inset 0 1px 0 #ffffff0a,var(--sh2);transition:border-color var(--t-normal)}
+.barra-acao.ativa{border-color:var(--gold2)}
+.ba-rot{display:flex;align-items:center;gap:10px;color:var(--gold);min-width:150px}
+.ba-rot>span{display:flex;flex-direction:column;line-height:1.2}
+.ba-rot b{font:700 15px var(--serif);color:var(--gold)}
+.ba-rot small{font-size:11.5px;color:var(--muted)}
+.barra-acao .banco{height:auto;gap:14px;justify-content:center}
+.ba-resumo{display:flex;flex-direction:column;gap:4px;min-width:150px;padding-left:16px;border-left:1px solid var(--border)}
+.ba-resumo:empty{display:none}
+.ba-tit{font-weight:700;font-size:13px}
+.ba-tit.falta{color:#f0a0a0}
+.ba-motivo{font-size:11px;color:var(--muted);max-width:220px;line-height:1.3}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px}
+.chip-ficha{display:flex;align-items:center;gap:3px;font-weight:700}
+.chip-ficha .token{width:24px;height:24px}.chip-ficha .token .gema-svg{width:14px;height:14px}
+.ba-botoes{display:grid;gap:6px;min-width:170px}
+.ba-botoes:empty{display:none}
+.btn.grande{min-height:44px;font-size:15px;font-family:var(--serif);letter-spacing:.02em}
+.btn.leve[data-limpa]{border-color:var(--border)}
+
+/* pilhas do banco: maiores, em 3D, com ✓ quando escolhidas ou quando entram no pagamento */
+.pilha{width:58px;height:58px}
+.pilha .gema-svg{width:30px;height:30px}
+.pilha .qt{bottom:-10px;min-width:24px;font-size:13px}
+.pilha.sel .disco,.pilha.usa .disco{box-shadow:0 0 0 3px #5FBF8A,0 0 14px #5fbf8a66}
+.pilha.usa{transform:translateY(-4px)}
+.pilha .ok-tag{position:absolute;right:-5px;bottom:2px;width:20px;height:20px;border-radius:50%;background:#5FBF8A;color:#0d2a1a;font:800 12px/20px var(--sans);text-align:center;box-shadow:var(--sh1)}
+.pilha .x{right:auto;left:-8px}
+
+/* ================= painel "Compra de carta" ================= */
+.compra-topo{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:center}
+.compra-arte{position:relative;width:110px;height:132px;border-radius:var(--r2);overflow:hidden;border:2px solid var(--gold2);box-shadow:var(--sh2)}
+.compra-arte img{width:100%;height:100%;object-fit:cover;display:block}
+.compra-arte .ca-pts{position:absolute;left:6px;top:2px;font:700 26px var(--serif);color:#fff;text-shadow:0 2px 4px #000}
+.compra-arte .ca-gema{position:absolute;right:4px;top:4px;filter:drop-shadow(0 2px 3px #000a)}
+.compra-info{display:grid;gap:4px;font-size:12.5px;color:var(--muted)}
+.compra-info b{color:var(--text)}
+.compra-info>b{font:700 15px var(--serif);color:var(--gold)}
+.tabela-custo.compra th{text-align:center}
+.tabela-custo.compra td{text-align:center;padding:6px 2px}
+.tabela-custo.compra td:first-child{justify-content:center}
+.tabela-custo.compra tr.nada td{color:var(--muted);opacity:.55}
+.pagar{display:inline-block;min-width:34px;padding:2px 8px;border-radius:6px;font-weight:700}
+.pagar.paga{border:1.5px solid #5FBF8A;background:#5fbf8a1f;color:#bff0d2}
+.pagar.falta{border:1.5px solid var(--bad);background:#e06c6c1f;color:#f6b4b4}
+.pagar.livre{color:var(--ok)}
+.ouro-linha{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--g-o)}
+.msg-icone{display:flex;align-items:center;gap:10px}
+.msg-icone .bola{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px}
+.msg.ok .bola{background:#5FBF8A;color:#0d2a1a}
+.msg.bad .bola{background:var(--bad);color:#2a0d0d}
+.monte-grande{display:flex;justify-content:center}.monte-grande .monte{--ch:150px;--cw:108px}
+
+/* ================= topo no estilo da referência ================= */
+.turno{padding:6px 22px;font:700 14px var(--serif);letter-spacing:.06em;text-transform:uppercase}
+.turno.meu{background:linear-gradient(180deg,#d4af6726,#8f754526);border-color:var(--gold);box-shadow:0 0 0 1px #d4af6740,0 4px 14px #d4af6722}
+.topo .acoes .icone{width:auto;padding:0 10px;gap:6px;display:flex}
+.topo .acoes .icone span{font-size:13px;font-weight:600}
+#bSair{width:36px;padding:0;justify-content:center}
+
+/* cartas: o custo com a pedra nova, um pouco maior */
+.custo .gema-svg{width:calc(var(--ch) * .1);height:calc(var(--ch) * .1)}
+.carta .c-bonus .gema-svg{width:calc(var(--ch) * .17);height:calc(var(--ch) * .17)}
+
+@media (max-width:1400px){.topo .acoes .icone span{display:none}.topo .acoes .icone{width:36px;padding:0;justify-content:center}}
+@media (max-width:1100px){
+  .barra-acao{height:auto;grid-template-columns:1fr;gap:10px;position:sticky;bottom:0;z-index:20}
+  .ba-resumo{border:0;padding:0}
+  .ba-botoes{grid-template-columns:1fr auto auto}
+  .ba-rot{display:none}
+}
+@media (max-height:860px){:root{--banco:82px}.pilha{width:50px;height:50px}.pilha .gema-svg{width:26px;height:26px}.btn.grande{min-height:38px}.ba-botoes{gap:4px}.ba-botoes .btn{min-height:32px}}

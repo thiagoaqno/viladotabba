@@ -17552,7 +17552,7 @@ function brCxConceder(cid, k, volta, para) {
   const i = c.itens.findIndex((it) => it.k === k); if (i < 0) return false;
   const it = c.itens[i]; c.itens.splice(i, 1);
   if (volta) { volta.k = cid + ':v' + (++BR_CX.seq); c.itens.splice(i, 0, volta); }
-  if (MATCH.online) netEvent({ k: 'cxTira', c: cid, i: k, v: volta || null, to: para }, PL.ent);
+  if (MATCH.online) netEvent({ k: 'cxTira', c: cid, item: k, v: volta || null, to: para }, PL.ent);
   brCxMudou(c);
   return it;
 }
@@ -17564,7 +17564,7 @@ function brCxPegar(c, it) {
   BR_CX.pedido = MATCH.time + 1.5;
   // a arma ou a vantagem que voltaria para a caixa vai junto no pedido; o anfitrião só confirma
   const sim = brCxSimulaVolta(it);
-  netEvent({ k: 'cxPede', c: c.id, i: it.k, v: sim }, PL.ent);
+  netEvent({ k: 'cxPede', c: c.id, item: it.k, v: sim }, PL.ent);
 }
 function brCxSimulaVolta(it) {
   const P = PL.ent, A = P.arms;
@@ -17580,15 +17580,15 @@ function brCxValida(v) { // o item que um convidado diz que volta para a caixa
 }
 function brCxRecebe(e, ev) {
   if (ev.k === 'cxPede') { // anfitrião
-    if (!brCxHost() || typeof ev.c !== 'string' || typeof ev.i !== 'string' || !e) return;
+    if (!brCxHost() || typeof ev.c !== 'string' || typeof ev.item !== 'string' || !e) return;
     const c = brCxPorId(ev.c); if (!c || hyp(e.pos.x - c.x, e.pos.z - c.z) > 3.5) return;
-    brCxConceder(ev.c, ev.i, brCxValida(ev.v), netIdOf(e));
+    brCxConceder(ev.c, ev.item, brCxValida(ev.v), netIdOf(e));
     return;
   }
   if (ev.k === 'cxTira') { // todos, vindo do anfitrião
     if (brCxHost() || !e || netIdOf(e) !== NET.hostId) return;
     const c = brCxPorId(ev.c); if (!c) return;
-    const i = c.itens.findIndex((it) => it.k === ev.i); if (i < 0) return;
+    const i = c.itens.findIndex((it) => it.k === ev.item); if (i < 0) return;
     const it = c.itens[i]; c.itens.splice(i, 1);
     const v = brCxValida(ev.v); if (v) { v.k = ev.c + ':' + (typeof ev.v.k === 'string' ? ev.v.k.split(':')[1] : 'v' + (++BR_CX.seq)); c.itens.splice(i, 0, v); }
     if (ev.to === NET.me) { BR_CX.pedido = 0; brCxDar(it); }

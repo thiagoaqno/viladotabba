@@ -276,13 +276,19 @@ h = troca(h, "if(!window.WebGLRenderingContext)", () => `{
 }
 if(!window.WebGLRenderingContext)`, { todas: false, nome: "captura do mouse: espera o navegador" });
 
-if (!ENXUTO) {
+// (2026-12-01) o equilíbrio das armas vale também no ENXUTO
 // ---------- equilíbrio das armas ----------
 // M1014 (2026-11-26, o Thiago: "cadência muito alta, chega a ser roubado"): era 240 tiros por minuto (0,25 s entre tiros), com
 // 8 chumbos de 22 de dano, o que derruba de perto num tiro só. Agora 150 (0,4 s), e a barra de cadência do menu acompanha.
 h = troca(h, "model:'m1014',sound:'shotgun',auto:false,rpm:240,", "model:'m1014',sound:'shotgun',auto:false,rpm:150,", { nome: "M1014: cadência" });
 h = troca(h, "stats:{dmg:0.95,acc:0.3,rng:0.22,rof:0.4,mob:0.74}", "stats:{dmg:0.95,acc:0.3,rng:0.22,rof:0.25,mob:0.74}", { nome: "M1014: barra de cadência" });
+// M9 (2026-12-01, o Thiago: a pistola "parece uma metralhadora"): 480 tiros por minuto (0,125 s), clicando rápido ela cuspia bala.
+// Agora 300 (0,2 s entre tiros), e a barra de cadência acompanha (0,5 → 0,31). É a pistola de todas as classes padrão.
+h = troca(h, "model:'m9',sound:'pistol',auto:false,rpm:480,", "model:'m9',sound:'pistol',auto:false,rpm:300,", { nome: "M9: cadência" });
+h = troca(h, "stats:{dmg:0.4,acc:0.6,rng:0.3,rof:0.5,mob:0.95}", "stats:{dmg:0.4,acc:0.6,rng:0.3,rof:0.31,mob:0.95}", { nome: "M9: barra de cadência" });
 
+
+if (!ENXUTO) {
 // ---------- mapas nossos (ferramentas/tiro-mapas/) ----------
 // Iate Esmeralda (2026-11-26): o código do mapa entra no fim do script do jogo, logo antes do boot, e se registra sozinho
 // (MAP_DEFS, MAPS, MAP_ART). A água do porto só tinha mar a oeste do cais: o iate traz a própria grade de água (iate.js) e aqui

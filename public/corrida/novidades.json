@@ -1,5 +1,12 @@
 [
   {
+    "id": "hud-leve-2026-12-01",
+    "data": "2026-12-01",
+    "itens": [
+      "O HUD ficou mais leve: a marcha, a velocidade e as luzes continuam a cada quadro; posição, tempos, torre e avisos atualizam 2 vezes por segundo"
+    ]
+  },
+  {
     "id": "sombra-alternada-2026-11-25",
     "data": "2026-11-25",
     "itens": [

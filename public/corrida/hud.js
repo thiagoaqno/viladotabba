@@ -8,7 +8,7 @@ import { drawItemHud } from "./itens.js";
 import { clima } from "./clima.js";
 import { set, montarCentro, atualizarCentro, montarTempo, atualizarTempo, estrategia, minimapaF1, minimapaPertoF1, desenharBanner, montarCrono, desenharCrono } from "./hud-painel.js";
 import { montarMfd, atualizarMfd, acoes } from "./mfd.js";
-import { hudTv } from "./hud-tv.js";
+import { hudTv, hudTvMarcha } from "./hud-tv.js";
 import { retratoDoJogador } from "./pixel-piloto.js";
 import { atualizarMenuBox } from "./box-menu.js";
 import { tocarCinematica } from "./cinematica.js";
@@ -53,7 +53,7 @@ export function standings() {
 export function hud() {
   if (!E.S) return;
   drawItemHud();
-  const m = me(), st = standings(), now = sNow(), cfg = E.S.config, tr = race.tr;
+  const m = me(), now = sNow(), cfg = E.S.config, tr = race.tr;
   const left = (race.startAt - now) / 1000;
   // contagem 3, 2, 1, VAI! (nas regras de F1 a largada são as cinco luzes: sem número, só o apito quando apagam)
   const luz = !!race.luzes;
@@ -72,6 +72,15 @@ export function hud() {
   if (m && m.finish != null && E.S.phase === "race") big = "";
   $("hBig").textContent = big;
   $("hBig").style.color = left > 0 ? "#ff4d4d" : "#2ecc71";
+  // (2026-12-01, o Thiago: "o HUD devia atualizar bem menos, coisa de 2x por segundo, com exceção da marcha e das luzes") a cada quadro
+  // fica só a largada (acima), o mostrador (marcha, velocidade, luzes de rotação, ERS e DRS) e o minimapa (10 vezes por segundo, para os
+  // carros não pularem); posição, tempos, torre, avisos, MFD e o resto, 2 vezes por segundo
+  instrumentos(m);
+  const t0 = performance.now();
+  if (t0 - (race.hudMapaT || 0) >= 100) { race.hudMapaT = t0; minimapa(standings(), m); }
+  if (t0 - (race.hudLentoT || 0) < 500) return;
+  race.hudLentoT = t0;
+  const st = standings(); race.hudLiderId = st[0] ? st[0].id : null;
   // progresso da corrida inteira (como "42% Progresso"), a barra fininha embaixo e a linha de volta, posição e tempo
   const lider = st[0], meuProg = m ? (m.finish != null ? 1 : Math.max(0, myProg()) / (cfg.voltas * tr.n)) : lider ? Math.max(0, lider.prog) / (cfg.voltas * tr.n) : 0;
   const pct = Math.max(0, Math.min(100, Math.floor(meuProg * 100)));
@@ -83,11 +92,10 @@ export function hud() {
     $("hLap").textContent = m.finish != null ? "Chegada!" : `Volta ${lap}/${cfg.voltas}`;
     const t = m.finish != null ? m.finish : Math.max(0, (now - race.startAt) / 1000);
     $("hTime").textContent = `${fmt(t)}${m.best != null ? ` · melhor ${fmt(m.best)}` : ""}`;
-    velocimetro(Math.abs(race.car.v));
     const d = deltaBest(), el = $("hDelta");
     el.textContent = d == null ? (race.best ? `🏆 recorde ${fmt(race.best.t)}` : "") : `${d < 0 ? "−" : "+"}${Math.abs(d).toFixed(2)} s do recorde`;
     el.className = "time num " + (d == null ? "" : d < 0 ? "ahead" : "behind");
-  } else { $("hPos").innerHTML = "👀"; $("hLap").textContent = "Assistindo"; $("hTime").textContent = fmt(Math.max(0, (now - race.startAt) / 1000)); velocimetro(Math.abs(lider ? race.ghosts.get(lider.id)?.v || 0 : 0)); }
+  } else { $("hPos").innerHTML = "👀"; $("hLap").textContent = "Assistindo"; $("hTime").textContent = fmt(Math.max(0, (now - race.startAt) / 1000)); }
   const f1 = cfg.regras === "f1", pneuDe = (p) => (f1 ? ` <u class="pn" style="--c:${window.F1Regras.PNEUS[p.pneuAtual || p.pneu].cor}"></u>${p.paradas ? ` <em>${p.paradas}P</em>` : ""}${p.noBox ? ` <em class="box">BOX</em>` : ""}` : "");
   $("hF1").classList.toggle("hidden", !f1 || E.S.phase === "quali");
   if (f1) {
@@ -140,7 +148,6 @@ export function hud() {
   hd.innerHTML = star ? "⭐ ESTRELA!" : race.sling > 0 ? "🚀 ESTILINGUE!" : race.arSujo > 0.03 ? `🌀 AR SUJO<i style="width:${Math.round(race.draft * 100)}%"></i>` : race.draft > 0.15 ? `💨 VÁCUO<i style="width:${Math.round(race.draft * 100)}%"></i>` : race.catchup > 0.025 ? "⚡ PELOTÃO À VISTA" : "";
   hd.style.opacity = star || race.sling > 0 || race.draft > 0.15 || race.catchup > 0.025 ? 1 : 0;
   if (f1on || f1mfd) hudF1(m, st, now);
-  if ((race.hudVez = (race.hudVez || 0) + 1) % 2 === 0) minimapa(st, m); // o minimapa a cada 2 quadros já basta
 }
 // ---------- o HUD de F1 (regras de F1): a torre de posições à esquerda, o painel embaixo à direita ----------
 // Tudo em DOM, criado uma vez e atualizado só no que mudou, no máximo 10 vezes por segundo. As contas (diferença para o líder,
@@ -425,7 +432,7 @@ function animarLinhaTorre(d, c, l, aviso, ic) {
 }
 function hudF1(m, st, now) {
   estrategistaDaChuva(m);
-  const t0 = performance.now(); if (t0 - (race.hudF1T || 0) < 100) return; race.hudF1T = t0;
+  const t0 = performance.now(); // (chamado 2 vezes por segundo pelo hud(); o mostrador é o instrumentos(), a cada quadro)
   avisoDeChuva(m);
   if (race.pneu && m && m.finish == null && m.started && race.pneu.desgaste > window.F1Regras.PENHASCO * 0.75 && race.pneu.desgaste <= window.F1Regras.PENHASCO) radioF1("pneu");
   montarTorre();
@@ -508,11 +515,7 @@ function hudF1(m, st, now) {
     if (deslocamento) d._movimento = d.animate([{ transform: `translateY(${deslocamento}px)` }, { transform: "translateY(0)" }], { duration: 260, easing: "cubic-bezier(0.77, 0, 0.175, 1)" });
   }
   // o mostrador central: bateria, marcha, velocidade, rotação e o modo do ERS
-  const lider = st[0], v = Math.abs(m ? race.car.v : (lider && race.ghosts.get(lider.id)?.v) || 0), kmh = Math.round(v * T.KMH_POR_U);
-  const carga = race.ers ? race.ers.carga : 0;
-  if (carga > (race.hudCargaAnt == null ? carga : race.hudCargaAnt) + 0.0004) race.hudHarv = t0; race.hudCargaAnt = carga; // recarregando (frear ou tirar o pé)
-  const modoErs = HM.modoDoErs({ ativo: !!race.ersAtivo, carga, subindo: t0 - (race.hudHarv || -1e9) < 400 });
-  atualizarCentro({ m, kmh, modoErs });
+  const kmh = race.hudKmh || 0, modoErs = race.hudModoErs || HM.modoDoErs({ ativo: false, carga: 0, subindo: false }), carga = race.ers ? race.ers.carga : 0;
   // o estilo "Transmissão (TV)" (hud-tv.js): a batalha dentro da torre, o cartão do piloto, o novo líder e a caixa de marcha
   hudTv({ linhas, ver, m, compacta, fase: E.S.phase, batalha: (filaAvisos().visiveis(Date.now()).find((a) => a.tipo === "batalha") || {}).texto || null, kmh, marcha: !m ? "" : (kmh < 1 && !race.marcha ? "N" : race.marcha || 1), carga, ersAtivo: !!race.ersAtivo });
   atualizarTempo(m, st, now); // o quadro do alto à direita (setores, posição, volta atual, melhor)
@@ -622,6 +625,19 @@ function minimapa(st, m) {
   c.beginPath(); c.arc(S / 2, S / 2, S / 2 - 3, 0, 7); c.lineWidth = 3; c.strokeStyle = "#ffffffcc"; c.stroke();
 }
 // velocímetro em arco: risquinhos, a faixa vermelha no fim, o arco aceso até a velocidade, a marcha e o número grande
+// o que vai a cada quadro: o mostrador da F1 (marcha, velocidade, luzes de rotação, ERS, DRS), a caixa de marcha do estilo TV e o
+// velocímetro do arcade (com a marcha). Quem só assiste vê o do líder (o id guardado pela parte lenta).
+function instrumentos(m) {
+  const vg = m ? race.car.v : (race.hudLiderId != null && race.ghosts.get(race.hudLiderId)?.v) || 0;
+  if (!race.hudF1) { velocimetro(Math.abs(vg)); return; }
+  const T = window.HudTorre, HM = window.HudMfd; if (!T || !HM) return;
+  const t0 = performance.now(), kmh = Math.round(Math.abs(vg) * T.KMH_POR_U), carga = race.ers ? race.ers.carga : 0;
+  if (carga > (race.hudCargaAnt == null ? carga : race.hudCargaAnt) + 0.0004) race.hudHarv = t0; race.hudCargaAnt = carga; // recarregando (frear ou tirar o pé)
+  const modoErs = HM.modoDoErs({ ativo: !!race.ersAtivo, carga, subindo: t0 - (race.hudHarv || -1e9) < 400 });
+  race.hudKmh = kmh; race.hudModoErs = modoErs;
+  atualizarCentro({ m, kmh, modoErs });
+  hudTvMarcha({ kmh, marcha: !m ? "" : (kmh < 1 && !race.marcha ? "N" : race.marcha || 1), carga, ersAtivo: !!race.ersAtivo });
+}
 function velocimetro(v) {
   if (race.hudF1) return; // nas regras de F1 quem mostra a velocidade é o painel (hudF1)
   const cv = $("velo"), c = cv.getContext("2d"), W = cv.width, H = cv.height, kmh = Math.round(v * 0.75);

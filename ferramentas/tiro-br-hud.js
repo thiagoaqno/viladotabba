@@ -254,7 +254,8 @@ function brhPasso() {
   if (!brhMonta()) return;
   const e = PL.ent, jogando = !!(e && (MATCH.state === 'playing' || MATCH.state === 'paused'));
   const pc = !document.body.classList.contains('touch');
-  brhLiga(!jogando ? null : BR.on ? 'br' : 'mp', pc); if (!jogando) return;
+  // (2026-12-01, o Thiago: "tem algo no HUD novo que faz cair o FPS") fora do battle royale volta o HUD antigo do jogo
+  brhLiga(jogando && BR.on ? 'br' : null, pc); if (!jogando || !BR.on) return;
   // rumo: yaw 0 olha para -z (norte); virar à direita diminui o yaw
   const g = ((-e.yaw * 180 / Math.PI) % 360 + 360) % 360;
   const gq = Math.round(g * 4) / 4, agoraBussola = performance.now(); if (BRH.cache.gq !== gq && agoraBussola >= (BRH.proximaBussola || 0)) { BRH.cache.gq = gq; BRH.proximaBussola = agoraBussola + 33; brhBussola(gq); }

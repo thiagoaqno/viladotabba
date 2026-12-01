@@ -6248,7 +6248,7 @@ function classSetCamo(i,which,cid){if(!classEditable(i))return false;const c=CLA
 function classClearWeapon(i,which){if(!classEditable(i))return;const c=CLASSES[i],k=which==='s';c[k?'sa':'pa']=[];c[k?'sc':'pc']=null;arsRemember(c[k?'secondary':'primary'],[],null);arsLoadoutEdit();}
 function arsSaveSoon(){if(ARS.saveT)return;ARS.saveT=setTimeout(arsSave,700);}
 function arsLoadoutEdit(){ARS.lt=Math.max(Date.now(),ARS.lt+1);arsSaveSoon();}
-function arsSnapshot(){const custom=CLASSES.slice(PRESETS).map((c)=>(c.made?{n:c.name,p:c.primary,pa:c.pa,pc:c.pc,s:c.secondary,sa:c.sa,sc:c.sc,k:c.ks,g:c.nade}:null));return{v:ARS.ver,wxp:ARS.wxp,k:ARS.k,h:ARS.h,px:Math.floor(ARS.px),cfg:ARS.cfg,lt:ARS.lt,custom,ch:ARS.ch,cm:ARS.chMaps};}
+function arsSnapshot(){const custom=CLASSES.slice(PRESETS).map((c)=>(c.made?{n:c.name,p:c.primary,pa:c.pa,pc:c.pc,s:c.secondary,sa:c.sa,sc:c.sc,k:c.ks,g:c.nade}:null));return{v:ARS.ver,epocaClasses:TiroResetArsenal.EPOCA,wxp:ARS.wxp,k:ARS.k,h:ARS.h,px:Math.floor(ARS.px),cfg:ARS.cfg,lt:ARS.lt,custom,ch:ARS.ch,cm:ARS.chMaps};}
 function arsSave(){ARS.saveT=0;try{localStorage.setItem(ARS_KEY,JSON.stringify(arsSnapshot()));}catch(e){}
 arsPushSoon();}
 function arsPushSoon(){if(!ACCT.user||ARS.pushT)return;ARS.pushT=setTimeout(()=>{ARS.pushT=0;if(ACCT.user)acctApi('arsenal',{data:arsSnapshot()});},5000);}

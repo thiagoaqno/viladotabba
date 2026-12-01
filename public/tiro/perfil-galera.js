@@ -35,7 +35,19 @@
       function () { throw new Error(remoto ? "Sem internet agora: tente de novo quando ela voltar." : "O servidor não respondeu. Tente de novo."); });
   }
   // o servidor tinha um progresso mais novo (jogado em outro aparelho): ele vale, e a página recarrega para o jogo ler
-  function pegarDoServidor(dados) { aplicar(dados); set0.call(ls, PEND, ""); if (typeof MATCH === "undefined" || MATCH.state === "menu") location.reload(); }
+  // (2026-12-01) recarrega só se algo mudou de verdade (o mesmo JSON em outra ordem não conta, nem o "lt" das classes, que o jogo enxuto não guarda) e no máximo uma vez a cada 2 minutos:
+  // um servidor e um jogo que discordam não podem mais recarregar a página sem parar
+  function ordenado(v) { return Array.isArray(v) ? v.map(ordenado) : v && typeof v === "object" ? Object.keys(v).filter(function (k) { return k !== "lt"; }).sort().reduce(function (o, k) { o[k] = ordenado(v[k]); return o; }, {}) : v; }
+  function igual(a, b) { if (a === b) return true; try { return JSON.stringify(ordenado(JSON.parse(a))) === JSON.stringify(ordenado(JSON.parse(b))); } catch (e) { return false; } }
+  function pegarDoServidor(dados) {
+    var mudou = CH.some(function (k) { return typeof dados[k] === "string" && !igual(dados[k], ls.getItem(k)); });
+    aplicar(dados); set0.call(ls, PEND, "");
+    if (!mudou || !(typeof MATCH === "undefined" || MATCH.state === "menu")) return;
+    var ult = 0; try { ult = +sessionStorage.getItem("tiro_recarga") || 0; } catch (e) { /* sem sessionStorage */ }
+    if (Date.now() - ult < 120000) return;
+    try { sessionStorage.setItem("tiro_recarga", String(Date.now())); } catch (e) { /* idem */ }
+    location.reload();
+  }
 
   // 1. o perfil do servidor entra antes do jogo
   if (P) {

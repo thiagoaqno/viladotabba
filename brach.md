@@ -1,9 +1,7 @@
-# Tiro BR: pegar arma (e tudo mais) da caixa jogando em sala com amigos
+# Cenário do editor: placas com a mesma imagem dividem a textura
 
-Pedido do Thiago: "no BR não tá dando pra pegar arma quando abre a caixa" (no site, com a galera).
+Medido em Mônaco (2026-12-01): depois de juntar, o cenário do editor ainda ficava em **392 malhas com 392 materiais**. As placas e painéis usam só 136 imagens, mas cada peça tinha o próprio objeto de textura (a repetição do ladrilho muda de peça para peça) e a junção compara a textura pelo objeto, então nada juntava.
 
-**Causa:** em rede, quem não é o anfitrião pede o item ao anfitrião (`cxPede`), e o anfitrião tira da caixa e avisa todo mundo (`cxTira`). Os dois avisos mandavam o código do item no campo `i`, mas o `netEvent` usa esse mesmo campo para o número de sequência dos eventos e escrevia por cima. Então o anfitrião recebia um número em vez do código e ignorava o pedido. Por isso nenhum convidado conseguia pegar nada da caixa. Além disso, quando o anfitrião pegava um item, ele continuava aparecendo na caixa para os outros. No jogo solo funcionava, porque lá ninguém pede nada a ninguém.
-
-**Conserto:** o código do item vai no campo `item` (`ferramentas/tiro-br-caixas.js` e o mesmo trecho em `public/tiro/index.html`).
-
-Conferido: `node --check`; no solo, abrir a caixa e pegar a arma com E continua funcionando (testado no navegador). A sala em rede não foi testada com duas pessoas.
+- `unificarTexturas` (cenario-pista.js): passa repetição/deslocamento/giro da textura para as UVs da malha; as peças com a mesma imagem passam a usar uma textura só. Só mexe em material com `map` e nenhuma outra textura.
+- Roda depois do `fundirEstaticos` (que separa as malhas de vários materiais) e antes do `enxugar`.
+- Resultado medido em Mônaco: **392 → 263 malhas** no cenário do editor (texturas: 243 → 136). O editor (`__editorCenario`) não muda.

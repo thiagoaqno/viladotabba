@@ -573,6 +573,16 @@ h = troca(h, "function netStartOnlineNow(m){NET.cfg=netCfg(m.cfg);", "function n
   h = troca(h, "if(!window.WebGLRenderingContext)", () => colisoes + "\nif(!window.WebGLRenderingContext)", { todas: false, nome: "colisões do cenário" });
 }
 
+// (2026-12-01, o Thiago: "a perda de FPS está parte nos bots; a principal é em tiros") o que custa a cada tiro e a cada abate:
+// - clarão: cada tiro (de bot também) acendia uma luz que fica declarada aos shaders por 2 s e entra no cálculo de cada pixel;
+//   clarão de tiro (intensidade até 3) a mais de 30 m da câmera não acende mais luz (o flash de partículas continua);
+// - abate: os aliados a até 25 m do morto replanejavam todos entre 0,3 e 0,7 s depois (caminho novo no mesmo instante);
+//   agora espalhados entre 0,3 e 1,4 s;
+// - a arma que cai do morto montava o modelo na primeira vez de cada tipo (buildWorldGun no meio da troca de tiros); os
+//   modelos são preparados um a cada 250 ms logo no começo da partida.
+h = troca(h, "function flashLight(pos,intensity,dist,dur,color){", "function flashLight(pos,intensity,dist,dur,color){if(intensity<=3&&camera.position.distanceToSquared(pos)>900)return;", { nome: "clarão de tiro longe não acende luz" });
+h = troca(h, "o.decideT=Math.min(o.decideT,rand(0.3,0.7))", "o.decideT=Math.min(o.decideT,rand(0.3,1.4))", { nome: "aliados do morto replanejam espalhados" });
+h = troca(h, "if(!window.WebGLRenderingContext)", () => "{let fila=null;setInterval(()=>{if(typeof MATCH==='undefined'||MATCH.state!=='playing')return;if(!fila)fila=Object.values(WEAPONS).map((d)=>d&&d.key).filter(Boolean);const k=fila.shift();if(k)try{dropTemplate(k);}catch(e){}},250);}\nif(!window.WebGLRenderingContext)", { todas: false, nome: "armas que caem preparadas" });
 // o perfil da Vila (servidor/jogos/tiro-perfil.js): roda antes do jogo, para o progresso do servidor já estar no navegador
 fs.copyFileSync(path.join(__dirname, "..", "servidor", "jogos", "tiro-reset-arsenal.js"), path.join(OUT, "arsenal-versao.js"));
 fs.copyFileSync(path.join(__dirname, "tiro-perfil-cliente.js"), path.join(OUT, "perfil-galera.js"));

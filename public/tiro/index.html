@@ -771,7 +771,7 @@ function tuneShadowLights(){if(!csm)return;csm.lights.forEach((l,i)=>{const cam=
 const SHADOW_STAGGER={frame:0,q:[],p:[],maxTurn:Math.cos(0.026/2),maxMove:0.3,maxTurnFar:Math.cos(0.2/2),maxMoveFar:2};function updateShadows(){if(!csm)return;camera.updateMatrixWorld();csm.update();const S=SHADOW_STAGGER;S.frame++;csm.lights.forEach((l,i)=>{if(!S.q[i]){S.q[i]=new THREE.Quaternion();S.p[i]=new V3();S.p[i].set(1e9,0,0);}
 const mt=i===0?S.maxTurn:S.maxTurnFar,mm=i===0?S.maxMove:S.maxMoveFar;const moved=Math.abs(S.q[i].dot(camera.quaternion))<mt||S.p[i].distanceToSquared(camera.position)>mm*mm;const k=HF.k,due=(i===0?S.frame%k===0:(S.frame+i*k)%(4*k)===0)||moved;if(due){l.shadow.needsUpdate=true;S.q[i].copy(camera.quaternion);S.p[i].copy(camera.position);}});}
 const flashLights=[];for(let i=0;i<4;i++){const l=new THREE.PointLight(0xffb060,0,10,2);l.visible=false;scene.add(l);flashLights.push({light:l,t:0,dur:0.05,peak:0});}
-function flashLight(pos,intensity,dist,dur,color){const n=RQ.q.lights;let best=flashLights[0];for(let i=0;i<n;i++)if(flashLights[i].t<=0){best=flashLights[i];break;}
+function flashLight(pos,intensity,dist,dur,color){if(intensity<=3&&camera.position.distanceToSquared(pos)>900)return;const n=RQ.q.lights;let best=flashLights[0];for(let i=0;i<n;i++)if(flashLights[i].t<=0){best=flashLights[i];break;}
 best.light.position.copy(pos);best.light.distance=dist;best.light.color.setHex(color||0xffb060);best.peak=intensity;best.dur=dur;best.t=dur;best.light.intensity=intensity;}
 const FLASH_HOLD={t:0};function updateFlashLights(dt){let any=false;for(const f of flashLights){if(f.t>0){f.t-=dt;f.light.intensity=Math.max(0,f.t/f.dur)*f.peak;if(f.t>0)any=true;}else f.light.intensity=0;}
 FLASH_HOLD.t=any?2:Math.max(0,FLASH_HOLD.t-dt);const on=FLASH_HOLD.t>0,n=RQ.q.lights;for(let i=0;i<flashLights.length;i++){const v=on&&i<n;if(flashLights[i].light.visible!==v)flashLights[i].light.visible=v;}}
@@ -6583,7 +6583,7 @@ function botLeapNow(b,a,p){if(!p.jump||!b.onGround||b.crouch)return false;const 
 function botEars(b,e,d,aw,dt,now,D){const sp=Math.sqrt(e.vel.x*e.vel.x+e.vel.z*e.vel.z),R=e.slideT>0?12:sp>4.6?11:sp>2.4&&!e.crouch?5:0;if(R===0||d>R||Math.abs(e.pos.y-b.pos.y)>3.5)return aw;aw=Math.min(0.9,aw+1.1*(1-d/R)*D.see*dt);if(aw>0.45&&now-b.stepHeardT>2){b.stepHeardT=now;botLookAt(b,e.pos,now,0.9);b.warnT=now+8;if(b.tactic==='roam'&&Math.random()<0.45){b.lastKnown.copy(botGuess(b.pos,e.pos,2,0.2));b.lastSeenT=now-2.2;b.target=null;b.decideT=Math.min(b.decideT,0.3);}
 else if((b.tactic==='hunt'||b.tactic==='search')&&e===b.chaseE){b.lastKnown.copy(botGuess(b.pos,e.pos,2,0.15));if(b.tactic==='search')b.tactic='hunt';}}
 return aw;}
-function botDeathNote(v,a){const now=MATCH.time;if(!v.isPlayer&&!v.isRemote&&a&&a!==v)v.grudge={x:a.pos.x,z:a.pos.z,t:now};if(!a||a===v||allied(a,v))return;for(const o of entities){if(o===v||o.isPlayer||o.isRemote||!o.alive||o.off||o.visible||!allied(o,v)||o.pos.distanceTo(v.pos)>25)continue;botLookAt(o,botGuess(o.pos,a.pos,4,0.12),now,1.2);o.warnT=now+10;o.fear=Math.min(2,o.fear+0.25);o.decideT=Math.min(o.decideT,rand(0.3,0.7));}}
+function botDeathNote(v,a){const now=MATCH.time;if(!v.isPlayer&&!v.isRemote&&a&&a!==v)v.grudge={x:a.pos.x,z:a.pos.z,t:now};if(!a||a===v||allied(a,v))return;for(const o of entities){if(o===v||o.isPlayer||o.isRemote||!o.alive||o.off||o.visible||!allied(o,v)||o.pos.distanceTo(v.pos)>25)continue;botLookAt(o,botGuess(o.pos,a.pos,4,0.12),now,1.2);o.warnT=now+10;o.fear=Math.min(2,o.fear+0.25);o.decideT=Math.min(o.decideT,rand(0.3,1.4));}}
 const _ne=new V3(),_na=new V3(),_nt=new V3();function botNadeClear(b,t){entEye(b,_ne);_na.set((_ne.x+t.x)/2,Math.max(_ne.y,t.y)+2.2,(_ne.z+t.z)/2);_nt.set(t.x,t.y+0.6,t.z);return lineClear(_ne,_na)&&lineClear(_na,_nt);}
 function botFlee(b,from){const ax=b.pos.x-from.x,az=b.pos.z-from.z,al=Math.sqrt(ax*ax+az*az)||1;let best=-1e9,bx=ax/al,bz=az/al;for(let k=0;k<8;k++){const a=k*0.7854,dx=Math.cos(a),dz=Math.sin(a),away=(dx*ax+dz*az)/al;if(away<-0.2)continue;const room=botRoom(b,dx,dz,5),sc=room*0.7+away*3+(room>3.5?1:0);if(sc>best){best=sc;bx=dx;bz=dz;}}
 b.fleeX=bx;b.fleeZ=bz;}
@@ -9359,6 +9359,7 @@ function facaAbrir() {
   };
 })();
 
+{let fila=null;setInterval(()=>{if(typeof MATCH==='undefined'||MATCH.state!=='playing')return;if(!fila)fila=Object.values(WEAPONS).map((d)=>d&&d.key).filter(Boolean);const k=fila.shift();if(k)try{dropTemplate(k);}catch(e){}},250);}
 if(!window.WebGLRenderingContext)$('loadMsg').textContent=_t('WebGL est indisponible sur ce navigateur.');else if(!pwaGate(boot))boot();
 </script>
 <!-- Vercel Web Analytics (sans dépendance : le script est servi par Vercel, il échoue sans bruit hors ligne ou en fichier local) -->

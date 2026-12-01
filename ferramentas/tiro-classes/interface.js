@@ -52,7 +52,7 @@ function tcRenderExtras() {
   const i = ARSUI.cls, c = CLASSES[i], t = tcExtras(i); if (!c || !t) { $('arsList').innerHTML = '<p>Não foi possível ler as vantagens salvas. Seus dados foram preservados.</p>'; $('arsPanel').textContent = ''; return; }
   const itens = (campo, catalogo) => Object.entries(catalogo).map(([id, info]) => tcCartaoExtra(campo, id, info, c, t)).join('');
   $('arsList').innerHTML = `<h4>Vantagens</h4><div class="ars-grid">${itens('vantagens', TIRO_CLASSES_CONFIG.vantagens)}</div><h4>Curingas</h4><div class="ars-grid">${itens('curingas', TIRO_CLASSES_CONFIG.curingas)}</div><h4>Equipamento adicional</h4><div class="ars-grid">${tcCartaoExtra('principalAtiva', 'principal', { nome: 'Arma principal', descricao: 'Inclui a arma principal e seus acessórios.' }, c, t)}${tcCartaoExtra('secundariaAtiva', 'secundaria', { nome: 'Arma secundária', descricao: 'Inclui a pistola e seus acessórios.' }, c, t)}${tcCartaoExtra('letal', 'letal', { nome: 'Equipamento da classe', descricao: 'Inclui a granada ou equipamento escolhido.' }, c, t)}${tcCartaoExtra('tatica', 'tatica', { nome: 'Granada tática', descricao: 'Uma granada de efeito: H no teclado ou botão no tablet.' }, c, t)}</div>`;
-  $('arsPanel').innerHTML = `<div class="ars-cols"><div><h4 class="ars-h">Pontos da classe <small>${tcPontosNativos(c, t)} / ${TIRO_CLASSES_CONFIG.pontos}</small></h4><p>Armas, acessórios, equipamento, vantagens e curingas custam um ponto. A faca é grátis.</p><p class="ars-msg" aria-live="polite">${tcEsc(TC_CLASSES.erro)}</p></div><div><p>Você pode equipar duas vantagens; Vantagem Extra libera a terceira. Mudanças valem quando a classe for equipada.</p></div></div>`;
+  $('arsPanel').innerHTML = `<div class="ars-cols"><div><p class="ars-msg" aria-live="polite">${tcEsc(TC_CLASSES.erro)}</p></div><div><p>Você pode equipar duas vantagens; Vantagem Extra libera a terceira. Mudanças valem quando a classe for equipada.</p></div></div>`;
 }
 {
   // Os cinco espaços ficam disponíveis desde o início, como no pedido de classes.
@@ -65,7 +65,7 @@ function tcRenderExtras() {
     slots(); const t = tcExtras(ARSUI.cls), root = $('arsTabs'); if (!root || !t) return;
     for (const [campo, ativo] of [['p', t.principalAtiva !== false], ['s', t.secundariaAtiva !== false], ['g', t.letal !== false]]) { const sub = root.querySelector('[data-v="' + campo + '"] .ss'); if (sub && !ativo) sub.textContent = 'Não equipada'; }
     const b = document.createElement('button'); b.type = 'button'; b.className = 'ars-slot'; b.dataset.v = 'v'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(ARSUI.tab === 'v'));
-    b.innerHTML = `<span class="sl">Vantagens</span><span class="sv">${t.vantagens.length} selecionada${t.vantagens.length === 1 ? '' : 's'}</span><span class="ss">${tcPontosNativos(CLASSES[ARSUI.cls], t)} / ${TIRO_CLASSES_CONFIG.pontos} pontos</span>`; root.appendChild(b);
+    b.innerHTML = `<span class="sl">Vantagens</span><span class="sv">${t.vantagens.length} selecionada${t.vantagens.length === 1 ? '' : 's'}</span>`; root.appendChild(b);
   };
   const painel = renderArsPanel;
   renderArsPanel = function () {

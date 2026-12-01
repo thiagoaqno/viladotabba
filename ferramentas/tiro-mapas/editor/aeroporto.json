@@ -1,6 +1,6 @@
 {
  "id": "aeroporto",
- "nome": "Aeroporto",
+ "nome": "Aeroporto", "ativo": false,
  "tag": "Terminal e pátio",
  "desc": "O terminal fica no alto e o pátio embaixo. Rampa larga a oeste, ponte de embarque até o avião e a escada dele do lado da pista.",
  "ceu": "sable",

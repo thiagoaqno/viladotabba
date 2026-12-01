@@ -43,7 +43,9 @@ for (const [id, m] of Object.entries(MIRAS_NOVAS)) {
 }
 {
   const compativel = attFits;
-  attFits = function (base, id) { const m = MIRAS_NOVAS[id]; return (!m || m.cats.includes(base.cat)) && compativel(base, id); };
+  // (2026-12-01, o Thiago: "tira essa quantidade absurda de miras") as 20 miras novas saem do jogo: ficam só as 3 nativas
+  // (Ponto Vermelho, Holográfica, Luneta). attFits falso tira do menu e o attNormalize limpa as classes salvas.
+  attFits = function (base, id) { if (MIRAS_NOVAS[id]) return false; return compativel(base, id); };
   const derivar = deriveDef;
   deriveDef = function (base, att, camo, key) {
     const d = derivar(base, att, camo, key), m = att.map((id) => MIRAS_NOVAS[id]).find(Boolean);

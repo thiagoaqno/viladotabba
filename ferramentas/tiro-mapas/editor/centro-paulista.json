@@ -1,6 +1,6 @@
 {
  "id": "centro-paulista",
- "nome": "Centro Paulista",
+ "nome": "Centro Paulista", "ativo": false,
  "tag": "Praça e comércio",
  "desc": "Conjunto habitacional e comércio de bairro em um centro urbano compacto, com praça, ruas e prédios acessíveis.",
  "ceu": "lotissement",

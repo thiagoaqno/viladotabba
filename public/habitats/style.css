@@ -334,3 +334,22 @@ button.srow:hover,.srow.on{border-color:var(--accent);background:#eef5e6}
 .cp-top .por{width:44px;height:42px}
 .ht-rots svg{width:96px}
 @media (max-height:800px){.cp-rots .dia{height:60px}}
+
+/* sala com amigos */
+.online{background:#f4f1e4;border-radius:14px;padding:4px 14px 12px;margin:10px 0}
+.online h3,.dialog .sep{margin:10px 0 2px;font-size:15px;color:var(--accent-d)}
+.err{color:#a8322a;font-weight:700;margin:8px 0 0}
+.salacode{display:flex;align-items:center;gap:10px;margin:10px 0;background:#f4f1e4;border-radius:12px;padding:8px 12px}
+.salacode span{color:var(--muted);font-weight:700}
+.salacode b{font-size:28px;letter-spacing:.2em;color:var(--accent-d)}
+.salacode .btn{margin-left:auto}
+.lobbylist{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}
+.lobbylist li{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:6px 10px;font-weight:700}
+.lobbylist small{color:var(--muted);font-weight:600}
+.lobbylist .x{margin-left:auto;float:none;font-size:16px}
+.dot{width:10px;height:10px;border-radius:50%;background:#c9cfc6}
+.dot.on{background:#4f9a5a}
+.seg{display:flex;gap:6px}
+.seg .btn{min-width:44px}
+.seg .btn:disabled{opacity:.45}
+.player small.off{font-weight:600;opacity:.75;font-size:11px}

@@ -65,6 +65,7 @@ require("./servidor/jogos/drag.js")(io); // Drag da Galera: o racha de até 4 pe
 require("./servidor/jogos/proibida.js")(io); // Palavra Proibida da Galera: explicar palavras em dois times, canal /proibida
 require("./servidor/jogos/rumi.js")(io); // Rumi da Galera: o jogo de peças numeradas clássico, 2 a 4 com robôs, canal /rumi
 require("./servidor/jogos/mercadores.js")(io); // Mercadores da Vila: pedras, cartas com desconto e patronos, 2 a 4 com robôs, canal /mercadores
+require("./servidor/jogos/habitats.js")(io); // Habitats: terrenos e animais, 2 a 4 com robôs, canal /habitats
 require("./servidor/corrida/corrida-editor-online.js").attach(app); // (o editor de cenário no site, com login pelo GitHub: antes dos arquivos, para o rascunho valer)
 app.use(express.static(path.join(__dirname, "public")));
 require("./servidor/corrida/corrida-pc.js").attach(app); require("./servidor/corrida/corrida-editor.js").attach(app); // (o editor de cenário: só com CORRIDA_EDITOR=1, no próprio PC) // o programa de PC: versão, recordes feitos sem internet, CORS e o /corrida/pc.js (antes das rotas /api/)

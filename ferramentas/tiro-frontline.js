@@ -189,7 +189,7 @@ h = troca(h, "due=(i===0?S.frame%k===0:(S.frame+i*k)%(2*k)===0)||moved", "due=(i
 h = troca(h, "const moved=Math.abs(S.q[i].dot(camera.quaternion))<S.maxTurn||S.p[i].distanceToSquared(camera.position)>S.maxMove*S.maxMove;",
   "const mt=i===0?S.maxTurn:S.maxTurnFar,mm=i===0?S.maxMove:S.maxMoveFar;const moved=Math.abs(S.q[i].dot(camera.quaternion))<mt||S.p[i].distanceToSquared(camera.position)>mm*mm;", { nome: "sombras de longe (regra)" });
 
-if (!ENXUTO) {
+// (2026-12-01, o Thiago: "precisamos da retícula personalizável de novo") brilho e desenho da mira valem também no ENXUTO
 // ---------- brilho e mira (pedido do Thiago, 2026-11-25) ----------
 // Brilho: Opções > Vídeo > Imagem. Multiplica a exposição no shader final (FinalShader, que roda em toda qualidade), ANTES da curva
 // de cor (ACES): clareia as sombras sem estourar o céu, como o brilho de um jogo, e não custa nada a mais.
@@ -241,6 +241,7 @@ addEventListener('load',()=>{miraAplicar();brilhoAplicar();});
 `;
 h = troca(h, "</body>", CSS_MIRA + "</body>", { todas: false, nome: "mira (CSS e funções)" });
 
+if (!ENXUTO) {
 // ---------- visibilidade no Tephra (2026-11-26) ----------
 // Os amigos reclamaram que não enxergavam ninguém no Tephra. O mapa é uma noite de erupção (ATMO_TEPHRA, 02yh-tephra.js): sol a 0,5
 // (o padrão é 2,9), luz ambiente a 0,15 (padrão 0,62) e névoa marrom-escura; um inimigo escuro some contra o chão e a névoa escuros a

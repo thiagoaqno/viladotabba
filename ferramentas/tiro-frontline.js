@@ -322,6 +322,9 @@ if (IATE_ATIVO) {
   // skins da faca (faca.js): usam as telas das camuflagens, entram depois delas
   const faca = fs.readFileSync(path.join(__dirname, "tiro-camos", "faca.js"), "utf8");
   h = troca(h, "if(!window.WebGLRenderingContext)", () => faca + "\nif(!window.WebGLRenderingContext)", { todas: false, nome: "skins da faca" });
+  // (2026-12-01, o Thiago: "todas as skins com o mesmo nível de reflexão que a holográfica e o ouro, tipo um cromado") toda
+  // camuflagem e toda parte de faca fica metal polido: metal ao menos 0,95 e aspereza no máximo 0,2 (o Ouro era 0,95/0,28, o Holo 1/0,1)
+  h = troca(h, "if(!window.WebGLRenderingContext)", () => "for(const C of Object.values(CAMOS)){C.metal=Math.max(C.metal==null?0:C.metal,0.95);C.rough=Math.min(C.rough==null?1:C.rough,0.2);}for(const S of Object.values(FACA_SKINS))for(const k of['lamina','guarda','cabo'])if(S[k]){S[k].m=Math.max(S[k].m||0,0.95);S[k].r=Math.min(S[k].r==null?1:S[k].r,0.2);}\nif(!window.WebGLRenderingContext)", { todas: false, nome: "skins cromadas" });
 }
 
 if (!ENXUTO) {

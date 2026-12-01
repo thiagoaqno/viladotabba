@@ -125,7 +125,11 @@ export function hudTv(o) {
     st.lider = lid.id;
   }
   if (!lider.hidden && agora >= st.liderAte) lider.hidden = true;
-  // ---- a caixa de marcha
+}
+// ---- a caixa de marcha (2026-12-01: a cada quadro, separada do resto do HUD, que passou a 2 vezes por segundo)
+// o: { kmh, marcha, carga, ersAtivo }
+export function hudTvMarcha(o) {
+  if (estiloHud() !== "tv" || !$("tvMarcha")) return;
   numeroSuave($("tvVel"), o.kmh);
   const mm = $("tvMarcha"); if (mm._v?.t !== undefined && mm._v.t !== String(o.marcha)) pulsar(mm); set(mm, "t", String(o.marcha));
   const pct = Math.round(Math.max(0, Math.min(1, o.carga || 0)) * 100), ers = $("tvErs");

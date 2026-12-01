@@ -10,6 +10,9 @@
   let S = null;
   const ui = { screen: 'menu', selToken: null, selActive: null, inspect: null, view: null, hover: null, cat: null, scorePop: false,
     overlay: null, msg: '', err: false, newLayer: null, newAnimal: null, doneNew: false, focus: null, lastTotals: {} };
+  const NAME_KEY = 'galera:name';
+  const sock = typeof io === 'function' && location.protocol !== 'file:' ? io('/habitats') : null;
+  let NET = null, ROOM = null;
   const prefs = Object.assign({ schematic: false, reduced: false, contrast: false, scale: 1, warnHabitat: true }, load(PREFS) || {});
   const reduced = () => prefs.reduced || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -297,9 +300,14 @@
   }
 
   // ---------- Seletores de UI ----------
-  const me = () => H.current(S);
-  const viewed = () => (ui.view !== null ? S.players[ui.view] : me());
-  const interactive = () => viewed() === me() && S.phase !== 'finished' && !ui.overlay && !me().bot;
+  // No aparelho (local), "eu" é sempre o jogador da vez. Na sala online, "eu" é o meu jogador (ou o da vez, para quem só assiste).
+  const turnP = () => H.current(S);
+  const me = () => (NET && NET.eu ? S.players.find(p => p.id === NET.eu) : null) || H.current(S);
+  const myTurn = () => me() === turnP() && !me().bot && !(NET && !NET.eu);
+  const myIndex = () => S.players.indexOf(me());
+  // online, fora da minha vez, a tela acompanha o tabuleiro de quem está jogando (dá para escolher outro)
+  const viewed = () => (ui.view !== null ? S.players[ui.view] : NET && !myTurn() ? turnP() : me());
+  const interactive = () => viewed() === me() && myTurn() && S.phase !== 'finished' && !ui.overlay;
   function matchesFor(cardId) { return H.findHabitatMatches(me().board, H.getCard(cardId)); }
   function boardState() {
     const st = {}, p = me();
@@ -354,6 +362,7 @@
     document.body.classList.toggle('reduced', !!prefs.reduced);
     document.body.classList.toggle('contrast', !!prefs.contrast);
     document.documentElement.style.setProperty('--scale', prefs.scale);
+    if (ui.screen === 'lobby' && NET && ROOM) { app().innerHTML = lobbyHTML(); renderOverlay(); return; }
     if (ui.screen === 'menu' || !S) { app().innerHTML = menuHTML(); bindMenu(); renderOverlay(); return; }
     app().innerHTML = gameHTML();
     renderBoard();
@@ -363,7 +372,7 @@
   }
   // Robôs: um comando por vez, com uma pausa para dar para acompanhar no tabuleiro.
   let botTimer = 0;
-  const botCanRun = () => S && ui.screen === 'game' && S.phase !== 'finished' && me().bot && !ui.overlay;
+  const botCanRun = () => !NET && S && ui.screen === 'game' && S.phase !== 'finished' && me().bot && !ui.overlay;
   function maybeBot() { if (!botTimer && botCanRun()) botTimer = setTimeout(botTick, reduced() ? 250 : 650); }
   function botTick() {
     botTimer = 0;
@@ -380,13 +389,13 @@
   const LOGO = '<svg viewBox="0 0 42 26" aria-hidden="true"><polygon points="0,26 14,6 22,16 28,8 42,26" fill="#2f5a3f"/><polygon points="14,6 18,12 14,11 11,14" fill="#fff" opacity=".8"/><polygon points="28,8 31,12 28,12" fill="#fff" opacity=".8"/></svg>';
 
   function gameHTML() {
-    const p = me(), t = S.turn, totals = {}, watch = !!p.bot;
+    const p = me(), tp = turnP(), t = S.turn, totals = {}, watch = !myTurn();
     S.players.forEach(pl => { totals[pl.id] = H.scorePlayer(pl).total; });
     const bumped = id => ui.lastTotals[id] !== undefined && ui.lastTotals[id] !== totals[id];
     const playersHTML = S.players.map((pl, i) => {
       const cur = i === S.currentPlayerIndex, vw = viewed() === pl;
       return `<div class="player${cur ? ' cur' : ''}${vw ? ' viewing' : ''}" role="button" tabindex="0" data-view="${i}" title="${cur ? 'Jogador da vez' : 'Inspecionar a paisagem de ' + esc(pl.name)} · ${pl.active.length} carta(s) ativa(s)">
-        <span class="av">${A.portrait(AVATARS[i % 4])}</span><span class="nm">${pl.bot ? '🤖 ' : ''}${esc(pl.name)}<span class="minis" title="Cartas ativas · animais assentados">${pl.active.map(oc => '<i>' + A.portrait(oc.cardId) + '</i>').join('')}${pl.settled ? '<em>🐾' + pl.settled + '</em>' : ''}</span></span>
+        <span class="av">${A.portrait(AVATARS[i % 4])}</span><span class="nm">${pl.bot ? '🤖 ' : ''}${esc(pl.name)}${NET && ROOM && ROOM.players.some(x => x.gid === pl.id && !x.online) ? ' <small class="off">(saiu)</small>' : ''}${NET && pl.id === NET.eu ? ' <small class="off">(você)</small>' : ''}<span class="minis" title="Cartas ativas · animais assentados">${pl.active.map(oc => '<i>' + A.portrait(oc.cardId) + '</i>').join('')}${pl.settled ? '<em>🐾' + pl.settled + '</em>' : ''}</span></span>
         <button class="pts${bumped(pl.id) ? ' bump' : ''}" data-score="${i}" style="border:0;background:none;color:inherit" title="Ver pontuação por categoria"><span class="star">★</span>${totals[pl.id]}</button></div>`;
     }).join('');
     ui.lastTotals = totals;
@@ -426,8 +435,8 @@
 
     return `<div class="app">
       <header><div class="logo">${LOGO}HABITATS</div>
-        <span class="pill" title="Peças na bolsa: ${S.bag.length} · cartas no baralho: ${S.animalDeck.length}">Rodada ${S.round}</span>
-        <span class="turn${S.phase === 'lastRound' ? ' last' : ''}" title="${esc(turnStep())}">${p.bot ? '🤖' : '👤'} Vez de ${esc(p.name)} <small>${p.bot ? '· pensando… ' : ''}${S.phase === 'lastRound' ? '· última rodada' : ''}</small></span>
+        ${NET ? `<span class="pill" title="Código da sala">Sala ${esc(NET.code)}</span>` : ''}<span class="pill" title="Peças na bolsa: ${S.bag.length} · cartas no baralho: ${S.animalDeck.length}">Rodada ${S.round}</span>
+        <span class="turn${S.phase === 'lastRound' ? ' last' : ''}" title="${esc(turnStep())}">${tp.bot ? '🤖' : '👤'} ${NET && myTurn() ? 'Sua vez' : 'Vez de ' + esc(tp.name)} <small>${tp.bot ? '· pensando… ' : ''}${S.phase === 'lastRound' ? '· última rodada' : ''}</small></span>
         <div class="tools"><button class="iconbtn" data-overlay="rules" title="Como jogar" aria-label="Como jogar">?</button><button class="iconbtn" data-overlay="settings" title="Configurações" aria-label="Configurações">⚙</button></div></header>
       <nav class="groups" aria-label="Conjuntos de terrenos">${groupsHTML}</nav>
       <aside class="left" aria-label="Jogadores">${playersHTML}${cardPanelHTML() || pointsHTML(vp)}</aside>
@@ -448,7 +457,7 @@
     const none = hcard && st.anchors && !st.anchors.size ? H.getCard(hcard) : null;
     const mirrorOnly = none && st.mirror && st.mirror.size;
     const msg = ui.msg ? { err: ui.msg } : ht || (mirrorOnly ? `Seu habitat de ${none.name} está espelhado: a carta pode girar, mas não pode ser virada` : none ? `Ainda não há habitat de ${none.name}: o animal fica em ${reqText(none.pattern[0]).toLowerCase()}, com ${none.pattern.slice(1).map(q => reqText(q).toLowerCase()).join(' e ')} ao lado` : '');
-    const chip = vp !== me() ? `<div class="viewchip">Paisagem de <b>${esc(vp.name)}</b> (somente leitura)<button data-view="${S.currentPlayerIndex}">Voltar</button></div>` : '';
+    const chip = vp !== me() ? `<div class="viewchip">${NET && ui.view === null ? 'Jogando agora:' : 'Paisagem de'} <b>${esc(vp.name)}</b> (somente leitura)<button data-view="${myIndex()}">${NET ? 'Ver a minha' : 'Voltar'}</button></div>` : '';
     el.innerHTML = chip + boardSVG(vp, { interactive: inter, state: st }) +
       `<div class="status${msg && msg.err ? ' err' : ''}">${esc(msg && msg.err ? msg.err : msg || (inter ? turnStep() : ''))}</div>`;
     if (ui.focus && ui.kbd) { const f = el.querySelector(`.cell[data-k="${ui.focus}"]`); if (f) f.focus({ preventScroll: true }); }
@@ -460,7 +469,17 @@
   let toastTimer = 0;
   function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200); }
   function act(cmd) {
-    const r = H.dispatch(S, Object.assign({ player: me().id, version: S.version }, cmd));
+    const full = Object.assign({ player: me().id, version: S.version }, cmd);
+    if (NET) {
+      const send = () => NET.socket.emit('act', { type: 'jogada', cmd: full }, r => { if (!r || !r.ok) toast((r && r.error) || 'Sem conexão.'); });
+      if (cmd.type === 'END_TURN') { send(); return { ok: true }; } // a reposição é sorteada no servidor
+      const r = H.dispatch(S, full);
+      if (!r.ok) { flash(r.error); return null; }
+      S = r.state; if (r.info) toast(r.info);
+      send();
+      return r;
+    }
+    const r = H.dispatch(S, full);
     if (!r.ok) { flash(r.error); return null; }
     S = r.state; store(SAVE, S);
     if (r.info) toast(r.info);
@@ -515,6 +534,7 @@
     const prev = me().name;
     if (!act({ type: 'END_TURN' })) return;
     Object.assign(ui, { selToken: null, selActive: null, inspect: null, view: null, hover: null, cat: null, scorePop: false, focus: null });
+    if (NET) { render(); return; }
     if (S.phase === 'finished') { ui.overlay = 'results'; drop(SAVE); }
     else if (!me().bot) toast(`${prev} encerrou · vez de ${me().name}`);
     render();
@@ -522,19 +542,21 @@
 
   // ---------- Eventos ----------
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-group],[data-tok],[data-draft],[data-inspect],[data-active],[data-end],[data-view],[data-score],[data-cat],[data-overlay],[data-close],[data-closecard],[data-set],[data-cmd],.cell');
+    const t = e.target.closest('[data-robos],[data-kick],[data-group],[data-tok],[data-draft],[data-inspect],[data-active],[data-end],[data-view],[data-score],[data-cat],[data-overlay],[data-close],[data-closecard],[data-set],[data-cmd],.cell');
     if (!t) return;
     const d = t.dataset;
     if (d.close !== undefined) { ui.overlay = null; render(); return; }
     if (d.closecard !== undefined) { ui.selActive = null; ui.inspect = null; render(); return; }
     if (d.cmd) return menuCmd(d.cmd);
+    if (d.robos !== undefined) { netAct('config', { config: { robos: +d.robos } }); return; }
+    if (d.kick) { netAct('kick', { id: d.kick }); return; }
     if (d.overlay) { ui.overlay = d.overlay; render(); return; }
     if (d.set) { const k = d.set; prefs[k] = k === 'scale' ? +t.value : k === 'pointsOpen' ? prefs.pointsOpen === false : !prefs[k]; store(PREFS, prefs); render(); return; }
     if (!S || ui.screen !== 'game') return;
-    if (d.score !== undefined) { e.stopPropagation(); const i = +d.score; ui.scorePop = !(ui.scorePop && ui.view === (i === S.currentPlayerIndex ? null : i)) ; ui.view = i === S.currentPlayerIndex ? null : i; ui.cat = null; render(); return; }
+    if (d.score !== undefined) { e.stopPropagation(); const i = +d.score; ui.view = i === myIndex() && !(NET && !myTurn()) ? null : i; ui.cat = null; render(); return; }
     if (d.cat) { ui.cat = ui.cat === d.cat ? null : d.cat; render(); return; }
-    if (d.view !== undefined) { const i = +d.view; ui.view = i === S.currentPlayerIndex || ui.view === i ? null : i; ui.cat = null; ui.hover = null; render(); return; }
-    if (me().bot && (d.group !== undefined || d.tok !== undefined || d.draft !== undefined || d.active || d.end !== undefined)) return;
+    if (d.view !== undefined) { const i = +d.view; ui.view = i === myIndex() ? (NET && !myTurn() ? i : null) : ui.view === i ? null : i; ui.cat = null; ui.hover = null; render(); return; }
+    if (!myTurn() && (d.group !== undefined || d.tok !== undefined || d.draft !== undefined || d.active || d.end !== undefined)) return;
     if (d.group !== undefined) { if (act({ type: 'SELECT_TOKEN_GROUP', index: +d.group })) { ui.selToken = 0; ui.selActive = null; ui.inspect = null; } render(); return; }
     if (d.tok !== undefined) { const i = +d.tok; ui.selToken = ui.selToken === i ? null : i; ui.selActive = null; ui.inspect = null; ui.view = null; render(); return; }
     if (d.draft !== undefined) { e.stopPropagation(); if (act({ type: 'DRAFT_ANIMAL', index: +d.draft })) { const id = me().active[me().active.length - 1].cardId; ui.inspect = null; ui.selActive = matchesFor(id).length ? id : null; } render(); return; }
@@ -570,7 +592,11 @@
     const n = ui.menuN || 2;
     return `<div class="overlay" style="background:transparent"><div class="dialog menu">
       <div class="brand">${LOGO.replace('viewBox', 'width="56" height="34" viewBox')}HABITATS</div>
-      <p class="note">Monte paisagens com terrenos empilhados e acolha animais em seus habitats. De 2 a 4 no mesmo aparelho, com robôs se quiser.</p>
+      <p class="note">Monte paisagens com terrenos empilhados e acolha animais em seus habitats. De 2 a 4, com amigos pelo código da sala ou no mesmo aparelho, com robôs se quiser.</p>
+      ${sock ? `<div class="online"><h3>Jogar com amigos</h3><label for="nm">Seu nome</label><input id="nm" maxlength="8" autocomplete="off" value="${esc(load(NAME_KEY) || '')}" placeholder="Ex.: Dona Cida">
+        <div class="row"><button class="btn" data-cmd="netcreate">Criar sala</button></div>
+        <label for="code">Entrar numa sala</label><div style="display:flex;gap:8px"><input id="code" maxlength="5" autocomplete="off" placeholder="CÓDIGO" value="${esc(ui.netCode || '')}" style="text-transform:uppercase;letter-spacing:.2em"><button class="btn" data-cmd="netjoin">Entrar</button><button class="btn ghost" data-cmd="netwatch">Assistir</button></div>
+        ${ui.netErr ? `<p class="err" role="alert">${esc(ui.netErr)}</p>` : ''}</div><h3 class="sep">Ou neste aparelho</h3>` : ''}
       ${saved && saved.phase !== 'finished' ? `<button class="btn" data-cmd="resume" style="width:100%;margin:8px 0">Continuar partida salva (rodada ${saved.round})</button>` : ''}
       <label for="np">Participantes</label>
       <select id="np">${[2, 3, 4].map(i => `<option ${i === n ? 'selected' : ''}>${i}</option>`).join('')}</select>
@@ -589,7 +615,7 @@
     document.querySelectorAll('[id^=pb]').forEach((sel, i) => {
       sel.onchange = () => {
         const inp = document.getElementById('pn' + i);
-        if (sel.value === '1' && /^Jogador d$/.test(inp.value)) inp.value = ROBOS[i];
+        if (sel.value === '1' && /^Jogador \d$/.test(inp.value)) inp.value = ROBOS[i];
         if (sel.value === '0' && ROBOS.includes(inp.value)) inp.value = 'Jogador ' + (i + 1);
         keep();
       };
@@ -605,10 +631,81 @@
       Object.assign(ui, { screen: 'game', overlay: null, view: null, selToken: null, selActive: null, inspect: null, lastTotals: {} });
       toast(`${me().name} começa`);
     }
+    if (cmd === 'netcreate' || cmd === 'netjoin' || cmd === 'netwatch') {
+      const nm = document.getElementById('nm'), cd = document.getElementById('code');
+      const name = (nm.value || '').trim(), code = (cd.value || '').trim().toUpperCase();
+      ui.netErr = '';
+      if (cmd !== 'netwatch' && !name) { ui.netErr = 'Coloque o seu nome.'; render(); return; }
+      store(NAME_KEY, name);
+      if (cmd === 'netcreate') { sock.emit('create', { name, config: { robos: 0 } }, enterRoom); return; }
+      if (code.length !== 5) { ui.netErr = 'O código tem 5 letras.'; render(); return; }
+      const saved = load('habitats:' + code) || {};
+      sock.emit('join', cmd === 'netwatch' ? { code, watch: true } : { code, name, id: saved.id, token: saved.token }, enterRoom);
+      return;
+    }
+    if (cmd === 'netstart') return netAct('start');
+    if (cmd === 'netlobby') { ui.overlay = null; return netAct('lobby'); }
+    if (cmd === 'leave') return leaveNet();
+    if (cmd === 'convite') {
+      const link = location.origin + '/habitats/?sala=' + NET.code;
+      (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => toast('Convite copiado! Manda no grupo.'), () => prompt('Copie o convite:', link));
+      return;
+    }
     if (cmd === 'resume') { S = load(SAVE); ui.screen = 'game'; ui.overlay = null; }
     if (cmd === 'menu') { ui.screen = 'menu'; ui.overlay = null; }
     if (cmd === 'again') { ui.menuNames = S.players.map(p => p.name); ui.menuBots = S.players.map(p => p.bot); ui.menuN = S.players.length; ui.screen = 'menu'; ui.overlay = null; S = null; }
     render();
+  }
+
+  // ---------- Sala com amigos (Socket.io, canal /habitats) ----------
+  function lobbyHTML() {
+    const st = ROOM, isHost = NET.id && st.host === NET.id, humans = st.players.filter(p => !p.bot), total = humans.length + st.config.robos;
+    return '<div class="overlay" style="background:transparent"><div class="dialog menu">' +
+      '<div class="brand">' + LOGO.replace('viewBox', 'width="56" height="34" viewBox') + 'HABITATS</div>' +
+      '<div class="salacode"><span>Sala</span><b>' + esc(st.code) + '</b><button class="btn ghost" data-cmd="convite">Copiar convite</button></div>' +
+      '<h3>Jogadores (' + humans.length + '/4)</h3><ul class="lobbylist">' + humans.map(p => '<li><span class="dot' + (p.online ? ' on' : '') + '"></span>' + esc(p.name) +
+        (p.id === st.host ? ' <small>organizador</small>' : '') + (p.id === NET.id ? ' <small>(você)</small>' : '') +
+        (isHost && p.id !== NET.id ? ' <button class="x" data-kick="' + p.id + '" title="Tirar da sala" aria-label="Tirar ' + esc(p.name) + ' da sala">✕</button>' : '') + '</li>').join('') + '</ul>' +
+      '<label>Robôs</label><div class="seg">' + [0, 1, 2, 3].map(n => '<button class="btn ' + (st.config.robos === n ? '' : 'ghost') + '" data-robos="' + n + '" ' + (!isHost || humans.length + n > 4 ? 'disabled' : '') + '>' + n + '</button>').join('') + '</div>' +
+      '<div class="row">' + (isHost ? '<button class="btn" data-cmd="netstart" ' + (total < 2 ? 'disabled' : '') + '>Começar a partida</button>' : '<p class="note">' + (NET.id ? 'Esperando o organizador começar…' : 'Você está assistindo.') + '</p>') +
+      '<button class="btn ghost" data-overlay="rules">Como jogar</button><button class="btn ghost" data-cmd="leave">Sair</button></div>' +
+      '<p class="note">' + (total < 2 ? 'Precisa de pelo menos 2 jogadores: chame alguém pelo convite ou coloque robôs.' : total + ' jogadores na partida.') + ' Se alguém sair no meio, o robô joga por ele até voltar.</p></div></div>';
+  }
+  function netAct(type, extra) { if (!NET) return; NET.socket.emit('act', Object.assign({ type }, extra || {}), r => { if (!r || !r.ok) toast((r && r.error) || 'Sem conexão.'); }); }
+  function enterRoom(r) {
+    if (!r || !r.ok) { ui.netErr = (r && r.error) || 'Sem conexão.'; render(); return false; }
+    NET = { socket: sock, code: r.code, id: r.id, token: r.token, eu: null };
+    if (r.id) store('habitats:' + r.code, { id: r.id, token: r.token });
+    ui.netErr = ''; ui.screen = 'lobby';
+    history.replaceState(null, '', '/habitats/?sala=' + r.code);
+    return true;
+  }
+  function leaveNet() { NET = null; ROOM = null; S = null; Object.assign(ui, { screen: 'menu', overlay: null, view: null }); history.replaceState(null, '', '/habitats/'); render(); }
+  if (sock) {
+    sock.on('connect', () => {
+      const q = new URLSearchParams(location.search), code = (q.get('sala') || '').toUpperCase().trim();
+      if (NET) { sock.emit('join', { code: NET.code, watch: !NET.id, id: NET.id, token: NET.token }, () => {}); return; }
+      if (!code) return;
+      const saved = load('habitats:' + code), name = load(NAME_KEY);
+      const tryJoin = data => sock.emit('join', data, r => { if (!enterRoom(r)) { ui.netCode = code; render(); } });
+      if (saved && saved.id) tryJoin({ code, id: saved.id, token: saved.token });
+      else if (q.get('entrar') && name) tryJoin({ code, name });
+      else { ui.netCode = code; render(); }
+    });
+    sock.on('disconnect', () => { if (NET) toast('Conexão perdida… tentando voltar.'); });
+    sock.on('removido', () => { toast('O organizador tirou você da sala.'); leaveNet(); });
+    sock.on('state', st => {
+      if (!NET) return;
+      ROOM = st; NET.eu = st.eu;
+      if (st.phase === 'lobby') { S = null; ui.screen = 'lobby'; if (ui.overlay === 'results') ui.overlay = null; render(); return; }
+      const before = S, wasMine = !!before && ui.screen === 'game' && myTurn();
+      S = st.jogo; ui.screen = 'game';
+      if (S.phase === 'finished' && (!before || before.phase !== 'finished')) ui.overlay = 'results';
+      if (!wasMine && myTurn() && S.phase !== 'finished') { toast('Sua vez!'); ui.view = null; }
+      if (!myTurn()) { ui.selToken = null; ui.selActive = null; ui.inspect = ui.inspect; }
+      else if (ui.selToken !== null && !S.turn.remaining[ui.selToken]) ui.selToken = S.turn.remaining.length ? 0 : null;
+      render();
+    });
   }
 
   // ---------- Como jogar (ilustrado com as peças do jogo) ----------
@@ -652,7 +749,7 @@
     if (ui.overlay === 'settings') return X + `<h1>Configurações</h1>
       ${[['schematic', 'Visão esquemática (símbolo + altura nas células)'], ['contrast', 'Alto contraste'], ['reduced', 'Reduzir animações'], ['warnHabitat', 'Avisar quando houver habitat disponível ao finalizar']].map(([k, n]) => `<div class="setting"><span>${n}</span><button class="btn ${prefs[k] ? '' : 'ghost'}" data-set="${k}">${prefs[k] ? 'Ligado' : 'Desligado'}</button></div>`).join('')}
       <div class="setting"><span>Escala da interface</span><select data-set="scale" onchange="this.click()">${[0.85, 1, 1.15].map(v => `<option value="${v}" ${prefs.scale === v ? 'selected' : ''}>${Math.round(v * 100)}%</option>`).join('')}</select></div>
-      ${S && ui.screen === 'game' ? `<div class="row"><button class="btn ghost" data-overlay="log">Histórico</button><button class="btn ghost" data-cmd="menu">Sair para o menu (partida salva)</button></div>` : ''}`;
+      ${S && ui.screen === 'game' ? `<div class="row"><button class="btn ghost" data-overlay="log">Histórico</button>${NET ? '<button class="btn ghost" data-cmd="leave">Sair da sala</button>' : '<button class="btn ghost" data-cmd="menu">Sair para o menu (partida salva)</button>'}</div>` : ''}`;
     if (ui.overlay === 'log') return X + `<h1>Histórico</h1><ol class="loglist" reversed>${S.eventLog.slice().reverse().map(e => `<li>R${e.round} · ${esc(e.text)}</li>`).join('')}</ol>`;
     if (ui.overlay === 'done') return X + `<h1>Cartas concluídas</h1><div class="done-grid">${me().completed.map(oc => animalCardHTML(H.getCard(oc.cardId), oc.placed, { cls: 'big' })).join('')}</div>`;
     if (ui.overlay === 'results') {
@@ -663,7 +760,7 @@
         <table><tr><th>Jogador</th>${CAT.map(c => `<th>${c[1]}</th>`).join('')}<th>Total</th><th>Animais assentados</th></tr>
         ${rows.map((r, i) => `<tr class="${r.winner ? 'win' : ''}"><td>${i + 1}º ${esc(r.name)}</td>${CAT.map(c => `<td>${r.score[c[0]]}</td>`).join('')}<td><b>${r.score.total}</b></td><td>${r.settled}</td></tr>`).join('')}</table>
         <div class="finals">${rows.map(r => `<figure>${boardSVG(S.players.find(p => p.id === r.id), {})}<figcaption>${esc(r.name)}</figcaption></figure>`).join('')}</div>
-        <div class="row"><button class="btn" data-cmd="again">Jogar novamente</button><button class="btn ghost" data-close>Ver tabuleiros</button></div>`;
+        <div class="row">${NET ? (NET.id && ROOM && ROOM.host === NET.id ? '<button class="btn" data-cmd="netlobby">Nova partida na sala</button>' : '<span class="note">O organizador pode começar outra partida.</span>') + '<button class="btn ghost" data-cmd="leave">Sair da sala</button>' : '<button class="btn" data-cmd="again">Jogar novamente</button>'}<button class="btn ghost" data-close>Ver tabuleiros</button></div>`;
     }
     return X;
   }

@@ -11,7 +11,7 @@
   const DIRS = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
 
   // Máscara do tabuleiro: PROTÓTIPO (5 colunas 5/4/5/4/5 = 23 células), não validada contra o tabuleiro físico.
-  const MASK_INFO = { id: 'proto-23', validated: false, note: 'Máscara protótipo — contorno não validado contra o tabuleiro físico.' };
+  const MASK_INFO = { id: 'proto-23', validated: false, note: 'Máscara de 23 casas (colunas 5/4/5/4/5): bate com a referência comunitária a-poor/game-room, ainda não conferida com o tabuleiro físico.' };
   const MASK = (function () {
     const out = [], lens = [5, 4, 5, 4, 5];
     for (let c = 0; c < lens.length; c++)
@@ -25,26 +25,34 @@
     ['garca', 'Garça', '🦢', [[0, 0, 'water'], [0, 1, 'water'], [1, -1, 'field']], [0, 4, 9, 15]],
     ['lobo', 'Lobo', '🐺', [[0, 0, 'mountain', 2], [1, 0, 'tree', 2]], [0, 5, 11, 18]],
     ['lince', 'Lince', '🐈', [[0, 0, 'tree', 3], [0, 1, 'mountain', 1]], [0, 6, 13]],
-    ['martim', 'Martim-pescador', '🐦', [[0, 0, 'tree', 1], [1, 0, 'water'], [-1, 0, 'water']], [0, 5, 11]],
+    ['martim', 'Martim-pescador', '🐦', [[0, 0, 'tree', 1], [1, 0, 'water'], [-1, 0, 'water']], [0, 4, 9, 14]],
     ['urso', 'Urso', '🐻', [[0, 0, 'mountain', 3], [1, -1, 'tree', 3]], [0, 9, 20]],
     ['coelho', 'Coelho', '🐇', [[0, 0, 'field'], [1, 0, 'field']], [0, 2, 5, 9, 14]],
     ['coruja', 'Coruja', '🦉', [[0, 0, 'tree', 3], [1, 0, 'building']], [0, 6, 13]],
-    ['sapo', 'Sapo', '🐸', [[0, 0, 'field'], [0, 1, 'water']], [0, 2, 5, 9]],
-    ['castor', 'Castor', '🦫', [[0, 0, 'trunk', 2], [1, 0, 'water'], [0, 1, 'water']], [0, 5, 11]],
+    ['sapo', 'Sapo', '🐸', [[0, 0, 'field'], [0, 1, 'water']], [0, 2, 5, 9, 13]],
+    ['castor', 'Castor', '🦫', [[0, 0, 'trunk', 2], [1, 0, 'water'], [0, 1, 'water']], [0, 4, 9, 14]],
     ['cabra', 'Cabra-montesa', '🐐', [[0, 0, 'mountain', 3], [1, 0, 'mountain', 2]], [0, 6, 13]],
     ['aguia', 'Águia', '🦅', [[0, 0, 'mountain', 3], [0, -1, 'mountain', 1], [0, 1, 'mountain', 1]], [0, 8, 17]],
-    ['ourico', 'Ouriço', '🦔', [[0, 0, 'tree', 1], [1, 0, 'field']], [0, 3, 6, 10]],
+    ['ourico', 'Ouriço', '🦔', [[0, 0, 'tree', 1], [1, 0, 'field']], [0, 3, 6, 10, 14]],
     ['esquilo', 'Esquilo', '🐿️', [[0, 0, 'tree', 2], [1, -1, 'tree', 2]], [0, 4, 9, 15]],
     ['cervo', 'Cervo', '🦌', [[0, 0, 'field'], [1, 0, 'tree', 1], [-1, 0, 'tree', 1]], [0, 4, 9, 15]],
     ['pato', 'Pato', '🦆', [[0, 0, 'water'], [1, 0, 'building']], [0, 3, 7, 12]],
-    ['andorinha', 'Andorinha', '🕊️', [[0, 0, 'building'], [1, 0, 'field'], [-1, 1, 'field']], [0, 5, 11]],
-    ['gato', 'Gato-do-mato', '🐆', [[0, 0, 'building'], [1, 0, 'tree', 2]], [0, 4, 9]],
-    ['morcego', 'Morcego', '🦇', [[0, 0, 'building'], [0, 1, 'mountain', 2]], [0, 5, 11]],
+    ['andorinha', 'Andorinha', '🕊️', [[0, 0, 'building'], [1, 0, 'field'], [-1, 1, 'field']], [0, 4, 9, 15]],
+    ['gato', 'Gato-do-mato', '🐆', [[0, 0, 'building'], [1, 0, 'tree', 2]], [0, 4, 9, 14]],
+    ['morcego', 'Morcego', '🦇', [[0, 0, 'building'], [0, 1, 'mountain', 2]], [0, 4, 9, 14]],
     ['lontra', 'Lontra', '🦦', [[0, 0, 'water'], [1, -1, 'water'], [1, 0, 'mountain', 1]], [0, 4, 9, 15]],
-    ['tartaruga', 'Tartaruga', '🐢', [[0, 0, 'field'], [1, 0, 'water'], [0, 1, 'water']], [0, 4, 9]],
+    ['tartaruga', 'Tartaruga', '🐢', [[0, 0, 'field'], [1, 0, 'water'], [0, 1, 'water']], [0, 4, 8, 13]],
     ['borboleta', 'Borboleta', '🦋', [[0, 0, 'field'], [1, -1, 'field'], [1, 0, 'field']], [0, 5, 11, 18]],
     ['salamandra', 'Salamandra', '🦎', [[0, 0, 'tree', 1], [1, 0, 'mountain', 1], [0, 1, 'water']], [0, 6, 13]],
-    ['javali', 'Javali', '🐗', [[0, 0, 'tree', 2], [1, 0, 'tree', 1], [0, 1, 'field']], [0, 5, 11]],
+    ['javali', 'Javali', '🐗', [[0, 0, 'tree', 2], [1, 0, 'tree', 1], [0, 1, 'field']], [0, 4, 9, 14]],
+    ['capivara', 'Capivara', '', [[0, 0, 'field'], [0, 1, 'water'], [-1, 1, 'water']], [0, 3, 7, 12]],
+    ['tucano', 'Tucano', '', [[0, 0, 'tree', 3], [1, 0, 'tree', 2]], [0, 7, 15]],
+    ['tamandua', 'Tamanduá', '', [[0, 0, 'field'], [1, -1, 'tree', 1], [0, 1, 'field']], [0, 3, 7, 11]],
+    ['tatu', 'Tatu', '', [[0, 0, 'field'], [1, 0, 'mountain', 1]], [0, 2, 5, 9, 14, 18]],
+    ['vagalume', 'Vaga-lume', '', [[0, 0, 'tree', 1], [0, 1, 'tree', 1]], [0, 2, 5, 9, 13, 17]],
+    ['queroquero', 'Quero-quero', '', [[0, 0, 'field'], [1, 0, 'field'], [0, -1, 'building']], [0, 4, 9, 15]],
+    ['mico', 'Mico-leão', '', [[0, 0, 'tree', 2], [0, 1, 'tree', 3]], [0, 6, 13]],
+    ['jacare', 'Jacaré', '', [[0, 0, 'water'], [1, 0, 'water'], [0, 1, 'water'], [-1, 1, 'mountain', 1]], [0, 4, 9, 14, 18]],
   ].map(([id, name, art, pattern, points]) => ({ id, name, art, pattern, points, source: 'prototype-original' }));
   const CARD_BY_ID = Object.fromEntries(CARDS.map(c => [c.id, c]));
   const getCard = id => CARD_BY_ID[id];

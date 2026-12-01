@@ -1,7 +1,7 @@
 /* Valores iniciais do sistema de classes. Os multiplicadores de vantagem e
    acessório são relativos aos valores da arma original. */
 const TIRO_CLASSES_CONFIG = {
-  pontos: 10,
+  pontos: 999, // (2026-12-01) sem o limite de 10 pontos por classe, a pedido do Thiago
   quantidade: 5,
   limiteNome: 24,
   limiteCuringas: 2,

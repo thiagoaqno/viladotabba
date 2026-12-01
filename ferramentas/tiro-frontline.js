@@ -117,9 +117,10 @@ h = troca(h, /<meta (?:property="og:|name="twitter:|name="google-site-verificati
 h = troca(h, /<script type="application\/ld\+json">[\s\S]*?<\/script>\s*/g, "", { nome: "ld+json" });
 h = troca(h, /<title>[^<]*<\/title>/, `<title>${NOME}</title>\n<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">`, { nome: "título" });
 h = troca(h, /<meta name="description" content="[^"]*">/, `<meta name="description" content="${NOME}: FPS da Vila do Tabba, no navegador, contra bots ou com os amigos.">`, { min: 0, nome: "descrição" });
-// (2026-12-01, o Thiago: "quero manter esse perfil aqui que eles tinham") as contas do jogo voltam, pelo nosso servidor:
-// servidor/jogos/tiro-contas.js responde às mesmas chamadas em /tiro/api/ (o /api/ daqui é da Vila)
-h = troca(h, /(['`"])\/api\//g, (_, q) => q + "/tiro/api/", { nome: "contas pelo /tiro/api/" });
+// (2026-12-01) as contas do Riposte pelo nosso servidor (#1142) foram desfeitas: o progresso antigo (o perfil da Vila) sumia para todos e
+// a página recarregava sozinha. Contas desligadas de novo; servidor/jogos/tiro-contas.js fica no código, desligado no server.js.
+h = troca(h, "if(location.protocol==='file:')return{ok:false,status:0,data:null};", "return{ok:false,status:0,data:null};", { nome: "contas desligadas" });
+h = troca(h, "location.protocol==='file:')break;", "true)break;", { nome: "sem esperar a API" });
 h = troca(h, "if('serviceWorker'in navigator){", "if(false){", { nome: "sem service worker" });
 h = troca(h, "fetch(new URL('/version.json?t='", "fetch(new URL('version.json?t='", { min: 0, nome: "version.json relativo" });
 // online pelo nosso servidor (servidor/jogos/tiro-rele.js): sem o PeerJS, o jogo manda tudo pelo relé

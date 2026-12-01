@@ -14,6 +14,10 @@ const OUT = path.resolve(process.argv[3] || path.join(__dirname, "..", "public",
 if (!fs.existsSync(path.join(DIST, "riposte-frontline.html"))) { console.error("Passe a pasta dist/ do Riposte."); process.exit(1); }
 
 const NOME = "Tiro da Galera";
+// (2026-12-01, o Thiago: "reimporta, mas vamos manter só as vozes e skins") o jogo volta a ser o Riposte com português,
+// online pelo relé, perfil da Vila, vozes e skins (camuflagens e faca). Classes, battle royale, miras, mapas nossos, editor,
+// HUD novo, brilho/mira, Tephra, colisões e o resto ficam desligados: o fps tinha caído com eles. ENXUTO = false traz tudo de volta.
+const ENXUTO = true;
 const FORA = new Set(["deck", "icons", "favicon.ico", "manifest.webmanifest", "sw.js", "robots.txt", "sitemap.xml", "version.json", "riposte-frontline.html"]);
 
 function troca(txt, de, para, { min = 1, todas = true, nome = String(de) } = {}) {
@@ -183,6 +187,7 @@ h = troca(h, "due=(i===0?S.frame%k===0:(S.frame+i*k)%(2*k)===0)||moved", "due=(i
 h = troca(h, "const moved=Math.abs(S.q[i].dot(camera.quaternion))<S.maxTurn||S.p[i].distanceToSquared(camera.position)>S.maxMove*S.maxMove;",
   "const mt=i===0?S.maxTurn:S.maxTurnFar,mm=i===0?S.maxMove:S.maxMoveFar;const moved=Math.abs(S.q[i].dot(camera.quaternion))<mt||S.p[i].distanceToSquared(camera.position)>mm*mm;", { nome: "sombras de longe (regra)" });
 
+if (!ENXUTO) {
 // ---------- brilho e mira (pedido do Thiago, 2026-11-25) ----------
 // Brilho: Opções > Vídeo > Imagem. Multiplica a exposição no shader final (FinalShader, que roda em toda qualidade), ANTES da curva
 // de cor (ACES): clareia as sombras sem estourar o céu, como o brilho de um jogo, e não custa nada a mais.
@@ -247,6 +252,7 @@ h = troca(h, "sunI:0.5,vmSun:0xff4a20,fog:[0.12,0.05,0.04],fogD:0.0062,hemi:[0x2
 h = troca(h, "bounce:[0.25,0.08,0.04],dust:[0.3,0.29,0.28],motes:[2.2,0.75,0.25],grade:{lo:[1.0,0.92,0.95],hi:[1.1,0.92,0.8],exp:1.2}",
   "bounce:[0.45,0.15,0.08],dust:[0.3,0.29,0.28],motes:[2.2,0.75,0.25],grade:{lo:[1.0,0.92,0.95],hi:[1.1,0.92,0.8],exp:1.3,lift:0.08}", { todas: false, nome: "Tephra: exposição" });
 
+} // fim do ENXUTO
 // ---------- captura do mouse ----------
 // (2026-11-26: um amigo do Thiago ficava com o mouse comum no meio da partida) O jogo desistia da captura depois de 2 recusas do
 // navegador e passava ao mouse comum até o fim da partida. O Chrome recusa quando o pedido vem menos de ~1 s depois do mouse
@@ -269,6 +275,7 @@ h = troca(h, "if(!window.WebGLRenderingContext)", () => `{
 }
 if(!window.WebGLRenderingContext)`, { todas: false, nome: "captura do mouse: espera o navegador" });
 
+if (!ENXUTO) {
 // ---------- equilíbrio das armas ----------
 // M1014 (2026-11-26, o Thiago: "cadência muito alta, chega a ser roubado"): era 240 tiros por minuto (0,25 s entre tiros), com
 // 8 chumbos de 22 de dano, o que derruba de perto num tiro só. Agora 150 (0,4 s), e a barra de cadência do menu acompanha.
@@ -289,6 +296,7 @@ if (IATE_ATIVO) {
   h = troca(h, "if(!window.WebGLRenderingContext)", () => iate + "\nif(!window.WebGLRenderingContext)", { todas: false, nome: "mapa Iate Esmeralda" });
   fs.copyFileSync(path.join(MAPAS, "iate.svg"), path.join(OUT, "maps", "iate.svg"));
 }
+} // fim do ENXUTO
 
 // camuflagens novas de arma (ferramentas/tiro-camos/camuflagens.js, 2026-11-26): oito motivos nossos entre o Diamante e o Holo,
 // registrados em CAMOS, CAMO_DRAW e CAMO_BASE logo antes do boot, como o mapa do iate
@@ -309,6 +317,7 @@ if (IATE_ATIVO) {
   h = troca(h, "if(!window.WebGLRenderingContext)", () => faca + "\nif(!window.WebGLRenderingContext)", { todas: false, nome: "skins da faca" });
 }
 
+if (!ENXUTO) {
 // editor de mapas (2026-11-26): os mapas feitos no editor (ferramentas/tiro-mapas/editor/*.json) entram no jogo por
 // ferramentas/tiro-editor/mapa-json.js, e o editor (/tiro/?editor=1) por ferramentas/tiro-editor/editor.js. Guia:
 // docs/tiro-editor-de-mapas.md. O campo de espuma do mar fica centrado no mapa quando ele tem mar (o do porto só olha o oeste).
@@ -559,6 +568,7 @@ h = troca(h, "function netStartOnlineNow(m){NET.cfg=netCfg(m.cfg);", "function n
   const colisoes = fs.readFileSync(path.join(__dirname, "tiro-colisoes.js"), "utf8");
   h = troca(h, "if(!window.WebGLRenderingContext)", () => colisoes + "\nif(!window.WebGLRenderingContext)", { todas: false, nome: "colisões do cenário" });
 }
+} // fim do ENXUTO
 
 // o perfil da Vila (servidor/jogos/tiro-perfil.js): roda antes do jogo, para o progresso do servidor já estar no navegador
 fs.copyFileSync(path.join(__dirname, "..", "servidor", "jogos", "tiro-reset-arsenal.js"), path.join(OUT, "arsenal-versao.js"));

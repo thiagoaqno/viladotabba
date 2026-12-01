@@ -589,6 +589,10 @@ h = troca(h, "function netStartOnlineNow(m){NET.cfg=netCfg(m.cfg);", "function n
 h = troca(h, "function flashLight(pos,intensity,dist,dur,color){", "function flashLight(pos,intensity,dist,dur,color){if(intensity<=3&&camera.position.distanceToSquared(pos)>900)return;", { nome: "clarão de tiro longe não acende luz" });
 h = troca(h, "o.decideT=Math.min(o.decideT,rand(0.3,0.7))", "o.decideT=Math.min(o.decideT,rand(0.3,1.4))", { nome: "aliados do morto replanejam espalhados" });
 h = troca(h, "if(!window.WebGLRenderingContext)", () => "{let fila=null;setInterval(()=>{if(typeof MATCH==='undefined'||MATCH.state!=='playing')return;if(!fila)fila=Object.values(WEAPONS).map((d)=>d&&d.key).filter(Boolean);const k=fila.shift();if(k)try{dropTemplate(k);}catch(e){}},250);}\nif(!window.WebGLRenderingContext)", { todas: false, nome: "armas que caem preparadas" });
+// (2026-12-01, o Thiago: "o problema é os bots mesmo") a cadência alta do jogo (HF.k = 2: cada bot é atualizado uma imagem sim,
+// outra não, com o tempo acumulado) só ligava acima de 175 fps; agora liga acima de 110 (desliga abaixo de 95). A 144 Hz os bots
+// passam a ~72 atualizações por segundo e custam metade; o jogador, a câmera e o rendering continuam a cada imagem.
+h = troca(h, "fps>(HF.k>=2?150:175)?2:1", "fps>(HF.k>=2?95:110)?2:1", { nome: "bots a cada 2 imagens acima de 110 fps" });
 // o perfil da Vila (servidor/jogos/tiro-perfil.js): roda antes do jogo, para o progresso do servidor já estar no navegador
 fs.copyFileSync(path.join(__dirname, "..", "servidor", "jogos", "tiro-reset-arsenal.js"), path.join(OUT, "arsenal-versao.js"));
 fs.copyFileSync(path.join(__dirname, "tiro-perfil-cliente.js"), path.join(OUT, "perfil-galera.js"));

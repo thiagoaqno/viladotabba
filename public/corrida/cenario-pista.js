@@ -407,6 +407,32 @@ export function enxugar(raiz) {
   for (const m of novas) raiz.add(m);
   return raiz;
 }
+// (2026-12-01, medido em Mônaco: 392 malhas no cenário do editor depois de juntar, 392 materiais) as placas e painéis usam ~136 imagens, mas cada
+// uma com o SEU objeto de textura (a repetição do ladrilho muda de peça para peça), e a junção compara a textura pelo objeto: nada juntava.
+// Aqui a repetição/deslocamento/giro da textura passa para as UVs da malha, e as peças com a mesma imagem passam a dividir uma textura só.
+// Só o material com uma textura (`map`) e nenhuma outra: as outras teriam a própria repetição.
+const OUTROS_MAPAS = ["emissiveMap", "normalMap", "roughnessMap", "metalnessMap", "alphaMap", "aoMap", "lightMap", "bumpMap", "displacementMap", "envMap"];
+const _uv = new THREE.Vector2();
+export function unificarTexturas(raiz) {
+  const canon = new Map(), novoMat = new Map();
+  const ids = new Map(), idImg = (i) => { if (!ids.has(i)) ids.set(i, ids.size); return ids.get(i); }; // (a mesma imagem pode estar em vários Source)
+  const chaveTex = (t) => [idImg(t.image),t.wrapS, t.wrapT, t.magFilter, t.minFilter, t.anisotropy, t.colorSpace, t.flipY, t.generateMipmaps, t.premultiplyAlpha].join("|");
+  raiz.traverse((o) => {
+    if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || Array.isArray(o.material)) return;
+    const m = o.material, t = m.map, uv = o.geometry?.attributes?.uv;
+    if (!t || !t.image || !uv || OUTROS_MAPAS.some((k) => m[k])) return;
+    const k = chaveTex(t); let c = canon.get(k);
+    if (!c) { c = t.clone(); c.repeat.set(1, 1); c.offset.set(0, 0); c.rotation = 0; c.center.set(0, 0); c.matrixAutoUpdate = true; c.updateMatrix(); c.source = t.source; canon.set(k, c); }
+    if (c === t) return;
+    if (t.matrixAutoUpdate) t.updateMatrix();
+    const e = t.matrix.elements, ident = e[0] === 1 && e[1] === 0 && e[3] === 0 && e[4] === 1 && e[6] === 0 && e[7] === 0;
+    if (!ident) { const g = o.geometry.clone(), a = g.attributes.uv; for (let i = 0; i < a.count; i++) { _uv.set(a.getX(i), a.getY(i)).applyMatrix3(t.matrix); a.setXY(i, _uv.x, _uv.y); } a.needsUpdate = true; o.geometry = g; }
+    // o material pode estar em outras malhas que ainda vão passar por aqui com a textura antiga: cada (material, textura) ganha a sua cópia
+    const km = m.uuid; let nm = novoMat.get(km);
+    if (!nm) { nm = m.clone(); nm.map = c; nm.onBeforeCompile = m.onBeforeCompile; nm.customProgramCacheKey = m.customProgramCacheKey; nm.userData = m.userData; novoMat.set(km, nm); }
+    o.material = nm;
+  });
+}
 export async function montarItem(it, tr = null) {
   const o = await montarItem0(it, tr);
   // (2026-11-18, o Thiago: "devia ter como espelhar assets") `espelho`: "x" ou "z" vira o item como num espelho; vai nos filhos (a escala do
@@ -500,7 +526,7 @@ export async function carregarCenario(tr) {
   // Paris (um .glb com 232 malhas). Agora ele junta do mesmo jeito, por material e por região. No editor, não (cada peça fica clicável).
   // E por cima, o grupo inteiro por material, numa malha só cada (é tudo parado: o que pesava eram as chamadas de desenho, não os triângulos; as linhas
   // compridas e o Hotel de Paris passam do tamanho que a junção por região aceita)
-  if (!window.__editorCenario) { try { fundirEstaticos({ grp: g }); enxugar(g); } catch (e) { console.warn("Cenário: não juntou as malhas do editor", e); } }
+  if (!window.__editorCenario) { try { fundirEstaticos({ grp: g }); unificarTexturas(g); enxugar(g); /* (o unificar vem depois do fundir: ele separa a malha de vários materiais) */ } catch (e) { console.warn("Cenário: não juntou as malhas do editor", e); } }
   return g;
 }
 export const colisaoDaPista = (tr) => dadosDe.get(tr.pistaId || tr.id)?.colisao || "";

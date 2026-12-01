@@ -537,7 +537,6 @@ h = troca(h, "const roomy=onTime&&(!DYN.gpu||DYN.gpu<budget*0.6);", "const roomy
 // original descarta IDs desconhecidos e limpa as classes enquanto os registra.
 h = troca(h, "arsLoad();const DEFIS=", "const DEFIS=", { nome: "progressão: adiar leitura do arsenal" });
 // Marca as gravações novas para não repetir o reset nem restaurar classes antigas.
-h = troca(h, "return{v:ARS.ver,wxp:ARS.wxp", "return{v:ARS.ver,epocaClasses:TiroResetArsenal.EPOCA,wxp:ARS.wxp", { nome: "versão das classes no arsenal" });
 // O anfitrião sorteia o loot uma vez por partida e transmite a semente no início,
 // inclusive para quem entra depois. Versões antigas não entendem esse campo.
 // (2026-11-29) 12: caixas de suprimentos no BR (o saque mudou de lugar e há eventos novos de rede)
@@ -597,6 +596,9 @@ h = troca(h, "if(!window.WebGLRenderingContext)", () => "{let fila=null;setInter
 // outra não, com o tempo acumulado) só ligava acima de 175 fps; agora liga acima de 110 (desliga abaixo de 95). A 144 Hz os bots
 // passam a ~72 atualizações por segundo e custam metade; o jogador, a câmera e o rendering continuam a cada imagem.
 h = troca(h, "fps>(HF.k>=2?150:175)?2:1", "fps>(HF.k>=2?95:110)?2:1", { nome: "bots a cada 2 imagens acima de 110 fps" });
+// (2026-12-01: o jogo recarregava sozinho a cada ~20 s) a marca de época das classes no arsenal sai do ENXUTO: sem ela o
+// /tiro/perfil/salvar tomava o arsenal por antigo, devolvia o dele e o perfil-galera.js recarregava a página, sem parar
+h = troca(h, "return{v:ARS.ver,wxp:ARS.wxp", "return{v:ARS.ver,epocaClasses:TiroResetArsenal.EPOCA,wxp:ARS.wxp", { nome: "versão das classes no arsenal" });
 // o perfil da Vila (servidor/jogos/tiro-perfil.js): roda antes do jogo, para o progresso do servidor já estar no navegador
 fs.copyFileSync(path.join(__dirname, "..", "servidor", "jogos", "tiro-reset-arsenal.js"), path.join(OUT, "arsenal-versao.js"));
 fs.copyFileSync(path.join(__dirname, "tiro-perfil-cliente.js"), path.join(OUT, "perfil-galera.js"));

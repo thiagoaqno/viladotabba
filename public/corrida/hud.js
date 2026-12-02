@@ -631,6 +631,7 @@ function instrumentos(m) {
   const vg = m ? race.car.v : (race.hudLiderId != null && race.ghosts.get(race.hudLiderId)?.v) || 0;
   if (!race.hudF1) { velocimetro(Math.abs(vg)); return; }
   const T = window.HudTorre, HM = window.HudMfd; if (!T || !HM) return;
+  montarTorre(); // (o painel nasce aqui: o mostrador roda antes da parte lenta, e sem ele o hud() quebrava todo quadro)
   const t0 = performance.now(), kmh = Math.round(Math.abs(vg) * T.KMH_POR_U), carga = race.ers ? race.ers.carga : 0;
   if (carga > (race.hudCargaAnt == null ? carga : race.hudCargaAnt) + 0.0004) race.hudHarv = t0; race.hudCargaAnt = carga; // recarregando (frear ou tirar o pé)
   const modoErs = HM.modoDoErs({ ativo: !!race.ersAtivo, carga, subindo: t0 - (race.hudHarv || -1e9) < 400 });

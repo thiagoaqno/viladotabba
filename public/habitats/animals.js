@@ -153,7 +153,99 @@
       P([[1, -10], [3, -15], [9, -14], [12, -10], [9, -7], [3, -7]], '#b39579') + C(12, -10, 0.9, '#c97a7a') + C(7, -12, 1, EYE),
   };
 
+  // Espécies do catálogo de Harmonies que não existiam no protótipo.
+  // As silhuetas são vetoriais, como as demais, e servem ao tabuleiro e às cartas.
+  const novos = {
+    arraia: () =>
+      P([[-1, -3], [-19, -11], [-12, -17], [0, -20], [12, -17], [19, -11], [1, -3]], '#738d9d') +
+      P([[-19, -11], [0, -20], [0, -9]], '#9db5bd') + P([[0, -20], [19, -11], [0, -9]], '#597384') +
+      '<path d="M0 -4 Q-1 0 -8 2" fill="none" stroke="#526d79" stroke-width="1.7" stroke-linecap="round"/>' +
+      C(-4, -15, 1, EYE) + C(4, -15, 1, EYE),
+    flamingo: () =>
+      '<path d="M-3 -10 L-4 0 M1 -10 L4 -4 L2 0" fill="none" stroke="#bd6571" stroke-width="1.4"/>' +
+      P([[-12, -15], [-8, -21], [2, -22], [8, -18], [4, -11], [-5, -10]], '#e995a2') +
+      P([[-9, -17], [-2, -21], [4, -18], [-3, -14]], '#c96d80') +
+      '<path d="M5 -18 Q12 -20 9 -26 Q7 -31 11 -32 Q15 -33 16 -29" fill="none" stroke="#e995a2" stroke-width="3" stroke-linecap="round"/>' +
+      P([[15, -30], [20, -28], [18, -25], [15, -27]], '#eeb5ac') + P([[19, -28], [20, -28], [18, -25], [17, -26]], '#38343b') + C(13.5, -29.6, .8, EYE),
+    lagarto: () =>
+      '<path d="M-8 -4 Q-16 -5 -20 0 Q-14 -2 -8 -1" fill="#67834a"/>' +
+      P([[-10, -2], [-8, -7], [3, -8], [10, -6], [16, -4], [13, -2], [4, -2]], '#769c52') +
+      P([[-8, -7], [3, -8], [10, -6], [1, -5]], '#a3bd73') +
+      P([[-6, -2], [-9, 1], [-4, 0]], '#597b40') + P([[6, -2], [9, 1], [10, -2]], '#597b40') +
+      C(12, -5, .9, EYE) + '<path d="M-5 -5 l1 1 M0 -6 l1 1 M5 -5 l1 1" stroke="#4f7139" stroke-width="1"/>',
+    pavao: () =>
+      P([[-4, -4], [-19, -12], [-18, -24], [-11, -31], [-3, -33], [5, -30], [10, -23], [8, -13]], '#2e8279') +
+      P([[-4, -4], [-16, -19], [-11, -31], [-3, -33], [2, -29]], '#3da194') +
+      [[-15,-22],[-10,-27],[-3,-29],[4,-26],[7,-20],[-9,-19],[-2,-22],[3,-18]].map(([x,y]) => C(x,y,2.3,'#c6ae57') + C(x,y,1.3,'#305284')).join('') +
+      P([[-6, -3], [-5, -12], [1, -16], [7, -13], [8, -7], [3, -3]], '#315e9c') +
+      P([[4, -12], [6, -22], [10, -23], [11, -20], [8, -11]], '#356baa') +
+      P([[10, -22], [16, -20], [11, -19]], '#d3a84a') + C(9, -21.5, .8, EYE) +
+      '<path d="M7 -23 l-1 -4 M8 -23 l2 -5 M-1 -3 l-1 3 M4 -3 l1 3" fill="none" stroke="#6a5940" stroke-width="1.2"/>',
+    abelha: () =>
+      P([[-3, -14], [-10, -22], [-4, -24], [1, -17]], '#c8e3e8', 'opacity=".9"') +
+      P([[1, -15], [5, -24], [11, -21], [6, -14]], '#e0f0ec', 'opacity=".9"') +
+      P([[-13, -10], [-10, -16], [-3, -18], [5, -16], [9, -11], [5, -6], [-4, -5], [-10, -6]], '#e8bb3e') +
+      P([[-8, -16], [-5, -17.5], [-3, -5.5], [-7, -6]], '#453630') + P([[1, -17], [4, -16], [5, -6], [1, -5.5]], '#453630') +
+      P([[-13, -10], [-17, -8], [-13, -7]], '#453630') + C(9, -12, 4, '#493a31') + C(10.5, -13, .8, '#f3e6ca') +
+      '<path d="M8 -15 l-1 -4 M10 -15 l2 -4 M-6 -5 l-1 4 M0 -5 l0 4 M5 -6 l2 4" fill="none" stroke="#493a31" stroke-width="1"/>',
+    coala: () =>
+      P([[-9, 0], [-10, -12], [-4, -17], [4, -16], [8, -9], [7, 0]], '#89999b') +
+      P([[-5, -14], [2, -16], [4, -8], [-3, -5]], '#b4bfc0') + C(-6, -20, 5, '#76888b') + C(8, -20, 5, '#76888b') +
+      C(-6, -20, 3, '#d5c2bd') + C(8, -20, 3, '#d5c2bd') +
+      P([[-7, -21], [-4, -26], [5, -26], [9, -21], [6, -15], [-3, -15]], '#a6b4b5') +
+      '<ellipse cx="1.5" cy="-19" rx="2.4" ry="3.6" fill="#343d40"/>' + C(-3, -21, .9, EYE) + C(6, -21, .9, EYE) +
+      P([[-9, -8], [-13, -3], [-10, -2], [-5, -6]], '#76888b') + P([[6, -8], [11, -3], [8, -2], [3, -6]], '#76888b'),
+    pinguim: () =>
+      P([[-6, -2], [-9, -11], [-7, -24], [-3, -29], [4, -28], [8, -22], [9, -8], [6, -2]], '#273c47') +
+      P([[-5, -5], [-5, -15], [-2, -21], [4, -21], [7, -14], [5, -4]], '#f1eee4') +
+      P([[-6, -20], [-13, -9], [-11, -5], [-4, -14]], '#34505b') + P([[7, -20], [12, -10], [10, -7], [5, -15]], '#34505b') +
+      P([[4, -26], [12, -23], [5, -21]], '#e7a344') + C(2, -25, .9, '#fff') + C(2.2, -25, .5, EYE) +
+      P([[-5, -2], [-9, 0], [-2, 0]], '#e7a344') + P([[3, -2], [8, 0], [2, 0]], '#e7a344'),
+    suricato: () =>
+      P([[-5, 0], [-6, -9], [-4, -18], [-1, -22], [4, -20], [5, -9], [7, 0]], '#c9a06a') +
+      P([[-3, -16], [2, -18], [4, -7], [-1, -4]], '#ead5ac') +
+      '<path d="M-5 -5 Q-13 -1 -16 0" fill="none" stroke="#9a704d" stroke-width="2.5" stroke-linecap="round"/>' +
+      C(-2, -23, 3, '#a87950') + C(4, -23, 3, '#a87950') +
+      P([[-5, -24], [-2, -28], [4, -27], [7, -23], [5, -19], [-3, -19]], '#d6b37c') +
+      P([[0, -22], [8, -22], [6, -19], [1, -19]], '#ead9b8') + C(6.5, -21, .9, EYE) + C(2.5, -24, 1.5, '#5a4032') + C(3, -24, .65, '#111') +
+      '<path d="M-3 -13 l-3 5 M3 -13 l3 5" stroke="#a87950" stroke-width="2" stroke-linecap="round"/>',
+    joaninha: () =>
+      P([[-12, -3], [-11, -10], [-6, -15], [3, -15], [9, -10], [10, -3]], '#c93832') +
+      P([[-11, -10], [-6, -15], [0, -15], [0, -4], [-10, -4]], '#e95340') +
+      '<path d="M0 -15 L0 -3" stroke="#612b29" stroke-width="1.2"/>' +
+      C(-7, -9, 1.5, '#29282a') + C(-3, -13, 1.2, '#29282a') + C(4, -12, 1.4, '#29282a') + C(7, -7, 1.4, '#29282a') +
+      C(11, -6, 3, '#29282a') + C(12, -7, .6, '#fff') +
+      '<path d="M-8 -3 l-2 3 M-3 -3 l-1 3 M4 -3 l1 3 M10 -8 l2 -4 M12 -8 l3 -3" fill="none" stroke="#29282a" stroke-width="1"/>',
+    guaxinim: () =>
+      P([[-11, -8], [-19, -13], [-20, -9], [-13, -5]], '#9a9b95') +
+      '<path d="M-18 -12 l-2 3 M-14 -10 l-2 3" stroke="#45484a" stroke-width="2"/>' +
+      P([[-12, -4], [-11, -13], [-6, -17], [4, -16], [9, -10], [8, -3]], '#8c918e') +
+      P([[-9, -12], [-5, -16], [3, -15], [5, -11], [-3, -10]], '#b1b5ad') +
+      P([[4, -16], [3, -21], [7, -19]], '#555c5b') + P([[10, -16], [12, -20], [13, -15]], '#555c5b') +
+      P([[4, -17], [9, -19], [15, -15], [17, -11], [12, -8], [6, -10]], '#c3c6ba') +
+      P([[6, -16], [14, -16], [15, -13], [7, -13]], '#42494a') + C(12, -14.5, .8, '#fff') + C(16, -11, .9, EYE) +
+      '<path d="M-7 -4 l-1 4 M4 -4 l1 4" stroke="#555c5b" stroke-width="2"/>',
+  };
+
   const SPECIES = {
+    arraia: { draw: novos.arraia, bg: 'water' },
+    hipopotamo: { draw: () => quad({ len: 25, h: 13, leg: 5, neck: 1, c: '#908b92', d: '#68636c', l: '#b2a5a9', ears: 'round', snout: 7, muz: '#b59fa5', tail: 'short' }), bg: 'water' },
+    flamingo: { draw: novos.flamingo, bg: 'water' },
+    lagarto: { draw: novos.lagarto, bg: 'building' },
+    rato: { draw: () => quad({ len: 12, h: 7, leg: 3, neck: 1, c: '#a99b91', d: '#776b67', l: '#d8c8bd', ears: 'round', earc: '#c9a6a1', snout: 3, muz: '#e0c8bf', tail: 'long', tailc: '#c89e98' }), bg: 'building' },
+    pavao: { draw: novos.pavao, bg: 'building' },
+    abelha: { draw: novos.abelha, bg: 'tree' },
+    cachorro: { draw: () => quad({ len: 19, h: 9, leg: 7, c: '#b78b60', d: '#755338', l: '#e3ccaa', ears: 'round', earc: '#755338', tail: 'short', snout: 4, muz: '#e3ccaa' }), bg: 'building' },
+    coala: { draw: novos.coala, bg: 'tree' },
+    pinguim: { draw: novos.pinguim, bg: 'mountain' },
+    feneco: { draw: () => quad({ len: 17, h: 7, leg: 5, c: '#dfbd86', d: '#a47e5e', l: '#f4e6c8', ears: 'point', earc: '#a47e5e', tail: 'bushy', tip: '#594239', snout: 3, muz: '#f4e6c8' }), bg: 'mountain' },
+    'urso-polar': { draw: () => quad({ len: 24, h: 13, leg: 7, c: '#eeeae0', d: '#b9c1bd', l: '#f8f6ef', ears: 'round', earc: '#bac2bd', tail: 'short', snout: 4, muz: '#e2dfd5', neck: 2 }), bg: 'mountain' },
+    suricato: { draw: novos.suricato, bg: 'mountain' },
+    corvo: { draw: () => bird({ leg: 4, c: '#292e36', d: '#171d25', l: '#37434d', hc: '#232a32', bk: '#171b20', beak: 4, legc: '#343638' }), bg: 'field' },
+    lhama: { draw: () => quad({ len: 21, h: 10, leg: 9, neck: 10, c: '#d9c5a7', d: '#9f8970', l: '#f1e6d3', ears: 'point', earc: '#aa9079', tail: 'short', snout: 3, muz: '#e9d8bd' }), bg: 'field' },
+    guaxinim: { draw: novos.guaxinim, bg: 'field' },
+    joaninha: { draw: novos.joaninha, bg: 'field' },
+    pantera: { draw: () => quad({ len: 21, h: 9, leg: 7, c: '#292b30', d: '#17191d', l: '#40434a', ears: 'point', tail: 'long', tailc: '#222429', snout: 3, muz: '#45474d', spots: [[0.3,0.4],[0.55,0.3],[0.7,0.6]], spotc: '#3c3f44' }), bg: 'field' },
     raposa: { draw: () => quad({ len: 20, h: 8, leg: 7, c: '#df7a2e', d: '#a9531c', l: '#f6ead8', earc: '#3b2a20', ears: 'point', tail: 'bushy', tip: '#fbf4e8', snout: 5, muz: '#fbf4e8' }), bg: 'field' },
     garca: { draw: () => bird({ leg: 13, neck: 9, c: '#f1f1ee', d: '#b9c0c6', l: '#ffffff', bk: '#e2b73c', beak: 9, legc: '#c9a04a', crest: '#3a3f45' }), bg: 'water' },
     lobo: { draw: () => quad({ len: 22, h: 10, leg: 9, c: '#8c9198', d: '#5d636b', l: '#dfe1e3', ears: 'point', tail: 'bushy', snout: 5, mane: '#a7acb2' }), bg: 'mountain' },
@@ -191,7 +283,10 @@
   const BG = { field: ['#f6e7b6', '#d9e7b9'], water: ['#cfe7f1', '#e3efd9'], mountain: ['#dde2e6', '#e6ecd9'], tree: ['#d6e8cc', '#eef1d8'], building: ['#f2ddd2', '#ece9d6'] };
   const VB = '-22 -34 44 38';
 
-  function miniature(id) { const s = SPECIES[id]; return s ? s.draw() : C(0, -8, 8, '#E69A3E'); }
+  function miniature(id) {
+    const s = SPECIES[id];
+    return s ? s.draw() : C(0, -8, 8, '#E69A3E');
+  }
   // Retrato da carta: miniatura sobre um pequeno diorama.
   function portrait(id) {
     const bg = BG[(SPECIES[id] || {}).bg] || BG.tree, gid = 'pg-' + id;

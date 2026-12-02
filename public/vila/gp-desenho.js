@@ -282,6 +282,15 @@ function drawTenda(c, g) {
   // a barra de baixo, recortada
   px(c, TINTA, X - 3, RY + RH - 1, W + 6, 7); px(c, cor, X - 2, RY + RH, W + 4, 5); px(c, claro(cor, 0.35), X - 2, RY + RH, W + 4, 1);
   for (let x = X - 2; x < X + W + 2; x += 6) px(c, "#ffffff", x + 1, RY + RH + 3, 3, 2);
+  // O Flip 7 tem uma placa própria e cartas coloridas para destacar a entrada na Fan Zone.
+  if (g.id === "flip7") {
+    caixa(c, X + W / 2 - 31, RY + RH - 25, 62, 16, "#233d68", 2, 2);
+    letreiro(c, "FLIP 7", X + W / 2, RY + RH - 17, 54, 11, "#f6f5e9");
+    caixa(c, X + 9, RY + RH - 28, 10, 14, "#f4e5c7", 1, 1);
+    letreiro(c, "7", X + 14, RY + RH - 21, 8, 10, "#d34b4b");
+    caixa(c, X + W - 19, RY + RH - 28, 10, 14, "#f4e5c7", 1, 1);
+    letreiro(c, "7", X + W - 14, RY + RH - 21, 8, 10, "#148978");
+  }
 }
 function drawTendaEnfeite(c, [x, y, w, h, cor]) { drawTenda(c, { x, y, w, h, roof: cor }); }
 // o piso de cada quadra aberta

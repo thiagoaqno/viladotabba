@@ -66,6 +66,7 @@ require("./servidor/jogos/proibida.js")(io); // Palavra Proibida da Galera: expl
 require("./servidor/jogos/rumi.js")(io); // Rumi da Galera: o jogo de peças numeradas clássico, 2 a 4 com robôs, canal /rumi
 require("./servidor/jogos/mercadores.js")(io); // Mercadores da Vila: pedras, cartas com desconto e patronos, 2 a 4 com robôs, canal /mercadores
 require("./servidor/jogos/habitats.js")(io); // Habitats: terrenos e animais, 2 a 4 com robôs, canal /habitats
+require("./servidor/jogos/flip7.js")(io); // Flip 7: cartas, salas e robôs
 require("./servidor/corrida/corrida-editor-online.js").attach(app); // (o editor de cenário no site, com login pelo GitHub: antes dos arquivos, para o rascunho valer)
 app.use(express.static(path.join(__dirname, "public")));
 require("./servidor/corrida/corrida-pc.js").attach(app); require("./servidor/corrida/corrida-editor.js").attach(app); // (o editor de cenário: só com CORRIDA_EDITOR=1, no próprio PC) // o programa de PC: versão, recordes feitos sem internet, CORS e o /corrida/pc.js (antes das rotas /api/)
@@ -184,6 +185,7 @@ app.get("/digita", (req, res) => res.redirect("/digita/"));
 app.get("/rumi", (req, res) => res.redirect("/rumi/"));
 app.get("/mercadores", (req, res) => res.redirect("/mercadores/"));
 app.get("/habitats", (req, res) => res.redirect("/habitats/"));
+app.get("/flip7", (req, res) => res.redirect("/flip7/"));
 app.get("/proibida", (req, res) => res.redirect("/proibida/"));
 // Rocket da Galera: a mesma página da Pelada, no modo carros (o Express trata "/rocket" e "/rocket/" como iguais)
 app.get("/rocket", (req, res) => { const [p, q] = req.originalUrl.split("?"); return p.endsWith("/") ? res.sendFile(path.join(__dirname, "public", "pelada", "index.html")) : res.redirect("/rocket/" + (q ? "?" + q : "")); });

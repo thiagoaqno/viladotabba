@@ -75,7 +75,10 @@
     clearTimeout(pend); pend = 0; if (!P) return;
     pedir("POST", "/salvar", { dados: coletar() }, 10000).then(function (r) {
       set0.call(ls, PEND, "");
-      if (r.dados) pegarDoServidor(r.dados);
+      // (2026-12-01, o Thiago: "ainda dá F5 do nada quando mexo na classe") a resposta de uma gravação entra no aparelho em silêncio, sem
+      // recarregar: o servidor guarda o XP de armas que o jogo enxuto não tem (e o jogo as descarta ao ler), então as duas cópias nunca
+      // batiam e cada gravação (mexer na classe grava) recarregava a página. O progresso do servidor entra na próxima abertura.
+      if (r.dados) aplicar(r.dados);
     }).catch(function (e) { if (e.status === 401) { P = null; guardaP(); return; } pend = setTimeout(enviar, 20000); });
   }
   function agendar() { if (!P) return; set0.call(ls, PEND, "1"); if (!pend) pend = setTimeout(enviar, 4000); }

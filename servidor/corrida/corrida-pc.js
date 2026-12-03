@@ -222,7 +222,7 @@ const PC_JS = `(function () {
   if (C && C.reabrir) addEventListener("DOMContentLoaded", function () { var f = document.createElement("div"); f.setAttribute("role", "alert"); f.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:2147483646;padding:8px 14px;background:#c8101c;color:#fff;font:700 14px system-ui,sans-serif;text-align:center"; f.textContent = "Atualização instalada: feche e abra o jogo. Até lá, parte do jogo é a versão antiga."; document.body.appendChild(f); });
   // no programa, um selo discreto no canto: online (salas do site), no PC (sozinho, ou sem internet) e o aviso de atualização quando houver
   if (C && C.pc && location.pathname === "/corrida/" && !/[?&](sala|solo|treino)=/.test(location.search)) addEventListener("DOMContentLoaded", function () { // o botão do modo offline, no menu
-    var k = document.createElement("button"); k.type = "button"; k.textContent = OFF ? "📴 Offline: tudo no seu PC (clique para ficar online)" : "🌐 Online (clique para jogar offline, tudo no seu PC)";
+    var k = document.createElement("button"); k.id = "mnModoOffline"; k.type = "button"; k.textContent = OFF ? "📴 Offline: tudo no seu PC (clique para ficar online)" : "🌐 Online (clique para jogar offline, tudo no seu PC)";
     k.style.cssText = "position:fixed;right:8px;bottom:8px;z-index:99999;padding:5px 10px;border:0;font:600 12px system-ui,sans-serif;color:#fff;cursor:pointer;background:" + (OFF ? "#444d" : "#1e7e34cc");
     k.onclick = function () { try { if (OFF) localStorage.removeItem("corrida:pc:offline"); else localStorage.setItem("corrida:pc:offline", "1"); } catch (e) {} location.reload(); };
     document.body.appendChild(k);

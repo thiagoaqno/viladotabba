@@ -22,12 +22,12 @@
         <div class="mn-item"><div class="mn-pat">${A.retrato(1, exPat.nome, 70)}<span class="mn-pts">${exPat.pts}</span><span class="mn-req">${M.CORES.filter((c) => exPat.pede[c]).map((c) => `<i>${A.gema(c, 11)}${exPat.pede[c]}</i>`).join("")}</span></div><div><b>Patronos (${M.PATRONOS.length})</b><span>Dão ${exPat.pts} pontos a quem tiver os descontos pedidos.</span></div></div>
       </div>
       <div class="mn-fichas">${M.TODAS.map((c) => `<span>${ficha(c)}<small>${U.NOMES[c]}</small></span>`).join("")}</div>
-      <p class="mn-nota"><b>Fichas:</b> 4, 5 ou 7 de cada cor (2, 3 ou 4 jogadores) e 5 de ouro, o coringa.</p>
+      <p class="mn-nota"><b>Fichas:</b> 4, 5 ou 7 de cada cor (2, 3 ou 4–5 jogadores) e 5 de ouro, o coringa.</p>
     </section>
     <section>${sec(3, "Preparação")}
       <div class="mn-prep">
         <ol class="mn-passos"><li>Separe as cartas por nível e embaralhe cada monte.</li><li>Abra <b>4 cartas</b> de cada nível, em três fileiras.</li><li>Sorteie os patronos: um a mais que o número de jogadores.</li><li>Organize as fichas no centro da mesa.</li><li>Sorteie quem começa.</li></ol>
-        <table class="mn-tab"><caption>Patronos por partida</caption><tbody><tr><td>2 jogadores</td><td>3 patronos</td></tr><tr><td>3 jogadores</td><td>4 patronos</td></tr><tr><td>4 jogadores</td><td>5 patronos</td></tr></tbody></table>
+        <table class="mn-tab"><caption>Patronos por partida</caption><tbody><tr><td>2 jogadores</td><td>3 patronos</td></tr><tr><td>3 jogadores</td><td>4 patronos</td></tr><tr><td>4 jogadores</td><td>5 patronos</td></tr><tr><td>5 jogadores</td><td>6 patronos</td></tr></tbody></table>
       </div>
       <div class="mn-mesa">${mesa}<div class="mn-fila mn-banco">${M.TODAS.map((c) => ficha(c)).join("")}</div></div>
     </section>
@@ -44,7 +44,7 @@
     </section>
     <div class="mn-duo">
       <section>${sec(5, "Fim da partida")}<p>Quando alguém chega a <b>${M.META} pontos</b> (cartas + patronos), a rodada vai até o fim e ganha quem tiver mais pontos.</p><p>Empate: vence quem comprou <b>menos cartas</b>.</p></section>
-      <section>${sec(6, "Regras importantes")}<ul class="mn-lista"><li>No máximo <b>${M.MAX_FICHAS} fichas</b>: passou, devolva o excesso.</li><li>Até <b>${M.MAX_RES} cartas</b> reservadas.</li><li>O ouro é coringa: vale qualquer cor numa compra.</li><li>Cada patrono visita um jogador só.</li></ul></section>
+      <section>${sec(6, "Regras importantes")}<ul class="mn-lista"><li>No máximo <b>${M.MAX_FICHAS} fichas</b> (ou <b>8 na adaptação para cinco jogadores</b>): passou, devolva o excesso.</li><li>Até <b>${M.MAX_RES} cartas</b> reservadas.</li><li>O ouro é coringa: vale qualquer cor numa compra.</li><li>Cada patrono visita um jogador só.</li></ul></section>
     </div>
     <section>${sec(7, "Resumo do turno")}
       <div class="mn-resumo"><div class="mn-op mn-voce">♟<b>Na sua vez, faça 1 ação:</b></div>

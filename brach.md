@@ -1,7 +1,9 @@
-# Leilão: lotes secretos e sorteio dos jogadores restantes
+# Mercadores: variante para cinco jogadores
 
-- Os jogadores sem lance ficam guardados até a lista principal acabar. Quem ainda tem vaga disputa esses jogadores em lotes de até cinco, com lances secretos e soma limitada ao saldo.
-- O maior lance válido leva, respeitando as vagas e a composição. Os itens são resolvidos na ordem do lote; empates são sorteados entre os empatados.
-- Após todos os lotes, os jogadores ainda sem dono são sorteados de graça, em rodadas entre os times com vagas, respeitando a composição. A tela mostra o resultado e avisa se faltarem jogadores compatíveis.
-- Os lances ausentes na rodada principal não viram lances mínimos automáticos; na reta final é possível recusar sem gastar pulo.
-- Verificação: `node --check` nos JavaScript alterados e `git diff --check`. A conferência jogando fica para o Thiago.
+- A sala aceita até cinco pessoas, incluindo mesas com até quatro robôs.
+- A variante de cinco usa sete fichas de cada cor, cinco ouros, seis patronos e limite de oito fichas por pessoa; as regras de duas a quatro pessoas continuam como antes.
+- O limite aparece na sala, no manual, nos patrimônios e na devolução, e os robôs seguem a mesma regra. O turno final continua dando a todos o mesmo número de jogadas.
+- A lista de adversários e os patronos extras podem ser percorridos em telas menores.
+- Verificação: `node --check` nos JavaScript alterados e `git diff --check`. A conferência de equilíbrio e interface fica para jogar com cinco pessoas.
+
+As regras originais do Splendor são para duas a quatro pessoas: https://www.asmodee.ca/en/product/splendor/

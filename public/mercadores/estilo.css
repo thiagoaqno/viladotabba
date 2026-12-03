@@ -751,3 +751,7 @@ body.sem-animacao *,body.sem-animacao *::before,body.sem-animacao *::after{anima
 .carta.pode.sel{box-shadow:0 0 0 2px var(--gold),0 0 24px 6px #e8c46aaa,var(--sh3)}
 .carta.pode.apagada{animation:none}
 @media (prefers-reduced-motion:reduce){.carta.pode{box-shadow:0 0 0 1.5px #f3dc9c,0 0 16px 3px #e8c46a99,var(--sh2)}.carta.pode::after{display:none}}
+
+/* A quinta pessoa acrescenta um patrono e um adversário; em telas estreitas ambos continuam acessíveis. */
+@media (min-width:561px){.partida[data-cinco="1"] .nobres{width:100%;max-width:100%;overflow-x:auto;justify-content:safe center}.partida[data-cinco="1"] .nobre{flex:0 0 auto}}
+@media (max-width:1100px){.adversarios{overflow-x:auto}.adversarios .adv{flex:0 0 220px;width:220px}}

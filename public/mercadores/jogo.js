@@ -45,15 +45,15 @@
   function renderSala() {
     const isHost = ME && S.host === ME.id, dis = isHost ? "" : "disabled", humanos = S.players.filter((p) => !p.bot);
     $("sCode").textContent = S.code;
-    $("sCount").textContent = `(${humanos.length + S.config.robos} de 4)`;
+    $("sCount").textContent = `(${humanos.length + S.config.robos} de 5)`;
     $("sLista").innerHTML = humanos.map((p) => `<div class="jog-lobby ${ME && p.id === ME.id ? "me" : ""}">${A.avatar(p.name, idxDe(p.id), false, 32)}<b>${h(p.name)}</b>${p.id === S.host ? `<span class="muted" style="font-size:12px">organizador</span>` : ""}<span class="st"><span class="bolinha ${p.online ? "on" : ""}" title="${p.online ? "conectado" : "desconectado"}"></span><span class="pronto-tag ${p.pronto ? "sim" : ""}">${p.pronto ? "pronto" : "esperando"}</span>${isHost && p.id !== ME.id ? `<button class="btn leve" data-kick="${p.id}" aria-label="Tirar ${h(p.name)}" style="min-height:26px;padding:0 6px">✕</button>` : ""}</span></div>`).join("")
       + Array.from({ length: S.config.robos }, (_, i) => `<div class="jog-lobby">${A.avatar("Robô", i + 4, true, 32)}<b>Robô ${i + 1}</b><span class="st"><span class="pronto-tag sim">pronto</span></span></div>`).join("");
     const me = ME && S.players.find((p) => p.id === ME.id);
     $("bPronto").classList.toggle("hidden", !me); if (me) $("bPronto").textContent = me.pronto ? "Não estou pronto" : "Estou pronto";
-    seg("cRobos", Array.from({ length: Math.max(1, 5 - humanos.length) }, (_, i) => [i, String(i)]).slice(0, 4), S.config.robos, "data-robos", dis);
+    seg("cRobos", Array.from({ length: Math.max(1, 6 - humanos.length) }, (_, i) => [i, String(i)]).slice(0, 5), S.config.robos, "data-robos", dis);
     seg("cTempo", [[60, "1 min"], [90, "1,5 min"], [120, "2 min"], [0, "Sem limite"]], S.config.tempo, "data-tempo", dis);
     const total = humanos.length + S.config.robos, prontos = humanos.filter((p) => p.pronto).length;
-    $("sResumo").textContent = `${total} jogador${total === 1 ? "" : "es"} · ${prontos}/${humanos.length} pronto${humanos.length === 1 ? "" : "s"} · ${total + 1} patronos na mesa`;
+    $("sResumo").textContent = `${total} jogador${total === 1 ? "" : "es"} · ${prontos}/${humanos.length} pronto${humanos.length === 1 ? "" : "s"} · ${total + 1} patronos na mesa${total === 5 ? " · limite de 8 fichas por pessoa" : ""}`;
     $("sStart").innerHTML = isHost ? `<button class="btn ouro full" id="bStart" ${total < 2 ? "disabled" : ""}>Começar a partida</button>${total < 2 ? `<p class="muted" style="font-size:12px;margin:6px 0 0">Precisa de pelo menos 2: chame alguém ou coloque robôs.</p>` : ""}` : `<p class="muted">Esperando o organizador começar…</p>`;
   }
   const setCfg = (c) => { const cfg = { ...S.config, ...c }; store.set("mercadores:cfg", cfg); act("config", { config: cfg }); };
@@ -117,7 +117,7 @@
     const G = S.jogo, foto = AN.fotografar(), j = eu(), agora = relogio.agora();
     renderTopo();
     // adversários (todos menos eu; quem assiste vê todos)
-    morph($("advs"), S.players.filter((p) => !ME || p.id !== ME.id).map((p) => G.J[p.id] ? U.adversario(p, G.J[p.id], idxDe(p.id), { vez: G.vez === p.id }) : "").join("") || `<p class="muted">Sem adversários.</p>`);
+    morph($("advs"), S.players.filter((p) => !ME || p.id !== ME.id).map((p) => G.J[p.id] ? U.adversario(p, G.J[p.id], idxDe(p.id), { vez: G.vez === p.id, limite: M.limiteFichas(G) }) : "").join("") || `<p class="muted">Sem adversários.</p>`);
     morph($("nobres"), G.patronos.map((id) => U.nobre(id, j, { sel: pat === id })).join("") || `<p class="muted" style="align-self:center">Os patronos já foram todos.</p>`);
     let m = "";
     for (const nv of [2, 1, 0]) {
@@ -128,10 +128,11 @@
     desenharBarra(G);
     // o meu patrimônio (quem só assiste vê o de quem está jogando)
     const meuP = ME && ME.id ? S.players.find((p) => p.id === ME.id) : S.players.find((p) => p.id === G.vez) || S.players[0];
-    morph($("patrimonio"), meuP && G.J[meuP.id] ? U.patrimonio(meuP, G.J[meuP.id], idxDe(meuP.id), { vez: G.vez === meuP.id, podeComprar: podePagarId, selRes: carta && carta.de === "res" ? carta.i : null }) : "");
+    morph($("patrimonio"), meuP && G.J[meuP.id] ? U.patrimonio(meuP, G.J[meuP.id], idxDe(meuP.id), { vez: G.vez === meuP.id, limite: M.limiteFichas(G), podeComprar: podePagarId, selRes: carta && carta.de === "res" ? carta.i : null }) : "");
     desenharContexto();
     $("partida").classList.toggle("recolhido", !cfgLocal.painel && !temContexto());
     $("partida").dataset.modo = modo || "";
+    $("partida").dataset.cinco = S.players.length === 5 ? "1" : "0";
     AN.animar(foto, G);
     if (ME && G.devolver === ME.id && S.phase === "jogando") dlgDevolver(); else fecharJanela("devolver");
   }
@@ -202,7 +203,7 @@
     if (adv) {
       const p = S.players.find((x) => x.id === adv), J = G.J[adv]; if (!p || !J) { adv = null; return desenharContexto(); }
       const b = U.bonusDe(J);
-      return contexto(p.name, `<div style="display:flex;gap:10px;align-items:center">${A.avatar(p.name, idxDe(p.id), p.bot, 44)}<div><b class="pts">${U.ESTRELA}${J.pts}</b><div class="muted" style="font-size:12px">${J.cartas.length} cartas · ${M.soma(J.f)}/10 fichas · ${J.pat.length} patrono${J.pat.length === 1 ? "" : "s"}</div></div></div>
+      return contexto(p.name, `<div style="display:flex;gap:10px;align-items:center">${A.avatar(p.name, idxDe(p.id), p.bot, 44)}<div><b class="pts">${U.ESTRELA}${J.pts}</b><div class="muted" style="font-size:12px">${J.cartas.length} cartas · ${M.soma(J.f)}/${M.limiteFichas(G)} fichas · ${J.pat.length} patrono${J.pat.length === 1 ? "" : "s"}</div></div></div>
         <table class="tabela-custo"><thead><tr><th>Pedra</th><th>Desconto</th><th>Fichas</th></tr></thead><tbody>${M.TODAS.map((c) => `<tr><td>${A.gema(c, 14)}${U.NOMES[c]}</td><td>${c === "o" ? "—" : b[c]}</td><td>${J.f[c]}</td></tr>`).join("")}</tbody></table>
         <span class="rotulo">Reservas (${J.res.length}/3)</span><div class="slots" style="flex-wrap:wrap">${J.res.map((r) => r.id != null ? `<div class="slot" style="--ch:110px">${U.carta(r.id)}</div>` : `<div class="slot" style="--ch:110px">nível ${U.ROMANO[r.nv]}<br>escondida</div>`).join("") || `<span class="muted">Nenhuma.</span>`}</div>
         ${J.pat.length ? `<span class="rotulo">Patronos</span><div class="dica">${J.pat.map((x) => h(M.PATRONOS[x].nome)).join(", ")}</div>` : ""}
@@ -266,7 +267,7 @@
     const G = S.jogo;
     const ficha = t.closest("[data-ficha]"), cm = t.closest("#mercado .carta[data-nv]"), mt = t.closest("[data-monte]"), rs = t.closest("[data-res]"), nb = t.closest("#nobres [data-pat]"), av = t.closest("[data-adv]"), gr = t.closest("[data-grupo]");
     if (t.closest("[data-escolhe]")) return jogar({ tipo: "patrono", id: +t.closest("[data-escolhe]").dataset.escolhe });
-    if (t.closest("[data-dev]")) { const c = t.closest("[data-dev]").dataset.dev, j = eu(), ex = M.soma(j.f) - M.MAX_FICHAS; if (M.soma(devolve) < ex && (devolve[c] || 0) < j.f[c]) devolve[c] = (devolve[c] || 0) + 1; else devolve[c] = 0; return dlgDevolver(); }
+    if (t.closest("[data-dev]")) { const c = t.closest("[data-dev]").dataset.dev, j = eu(), ex = M.soma(j.f) - M.limiteFichas(S.jogo); if (M.soma(devolve) < ex && (devolve[c] || 0) < j.f[c]) devolve[c] = (devolve[c] || 0) + 1; else devolve[c] = 0; return dlgDevolver(); }
     if (t.closest("[data-desdev]")) { const c = t.closest("[data-desdev]").dataset.desdev; devolve[c] = Math.max(0, (devolve[c] || 0) - 1); return dlgDevolver(); }
     if (b && b.id === "bDev") return jogar({ tipo: "devolver", fichas: devolve });
     if (b && b.id === "bDevLimpa") { devolve = {}; return dlgDevolver(); }
@@ -340,15 +341,15 @@
   }
   document.addEventListener("click", (e) => { if (e.target.closest("#bReservaDlg")) { dlgReserva(); } });
 
-  // ---------- devolução obrigatória: passou de 10 no fim da jogada, escolhe o que volta ao banco ----------
+  // ---------- devolução obrigatória: passou do limite no fim da jogada, escolhe o que volta ao banco ----------
   // O limite vale no fim do turno: dá para pegar 3 tendo 8 e devolver qualquer ficha (até uma das novas ou o ouro).
   // O próximo jogador só começa depois daqui (o servidor segura a vez).
   function dlgDevolver() {
-    const j = eu(); if (!j) return;
-    const total = M.soma(j.f), excesso = total - M.MAX_FICHAS, dado = M.soma(devolve), depois = total - dado;
+    const j = eu(), G = S && S.jogo; if (!j || !G) return;
+    const total = M.soma(j.f), excesso = total - M.limiteFichas(G), dado = M.soma(devolve), depois = total - dado;
     const itens = M.TODAS.filter((c) => j.f[c]).map((c) => `<div class="dv-item ${devolve[c] ? "on" : ""}"><button data-dev="${c}" aria-label="Devolver uma de ${U.NOMES[c]}">${U.token(c)}<b>${j.f[c] - (devolve[c] || 0)}</b></button>${devolve[c] ? `<button class="dv-menos" data-desdev="${c}" aria-label="Ficar com uma de ${U.NOMES[c]}">−${devolve[c]}</button>` : ""}</div>`).join("");
     janela("devolver", `<div class="dv"><span class="dlg-sup">Limite de fichas excedido</span><h2>Selecione ${excesso === 1 ? "uma ficha" : excesso + " fichas"} para devolver ao banco</h2>
-      <div class="dv-total ${depois > M.MAX_FICHAS ? "acima" : "ok"}"><b>${depois}</b>/${M.MAX_FICHAS}</div>
+      <div class="dv-total ${depois > M.limiteFichas(G) ? "acima" : "ok"}"><b>${depois}</b>/${M.limiteFichas(G)}</div>
       <div class="dv-falta">Devolver: <b>${Math.max(0, excesso - dado)}</b> ficha${excesso - dado === 1 ? "" : "s"}</div>
       <div class="dv-lista">${itens}</div>
       <div class="dlg-botoes"><button class="btn leve" id="bDevLimpa" ${dado ? "" : "disabled"}>Recomeçar</button><button class="btn ouro" id="bDev" ${dado === excesso ? "" : "disabled"}>Confirmar devolução</button></div></div>`, { fixa: true });

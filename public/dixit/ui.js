@@ -11,13 +11,21 @@
     return `<div class="carta-wrap"><button type="button" class="carta${selecionada && opcao.ativa ? " selecionada" : ""}${opcao.certa ? " certa" : ""}" ${attrs} aria-label="${esc(opcao.label || "Carta " + (id + 1))}">${arte(id)}${opcao.numero ? `<span class="numero">${opcao.numero}</span>` : ""}</button>${opcao.rodape || ""}</div>`;
   }
   const aviso = (s) => s.error ? `<p class="erro" role="alert">${esc(s.error)}</p>` : "";
+  function listaSalas(s) {
+    const salas = s.salas.map((sala) => {
+      const host = sala.jogadores.find((p) => p.host)?.nome || sala.jogadores[0]?.nome || "Jogador", aberta = sala.estado === "aberta";
+      const pessoas = sala.jogadores.length, estado = aberta ? "Aberta" : sala.estado === "cheia" ? "Cheia" : "Em partida";
+      return `<div class="sala-disponivel"><span><b>Sala de ${esc(host)}</b><small>${esc(sala.code)} · ${pessoas}/${sala.max} jogadores · ${estado}</small></span><button type="button" class="secundario" data-sala="${esc(sala.code)}" data-assistir="${!aberta}">${aberta ? "Entrar" : "Assistir"}</button></div>`;
+    }).join("");
+    return `<section class="lista-salas"><h3>Salas do Dixit</h3>${salas || `<p>${s.salasProntas ? "Nenhuma sala aberta agora. Crie uma e chame a galera." : "Buscando salas…"}</p>`}</section>`;
+  }
   function entrada(s) {
     return `<main class="entrada"><div class="entrada-arte"><div class="ilustracoes">${[1, 6, 14].map((id) => carta(id)).join("")}</div><p class="marca">Vila da Galera apresenta</p><h1>Uma imagem.<br>Mil histórias.</h1><p>Encontre a carta certa nas pistas e na imaginação da galera.</p><a href="/">← Voltar para a Vila</a></div>
       <section class="entrada-form"><span class="estrelas">✦ &nbsp; ✧ &nbsp; ✦</span><h2>Dixit da Vila</h2><p>De 3 a 6 pessoas, cada uma no seu celular ou computador.</p>
       <label for="nome">Seu nome</label><input id="nome" maxlength="8" autocomplete="nickname" value="${esc(ui.name)}" placeholder="Como a galera te chama?">
       <button type="button" class="principal largo" data-action="create">Criar uma sala</button><div class="separador">ou entrar com um código</div>
       <label for="codigo">Código da sala</label><div class="linha"><input id="codigo" maxlength="5" value="${esc(ui.code)}" placeholder="CÓDIGO" autocomplete="off"><button type="button" class="secundario" data-action="join">Entrar</button></div>
-      <button type="button" class="texto" data-action="watch">Assistir a uma partida</button>${aviso(s)}<p class="conexao">${s.connected ? "Pronto para jogar" : "Conectando ao servidor…"}</p></section></main>`;
+      <button type="button" class="texto" data-action="watch">Assistir a uma partida</button>${aviso(s)}${listaSalas(s)}<p class="conexao">${s.connected ? "Pronto para jogar" : "Conectando ao servidor…"}</p></section></main>`;
   }
   function cabecalho(room) { return `<header class="topo"><a href="/" class="voltar">← Vila</a><b class="logo">Dixit <span>da Vila</span></b><div class="sala-codigo">Sala <strong>${esc(room.code)}</strong><button type="button" class="texto" data-action="invite">Convidar</button></div><button type="button" class="texto" data-action="leave">Sair</button></header>`; }
   function placar(room) {
@@ -83,6 +91,7 @@
     const b = e.target.closest("button"); if (!b || b.disabled) return;
     if (b.dataset.card != null) { ui.carta = Number(b.dataset.card); return render(C.state); }
     if (b.dataset.kick) return C.act("kick", { id: b.dataset.kick });
+    if (b.dataset.sala) return C.join(b.dataset.sala, ui.name, b.dataset.assistir === "true");
     switch (b.dataset.action) {
       case "create": return C.create(ui.name);
       case "join": return C.join(ui.code, ui.name);

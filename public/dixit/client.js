@@ -1,17 +1,18 @@
 // A tela envia escolhas; o servidor entrega apenas a mão e o voto desta conexão.
 (function () {
-  const socket = io("/dixit"), listeners = new Set();
+  const socket = io("/dixit"), lobby = io("/lobby"), listeners = new Set();
   const storage = {
     get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
   };
-  const state = { room: null, session: null, error: "", connected: false };
+  const state = { room: null, session: null, error: "", connected: false, salas: [], salasProntas: false };
   const publish = () => listeners.forEach((fn) => fn(state));
   const key = (code) => "dixit:" + code;
   function entered(r) {
     if (!r?.ok) { state.error = r?.error || "Não foi possível entrar na sala."; publish(); return; }
     state.session = { code: r.code, id: r.id, token: r.token };
     if (r.id) storage.set(key(r.code), { id: r.id, token: r.token });
+    lobby.disconnect();
     state.error = ""; history.replaceState(null, "", "/dixit/?sala=" + encodeURIComponent(r.code)); publish();
   }
   function create(name) {
@@ -29,8 +30,12 @@
   function act(type, data = {}) { socket.emit("act", { ...data, type }, (r) => { if (!r?.ok) { state.error = r?.error || "Não foi possível enviar a jogada."; publish(); } }); }
   function leave() {
     state.room = null; state.session = null; state.error = ""; history.replaceState(null, "", "/dixit/");
-    socket.disconnect(); socket.connect(); publish();
+    state.salasProntas = false; lobby.connect(); socket.disconnect(); socket.connect(); publish();
   }
+  lobby.on("salas", (lista) => {
+    const salas = (Array.isArray(lista) ? lista : []).filter((s) => s.jogo === "dixit").map((s) => ({ code: s.code, estado: s.estado, jogadores: s.jogadores, max: s.max }));
+    if (!state.salasProntas || JSON.stringify(salas) !== JSON.stringify(state.salas)) { state.salas = salas; state.salasProntas = true; if (!state.room) publish(); }
+  });
   socket.on("connect", () => {
     state.connected = true;
     if (state.session) { const s = state.session; socket.emit("join", { ...s, watch: !s.id }, entered); }

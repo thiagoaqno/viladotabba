@@ -129,7 +129,7 @@ export function pollPad() {
   }
   if (celular.usando) { celular.usando = false; pad.on = false; pad.steer = 0; pad.olharTras = false; keys.gas = keys.brake = keys.ers = false; }
   const gp = [...(navigator.getGamepads ? navigator.getGamepads() : [])].find((g) => g && g.connected);
-  if (!gp) { pad.olharTras = false; if (pad.on) { pad.on = false; keys.gas = keys.brake = false; } return; }
+  if (!gp) { pad.olharTras = false; if (pad.on) { pad.on = false; keys.gas = keys.brake = false; } if (pad.ersPad) { keys.ers = false; pad.ersPad = false; } return; }
   const b = (i) => !!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.3)), hit = (i) => b(i) && !pad.prev[i];
   const um = (id) => botoesDe(id).some(b), bate = (id) => botoesDe(id).some(hit); // botões de cada ação (teclas.js: padrão ou remapeados)
   if (ui.aberto) { pad.prev = gp.buttons.map((_, i) => b(i)); return; } // a tela de Controles está aberta: o controle só serve para remapear
@@ -143,14 +143,29 @@ export function pollPad() {
   if (gas || brake || x || pad.on) { pad.on = true; pad.steer = x; keys.gas = gas; keys.brake = brake && !gas; }
   if (bate("camera")) nextCam();
   if (bate("respawn")) respawn();
+  if (bate("cameraAjuste")) cameraAberta() ? fecharCamera() : abrirCamera();
+  if (!noMenu && !ui.camera) {
+    if (bate("hud")) trocarHud();
+    if (bate("box")) teclaBox();
+    if (bate("cancelarBox")) cancelarBoxTecla();
+    for (const [id, pneu] of Object.entries(PNEUS)) if (bate(id) && !digitoPneu(pneu)) escolherComposto(pneu);
+    for (const [id, executar] of Object.entries(ATALHOS)) if (bate(id)) executar();
+  }
   if (!mfdAtivo() && !ui.camera && bate("item")) useItem(brake);
   if (E.S && E.S.config.cambio === "manual") { if (bate("marchaMais")) trocarMarcha(1); if (bate("marchaMenos") && !b(6)) trocarMarcha(-1); } // manual: X sobe, B desce
   if (um("ers") && E.S?.config.regras === "f1") keys.ers = true; else if (pad.ersPad) keys.ers = false;
   pad.ersPad = um("ers");
   pad.prev = gp.buttons.map((_, i) => b(i));
 }
-window.addEventListener("gamepaddisconnected", () => { pad.on = false; pad.steer = 0; pad.olharTras = false; keys.gas = keys.brake = false; });
-window.addEventListener("blur", () => { keys.olharTras = false; });
+window.addEventListener("gamepaddisconnected", () => { pad.on = false; pad.steer = 0; pad.olharTras = false; keys.gas = keys.brake = false; if (pad.ersPad) { keys.ers = false; pad.ersPad = false; } pad.prev = []; });
+function soltarComandos() {
+  for (const k of Object.keys(keys)) keys[k] = false;
+  document.querySelectorAll(".pad button.on").forEach((b) => b.classList.remove("on"));
+  $("bErs")?.classList.remove("on");
+}
+window.addEventListener("blur", soltarComandos);
+window.addEventListener("controles:abriu", soltarComandos);
+window.addEventListener("teclas:mudou", soltarComandos);
 window.addEventListener("gamepadconnected", () => toast("🎮 Controle conectado: RT acelera, LT freia, analógico vira", 2600));
 $("bRespawn").onclick = () => respawn();
 $("bCam").onclick = () => nextCam();

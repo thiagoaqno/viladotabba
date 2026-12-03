@@ -1,5 +1,10 @@
 [
   {
+    "id": "interface-controles-2026-12-03",
+    "data": "2026-12-03",
+    "itens": ["A tela de Controles volta a mostrar as ações para remapear teclado e controle", "Os ajustes da câmera mostram os valores atuais ao abrir, e o nível dos robôs pode ser ajustado pelas setas", "Mais ações remapeadas funcionam no controle, e os comandos são soltos ao sair da janela"]
+  },
+  {
     "id": "largada-menu-2026-12-02",
     "data": "2026-12-02",
     "itens": ["O botão de largar da corrida rápida volta a responder ao clique no programa de PC", "A preparação dos robôs de F1 reaproveita mais cálculos entre carros iguais"]

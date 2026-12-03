@@ -4,7 +4,7 @@
 import { $, toast } from "./estado.js";
 import { ACOES, porId, ui, teclasDe, botoesDe, definir, tirar, restaurar, conflitosDe, nomeDaTecla, nomeDoBotao, temTrocas, volante, definirVolante } from "./teclas.js";
 
-let tela = null, aba = "k", cap = null; // cap: { id, tipo, pendente (valor em conflito esperando a confirmação), raf }
+let tela = null, aba = "k", cap = null, focoAnterior = null; // cap: { id, tipo, pendente (valor em conflito esperando a confirmação), raf }
 
 function montar() {
   if (tela) return;
@@ -29,6 +29,7 @@ function volanteHTML() {
 const chip = (tipo, v) => (tipo === "k" ? nomeDaTecla(v) : nomeDoBotao(v));
 function desenhar() {
   if (!tela) return;
+  const focoAcao = document.activeElement?.closest("[data-mudar]")?.dataset.mudar;
   for (const b of tela.querySelectorAll("[data-aba]")) { const on = b.dataset.aba === aba; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); }
   $("tkDica").textContent = aba === "k" ? "Clique em Mudar e aperte a tecla. As setas ficam com o MFD e W A S D pilotam, por padrão." : "Clique em Mudar e aperte o botão do controle. O analógico esquerdo sempre esterça.";
   let g = "", html = "";
@@ -38,10 +39,13 @@ function desenhar() {
     const chips = lista.length ? lista.map((v) => `<span class="tk-c">${chip(aba, v)}<button type="button" data-id="${a.id}" data-tirar="${v}" aria-label="Tirar ${chip(aba, v)}">×</button></span>`).join("") : '<span class="tk-vazio">sem tecla</span>';
     html += `<div class="tk-l${esperando ? " esp" : ""}" data-id="${a.id}"><span class="tk-n">${a.nome}</span><span class="tk-v">${esperando ? `<em>${cap.aviso || (aba === "k" ? "Aperte a tecla…" : "Aperte o botão…")}</em>` : chips}</span><button type="button" data-mudar="${a.id}">${esperando ? "Cancelar" : "Mudar"}</button></div>`;
   }
-  $("tkVolante").innerHTML = volanteHTML() + (aba === "p" && window.ForcaVolante ? window.ForcaVolante.html() : ""); // (a força no volante e a vibração: forca-volante.js) $("tkLista").innerHTML = html; $("tkRestaurar").disabled = !temTrocas();
+  $("tkVolante").innerHTML = volanteHTML() + (aba === "p" && window.ForcaVolante ? window.ForcaVolante.html() : ""); // força e vibração: forca-volante.js
+  $("tkLista").innerHTML = html;
+  $("tkRestaurar").disabled = !temTrocas();
+  if (focoAcao) $("tkLista").querySelector(`[data-mudar="${focoAcao}"]`)?.focus({ preventScroll: true });
 }
-export function abrirTeclas() { montar(); ui.aberto = true; desenhar(); tela.classList.remove("hidden"); const f = tela.querySelector("#tkPronto"); if (f) f.focus(); }
-function fechar() { cancelar(); ui.aberto = false; if (tela) tela.classList.add("hidden"); }
+export function abrirTeclas() { montar(); if (!ui.aberto) focoAnterior = document.activeElement; ui.aberto = true; window.dispatchEvent(new Event("controles:abriu")); desenhar(); tela.classList.remove("hidden"); const f = tela.querySelector("#tkPronto"); if (f) f.focus(); }
+function fechar() { cancelar(); ui.aberto = false; if (tela) tela.classList.add("hidden"); focoAnterior?.focus?.({ preventScroll: true }); focoAnterior = null; }
 function cancelar() { if (cap && cap.raf) cancelAnimationFrame(cap.raf); cap = null; ui.capturando = false; }
 
 function iniciar(id) {
@@ -60,9 +64,9 @@ function iniciar(id) {
 }
 function aoTeclar(e) {
   if (!ui.aberto) return;
+  if (e.key === "Escape" && cap) { e.preventDefault(); e.stopPropagation(); cancelar(); desenhar(); return; }
   if (!cap || cap.tipo !== "k") { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); fechar(); } return; }
   e.preventDefault(); e.stopPropagation();
-  if (e.key === "Escape") { cancelar(); desenhar(); return; }
   if (e.repeat) return;
   atribuir(e.code);
 }

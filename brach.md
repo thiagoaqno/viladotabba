@@ -1,9 +1,6 @@
-# Mercadores: variante para cinco jogadores
+# Corrida: correções na interface e nos controles
 
-- A sala aceita até cinco pessoas, incluindo mesas com até quatro robôs.
-- A variante de cinco usa sete fichas de cada cor, cinco ouros, seis patronos e limite de oito fichas por pessoa; as regras de duas a quatro pessoas continuam como antes.
-- O limite aparece na sala, no manual, nos patrimônios e na devolução, e os robôs seguem a mesma regra. O turno final continua dando a todos o mesmo número de jogadas.
-- A lista de adversários e os patronos extras podem ser percorridos em telas menores.
-- Verificação: `node --check` nos JavaScript alterados e `git diff --check`. A conferência de equilíbrio e interface fica para jogar com cinco pessoas.
-
-As regras originais do Splendor são para duas a quatro pessoas: https://www.asmodee.ca/en/product/splendor/
+- A lista de ações volta a aparecer na tela Controles, junto do estado correto de Restaurar padrão. O foco é preservado ao remapear e Esc cancela também a captura de botão do controle.
+- O painel de câmera já abre com os valores atuais; a régua de nível dos robôs aceita as setas do teclado. A área de ajustes do volante pode rolar em telas menores.
+- Os atalhos, HUD, câmera e pedidos de box remapeados também funcionam pelo controle. Ao perder o foco ou abrir a tela de controles, os comandos pressionados são soltos; o ERS do controle é liberado ao desconectar.
+- Verificação: análise dos fluxos e sintaxe dos JavaScript alterados. A conferência jogando e visual fica para o Thiago e a suíte para o CI, conforme o CLAUDE.md.

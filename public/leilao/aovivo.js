@@ -17,6 +17,7 @@ let vivoAte = 0;
 const PARTICULA = /^(van|von|der|den|de|di|da|do|dos|das|del|della|la|le|ter|mac)$/i;
 const APELIDO = /^(júnior|junior|jr\.?|filho|neto|gaúcho|fenômeno|pernambucano|paulista|baiano|carioca|mineiro)$/i;
 function sobrenome(n) {
+  n = Ratings.jogadorDaBase(n)?.nome || n;
   const p = String(n).trim().split(/\s+/);
   if (p.length > 1 && APELIDO.test(p[p.length - 1])) p.pop();
   if (p.length < 2) return p[0];

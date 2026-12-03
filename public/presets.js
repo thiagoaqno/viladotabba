@@ -35,6 +35,22 @@ window.PRESETS = [
     pool: "atuais",
   },
   {
+    id: "futebol-brasileirao", icon: "🏟️", label: "Futebol 11x11 – Brasileirão 2026",
+    terms: { item: "jogador", items: "jogadores", team: "time", teams: "times", prefix: "Time" },
+    prompt: "futebol",
+    slots: { "Goleiro": 1, "Defensor": 4, "Meio-campo": 3, "Atacante": 3 },
+    req: { "Goleiro": 1 },
+    items: (window.FutebolLeilao || (typeof module !== "undefined" && module.exports ? require("./leilao-base-futebol.js") : { itens: {} })).itens,
+  },
+  {
+    id: "futebol-champions", icon: "🏟️", label: "Futebol 11x11 – Champions 2026/27",
+    terms: { item: "jogador", items: "jogadores", team: "time", teams: "times", prefix: "Time" },
+    prompt: "futebol",
+    slots: { "Goleiro": 1, "Defensor": 4, "Meio-campo": 3, "Atacante": 3 },
+    req: { "Goleiro": 1 },
+    items: (window.FutebolLeilao || (typeof module !== "undefined" && module.exports ? require("./leilao-base-futebol.js") : { itensChampions: {} })).itensChampions,
+  },
+  {
     id: "cs", icon: "🔫", label: "Counter-Strike – all time",
     terms: { item: "jogador", items: "jogadores", team: "time", teams: "times", prefix: "Time" },
     prompt: "cs",

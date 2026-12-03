@@ -1,6 +1,6 @@
 // Dixit da Vila: só o servidor conhece o baralho, as mãos e as escolhas secretas.
 const crypto = require("crypto");
-const MAX_CARTAS = 64, MAO = 6, META = 30;
+const MAO = 6, META = 30;
 function embaralhar(cartas) {
   const a = cartas.slice();
   for (let i = a.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
@@ -10,15 +10,16 @@ function comprar(g) {
   if (!g.baralho.length && g.descarte.length) { g.baralho = embaralhar(g.descarte); g.descarte = []; }
   return g.baralho.pop();
 }
-function novo(ids) {
-  const g = { ordem: ids.slice(), narrador: 0, rodada: 1, fase: "dica", dica: "", baralho: embaralhar(Array.from({ length: MAX_CARTAS }, (_, i) => i)), descarte: [], maos: {}, pontos: {}, escolhas: {}, votos: {}, mesa: [], resultado: null };
+function novo(ids, tipoBaralho = "referencia") {
+  const tipo = tipoBaralho === "vila" ? "vila" : "referencia", total = tipo === "vila" ? 64 : 100;
+  const g = { ordem: ids.slice(), narrador: 0, rodada: 1, fase: "dica", dica: "", tipoBaralho: tipo, baralho: embaralhar(Array.from({ length: total }, (_, i) => i)), descarte: [], maos: {}, pontos: {}, escolhas: {}, votos: {}, mesa: [], resultado: null };
   for (const id of ids) { g.maos[id] = []; g.pontos[id] = 0; for (let i = 0; i < MAO; i++) g.maos[id].push(comprar(g)); }
   return g;
 }
 function mostrar(g, id) {
   const narrador = g.ordem[g.narrador], fim = g.fase === "resultado" || g.fase === "fim";
   return {
-    fase: g.fase, rodada: g.rodada, narrador, dica: g.dica,
+    fase: g.fase, rodada: g.rodada, narrador, dica: g.dica, tipoBaralho: g.tipoBaralho,
     pontos: { ...g.pontos }, mao: id && g.maos[id] ? g.maos[id].slice() : [],
     escolheu: g.ordem.filter((p) => Object.hasOwn(g.escolhas, p)), votou: g.ordem.filter((p) => Object.hasOwn(g.votos, p)),
     minhaCarta: id && Object.hasOwn(g.escolhas, id) ? g.escolhas[id] : null,

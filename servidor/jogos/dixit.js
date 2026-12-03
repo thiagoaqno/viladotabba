@@ -17,7 +17,7 @@ module.exports = function attachDixit(io) {
     for (const socket of nsp.sockets.values()) {
       if (socket.data.code !== room.code) continue;
       const pid = socket.data.pid && room.players[socket.data.pid] ? socket.data.pid : null;
-      socket.emit("state", { code: room.code, host: room.host, phase: room.phase, eu: pid,
+      socket.emit("state", { code: room.code, host: room.host, phase: room.phase, eu: pid, config: room.config,
         players: room.order.map((id) => ({ id, name: room.players[id].name, online: room.players[id].sockets.size > 0 })),
         jogo: room.G ? R.mostrar(room.G, pid) : null, log: room.log.slice(-10) });
     }
@@ -25,6 +25,11 @@ module.exports = function attachDixit(io) {
   function acao(room, me, data) {
     if (!me) return "Entre como jogador para participar.";
     const host = room.host === me.id;
+    if (data.type === "baralho") {
+      if (!host || room.phase !== "lobby") return "Só o organizador pode escolher o baralho antes da partida.";
+      if (!["referencia", "vila"].includes(data.baralho)) return "Baralho inválido.";
+      room.config.baralho = data.baralho; return;
+    }
     if (data.type === "kick") {
       if (!host || room.phase !== "lobby") return "Só o organizador pode remover alguém antes da partida.";
       const p = room.players[data.id]; if (!p || p.id === me.id) return "Jogador inválido.";
@@ -35,7 +40,7 @@ module.exports = function attachDixit(io) {
       if (!host || room.phase !== "lobby") return "Só o organizador pode começar.";
       if (room.order.length < 3) return "Precisa de pelo menos 3 jogadores.";
       if (room.order.some((id) => !room.players[id].sockets.size)) return "Todos precisam estar conectados para começar.";
-      room.G = R.novo(room.order); room.phase = "jogando"; log(room, "A partida começou."); return;
+      room.G = R.novo(room.order, room.config.baralho); room.phase = "jogando"; log(room, "A partida começou."); return;
     }
     if (data.type === "lobby") {
       if (!host || room.phase === "lobby") return "Só o organizador pode voltar à sala.";
@@ -53,7 +58,7 @@ module.exports = function attachDixit(io) {
     }
   }
   ligarMesa(nsp, rooms, {
-    max: MAX, sala: () => ({ G: null }),
+    max: MAX, sala: () => ({ G: null, config: { baralho: "referencia" } }),
     novoJogador(room, name) { const id = rid(6), p = { id, name, token: rid(12), sockets: new Set() }; room.players[id] = p; room.order.push(id); return p; },
     log, broadcast, acao,
   });

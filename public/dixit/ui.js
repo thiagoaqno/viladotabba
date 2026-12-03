@@ -2,15 +2,21 @@
   const C = window.Dixit, root = document.getElementById("app"), ui = { name: C.storage.get("galera:name") || "", code: new URLSearchParams(location.search).get("sala") || "", dica: "", carta: null, etapa: "" };
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const nome = (room, id) => room.players.find((p) => p.id === id)?.name || "Jogador";
+  const tipoBaralho = () => C.state.room?.jogo?.tipoBaralho || "referencia";
   function arte(id) {
+    if (tipoBaralho() === "referencia") {
+      const arquivo = `card_${String(id + 1).padStart(5, "0")}.jpg`;
+      return `<span class="arte referencia" style="background-image:url('/dixit/cartas/referencia/${arquivo}')"></span>`;
+    }
     const folha = Math.floor(id / 16) + 1, i = id % 16, x = (i % 4) * 100 / 3, y = Math.floor(i / 4) * 100 / 3;
     return `<span class="arte" style="background-image:url('/dixit/cartas/baralho-${folha}.jpg');background-position:${x}% ${y}%"></span>`;
   }
   function carta(id, opcao = {}) {
     const selecionada = ui.carta === id, attrs = opcao.ativa ? `data-card="${id}" aria-pressed="${selecionada}"` : "disabled";
-    return `<div class="carta-wrap"><button type="button" class="carta${selecionada && opcao.ativa ? " selecionada" : ""}${opcao.certa ? " certa" : ""}" ${attrs} aria-label="${esc(opcao.label || "Carta " + (id + 1))}">${arte(id)}${opcao.numero ? `<span class="numero">${opcao.numero}</span>` : ""}</button>${opcao.rodape || ""}</div>`;
+    return `<div class="carta-wrap"><button type="button" class="carta${tipoBaralho() === "referencia" ? " carta-referencia" : ""}${selecionada && opcao.ativa ? " selecionada" : ""}${opcao.certa ? " certa" : ""}" ${attrs} aria-label="${esc(opcao.label || "Carta " + (id + 1))}">${arte(id)}${opcao.numero ? `<span class="numero">${opcao.numero}</span>` : ""}</button>${opcao.rodape || ""}</div>`;
   }
   const aviso = (s) => s.error ? `<p class="erro" role="alert">${esc(s.error)}</p>` : "";
+  const creditos = () => `<p class="direitos">O baralho de referência é uma prova de conceito e não se destina à distribuição ou venda. As ilustrações podem estar protegidas por direitos autorais; não possuímos direitos sobre elas. Conheça o <a href="https://github.com/jminuscula/dixit-online" target="_blank" rel="noopener noreferrer">projeto de origem</a> e a <a href="https://es.pinterest.com/search/pins/?0=dixit%7Ctyped&amp;1=card%7Ctyped&amp;q=dixit%20card&amp;rs=typed" target="_blank" rel="noopener noreferrer">fonte das ilustrações</a>.</p>`;
   function listaSalas(s) {
     const salas = s.salas.map((sala) => {
       const host = sala.jogadores.find((p) => p.host)?.nome || sala.jogadores[0]?.nome || "Jogador", aberta = sala.estado === "aberta";
@@ -25,7 +31,7 @@
       <label for="nome">Seu nome</label><input id="nome" maxlength="8" autocomplete="nickname" value="${esc(ui.name)}" placeholder="Como a galera te chama?">
       <button type="button" class="principal largo" data-action="create">Criar uma sala</button><div class="separador">ou entrar com um código</div>
       <label for="codigo">Código da sala</label><div class="linha"><input id="codigo" maxlength="5" value="${esc(ui.code)}" placeholder="CÓDIGO" autocomplete="off"><button type="button" class="secundario" data-action="join">Entrar</button></div>
-      <button type="button" class="texto" data-action="watch">Assistir a uma partida</button>${aviso(s)}${listaSalas(s)}<p class="conexao">${s.connected ? "Pronto para jogar" : "Conectando ao servidor…"}</p></section></main>`;
+      <button type="button" class="texto" data-action="watch">Assistir a uma partida</button>${aviso(s)}${listaSalas(s)}${creditos()}<p class="conexao">${s.connected ? "Pronto para jogar" : "Conectando ao servidor…"}</p></section></main>`;
   }
   function cabecalho(room) { return `<header class="topo"><a href="/" class="voltar">← Vila</a><b class="logo">Dixit <span>da Vila</span></b><div class="sala-codigo">Sala <strong>${esc(room.code)}</strong><button type="button" class="texto" data-action="invite">Convidar</button></div><button type="button" class="texto" data-action="leave">Sair</button></header>`; }
   function placar(room) {
@@ -35,7 +41,7 @@
   function lobby(room) {
     const host = room.eu === room.host;
     return `${cabecalho(room)}<main class="sala"><div class="intro"><span class="etiqueta">Sala de histórias</span><h1>Junte a galera<br>à mesa.</h1><p>Compartilhe o código <b>${esc(room.code)}</b> e espere todo mundo entrar.</p><button class="secundario" data-action="invite">Copiar convite</button></div>${placar(room)}
-      <section class="regras"><h2>Como jogar</h2><ol><li>O narrador escolhe uma carta e dá uma pista.</li><li>Os outros escolhem uma carta que combina com a pista.</li><li>As cartas são embaralhadas. Descubra a do narrador!</li></ol><p>Uma boa pista não é óbvia demais nem impossível de adivinhar.</p>${host ? `<button class="principal" data-action="start" ${room.players.length < 3 ? "disabled" : ""}>Começar partida</button><small>Precisa de 3 a 6 jogadores conectados.</small>` : `<p>Aguardando o organizador começar.</p>`}</section></main>`;
+      <section class="regras"><h2>Escolha do baralho</h2><p>${host ? "Escolha as ilustrações para esta partida." : "O organizador escolhe as ilustrações para a partida."}</p><div class="baralhos" role="group" aria-label="Baralho da partida">${[["referencia", "Baralho de referência · 100 cartas"], ["vila", "Baralho da Vila · 64 cartas"]].map(([id, texto]) => `<button type="button" data-baralho="${id}" aria-pressed="${room.config.baralho === id}" ${host ? "" : "disabled"}>${texto}</button>`).join("")}</div>${room.config.baralho === "referencia" ? creditos() : ""}<h2>Como jogar</h2><ol><li>O narrador escolhe uma carta e dá uma pista.</li><li>Os outros escolhem uma carta que combina com a pista.</li><li>As cartas são embaralhadas. Descubra a do narrador!</li></ol><p>Uma boa pista não é óbvia demais nem impossível de adivinhar.</p>${host ? `<button class="principal" data-action="start" ${room.players.length < 3 ? "disabled" : ""}>Começar partida</button><small>Precisa de 3 a 6 jogadores conectados.</small>` : `<p>Aguardando o organizador começar.</p>`}</section></main>`;
   }
   function cabecalhoFase(room, g) {
     const eu = room.eu, narrador = nome(room, g.narrador), escolhido = g.escolheu.includes(eu), votou = g.votou.includes(eu);
@@ -91,6 +97,7 @@
     const b = e.target.closest("button"); if (!b || b.disabled) return;
     if (b.dataset.card != null) { ui.carta = Number(b.dataset.card); return render(C.state); }
     if (b.dataset.kick) return C.act("kick", { id: b.dataset.kick });
+    if (b.dataset.baralho) return C.act("baralho", { baralho: b.dataset.baralho });
     if (b.dataset.sala) return C.join(b.dataset.sala, ui.name, b.dataset.assistir === "true");
     switch (b.dataset.action) {
       case "create": return C.create(ui.name);

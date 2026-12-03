@@ -1,0 +1,9 @@
+Cartas do projeto dixit-online de jminuscula:
+https://github.com/jminuscula/dixit-online/tree/e7a1c9b5b1a2a92160c6d90397adaa81ddcae91a/cards
+
+Aviso do projeto de origem:
+"This is a proof of concept and is not meant to be distributed or sold.
+Illustrations may be protected by Copyright; we do not own any rights to them."
+
+Fonte indicada pelo projeto:
+https://es.pinterest.com/search/pins/?0=dixit%7Ctyped&1=card%7Ctyped&q=dixit%20card&rs=typed

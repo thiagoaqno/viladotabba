@@ -77,7 +77,7 @@
               <div><label for="cMin">Lance mínimo</label><input id="cMin" type="number" min="0" value="1"></div>
               <div><label id="cTimerLbl" for="cTimer">Tempo (s)</label><input id="cTimer" type="number" min="0" value="0"></div>
             </div>
-            <p class="hint" id="cTimerHint" style="margin-top:-6px">Tempo 0 = sem limite. Quando acaba o tempo, quem não deu lance usa o pulo (se tiver) ou dá o lance mínimo.</p>
+            <p class="hint" id="cTimerHint" style="margin-top:-6px">Tempo 0 = sem limite. Quando acaba o tempo, quem não respondeu fica sem dar lance.</p>
             <div id="compWrap">
               <label id="cCompLbl" for="cCompMode">Composição de cada time</label>
               <select id="cCompMode">
@@ -135,8 +135,9 @@
         <div class="acao">
           <div id="comidaBox" class="comida hidden"></div>
           <div id="timerWrap" class="tempo hidden"><div class="tempo-barra"><i id="timerBar"></i></div><b id="timer"></b></div>
-          <div id="finalMsg" class="aviso-final hidden"><svg class="ic"><use href="#i-alerta"/></svg><span><b>Reta final:</b> não sobram jogadores extras. Se ninguém der lance, este vai por sorteio, pelo lance mínimo, para quem ainda tem vaga.</span></div>
+          <div id="finalMsg" class="aviso-final hidden"><svg class="ic"><use href="#i-alerta"/></svg><span><b>Reta final:</b> se ninguém der lance, este jogador irá para o leilão dos sem dono.</span></div>
           <div id="openInfo" class="hidden" style="display:grid;gap:8px"><div class="maior" id="highBox"></div><div class="feed" id="feed"></div></div>
+          <div id="lotePanel" class="lote-panel hidden"></div>
           <div id="bidPanel" class="lance hidden">
             <div class="lance-topo"><label for="bidAmt" id="bidLabel">Seu lance (secreto)</label><span id="bidLimits"></span></div>
             <div class="lance-linha">
@@ -291,8 +292,8 @@
       <li>Cada participante dá <b>um lance escondido</b> ou usa um <b>pulo</b>.</li>
       <li>Quando todos respondem, os lances aparecem. O <b>maior lance leva</b>.</li>
       <li>Empate no maior lance: sorteio entre os empatados.</li>
-      <li>Cada participante tem um número limitado de pulos. Sem pulo, é obrigatório dar pelo menos o lance mínimo.</li>
-      <li>Com tempo ligado: quem não responder a tempo usa um pulo (se tiver) ou dá o lance mínimo automaticamente.</li>
+      <li>Cada participante tem um número limitado de pulos. Na reta final, também é possível recusar sem gastar um pulo.</li>
+      <li>Com tempo ligado: quem não responder a tempo fica sem dar lance.</li>
     </ul>
     <h3>Lance aberto</h3>
     <ul>
@@ -304,9 +305,11 @@
     </ul>
     <h3>Reta final</h3>
     <ul>
-      <li>Enquanto a lista tem jogadores de sobra, dá para recusar: se ninguém der lance, o jogador fica <b>sem dono</b>.</li>
+      <li>Se ninguém quiser um jogador, ele fica <b>sem dono</b> até a lista principal acabar.</li>
       <li>Quando o número de jogadores na lista fica igual (ou menor) ao número de vagas abertas, começa a <b>reta final</b>.</li>
-      <li>Na reta final, se ninguém der lance, o jogador vai <b>por sorteio</b>, pelo lance mínimo, para alguém que ainda tem vaga. Assim todo mundo termina completo.</li>
+      <li>Depois da lista principal, os jogadores sem dono voltam em lotes de até cinco. Quem ainda tem vaga pode enviar um lance secreto para quantos quiser, respeitando o saldo e a composição do time.</li>
+      <li>Os lances são resolvidos na ordem da lista: o maior lance válido leva; em caso de empate, há sorteio entre os empatados. Quem não receber lance segue sem dono até terminar a etapa.</li>
+      <li>Depois de todos os lotes, os jogadores restantes são sorteados de graça para os times com vagas, respeitando a composição.</li>
     </ul>
     <h3>Moedas e vagas</h3>
     <ul>
@@ -326,7 +329,7 @@
       <li><b>Livre:</b> cada um monta como quiser.</li>
       <li><b>Mínimo obrigatório:</b> todo mundo precisa ter as categorias obrigatórias do tema (ex.: 1 goleiro no futebol; 1 IGL e 1 AWPer no CS; 1 pão e 1 carne no hambúrguer). Quando as vagas que sobram são só as do obrigatório, você só pode dar lance nele. E quem já tem o obrigatório não pode "estocar": se os que sobraram são só o suficiente para quem ainda precisa, só esses podem dar lance.</li>
       <li><b>Exata:</b> cada um termina exatamente com a composição do tema (ex.: 1 goleiro, 1 defensor, 1 meio e 2 atacantes no futsal). Quem já tem o suficiente de uma categoria não entra na disputa de outro jogador dela.</li>
-      <li>O sorteio só tira jogadores que alguém ainda pode pegar, e a reta final também vale por categoria: se só sobram os goleiros necessários, ninguém pode recusá-los.</li>
+      <li>O sorteio só tira jogadores que alguém ainda pode pegar. A composição também vale nas rodadas dos sem dono.</li>
     </ul>
     <h3>Simulação pelas notas do FC 27</h3>
     <ul>
@@ -390,6 +393,7 @@
 <script src="/leilao/lances-comemoracoes.js"></script>
 <script src="/leilao/carta.js"></script>
 <script src="/leilao/palco.js"></script>
+<script src="/leilao/lotes.js"></script>
 <script src="/leilao/comida.js"></script>
 <script src="/leilao/roleta.js"></script>
 <script src="/leilao/ritmo.js"></script>

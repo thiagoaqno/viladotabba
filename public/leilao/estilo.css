@@ -939,3 +939,12 @@ dialog.festa::backdrop{background:#000d;backdrop-filter:blur(4px)}
 .citens li{color:var(--muted)}
 .citens li.ok{color:var(--green);font-weight:700}
 .citens small{color:var(--dim);font-weight:400}
+
+/* Lances secretos em lote para os jogadores sem dono */
+.lote-panel{display:grid;gap:10px;width:100%;text-align:left;padding:16px;border:1px solid var(--line2);border-radius:14px;background:#111b18}
+.lote-panel h3{margin:0;font:800 21px var(--display);text-transform:uppercase}
+.lote-panel p{margin:0}.lote-lista{display:grid;gap:6px}
+.lote-linha{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;background:#ffffff0c;border-radius:8px}
+.lote-linha b{min-width:0;overflow-wrap:anywhere}.lote-linha input{width:86px;min-width:70px;text-align:right}
+.lote-linha span{font-size:13px;text-align:right}.lote-intro{display:grid;gap:6px;text-align:center;padding:22px}
+.lote-intro b{font:800 28px var(--display);text-transform:uppercase}.lote-intro span{color:var(--muted)}

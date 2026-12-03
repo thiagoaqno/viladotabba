@@ -5,8 +5,8 @@ $("btnCopyLink").onclick = () => { const url = location.origin + location.pathna
 const host = (action, extra={}) => socket.emit("host", { action, ...extra }, (r) => { if (r && !r.ok) toast(r.error); });
 $("hStart").onclick = () => host("start");
 $("hSpin").onclick = () => host("spin");
-$("hReveal").onclick = () => { const open = S && S.config.mode === "open";
-  if (confirm(open ? "Bater o martelo agora? Quem está na frente leva." : "Revelar agora? Quem não deu lance usa o pulo (se tiver) ou dá o lance mínimo.")) host("reveal"); };
+$("hReveal").onclick = () => { const open = S && S.config.mode === "open", lote = S && S.phase === "lote";
+  if (confirm(lote ? "Revelar os lances do lote? Quem não enviou fica sem dar lance." : open ? "Bater o martelo agora? Quem está na frente leva." : "Revelar agora? Quem não enviou fica sem dar lance.")) host("reveal"); };
 $("hUndo").onclick = () => { if (confirm("Desfazer a última compra? O item volta para a roleta e as moedas são devolvidas.")) host("undo"); };
 $("hUnsold").onclick = () => host("returnUnsold");
 $("hReset").onclick = () => {
@@ -20,7 +20,7 @@ $("btnBid").onclick = () => sendBid({ amount: $("bidAmt").value });
 $("bidAmt").addEventListener("keydown", e => { if (e.key === "Enter") $("btnBid").click(); });
 $("btnSkip").onclick = () => {
   const open = S && S.config.mode === "open";
-  if (confirm(open ? "Sair desta disputa? Você não poderá voltar a dar lance neste item." : "Usar um pulo neste item?")) sendBid({ skip:true });
+  if (confirm(open ? "Sair desta disputa? Você não poderá voltar a dar lance neste item." : S.current?.finalStretch ? "Recusar este jogador?" : "Usar um pulo neste item?")) sendBid({ skip:true });
 };
 function sendBid(d){
   const open = S && S.config.mode === "open";

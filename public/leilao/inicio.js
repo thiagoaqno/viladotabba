@@ -45,7 +45,7 @@ function setMode(m){
   } else {
     $("cTimerLbl").textContent = "Tempo (s)";
     $("cTimer").min = 0; $("cTimer").removeAttribute("max");
-    $("cTimerHint").textContent = "Tempo 0 = sem limite. Quando acaba o tempo, quem não deu lance usa o pulo (se tiver) ou dá o lance mínimo.";
+    $("cTimerHint").textContent = "Tempo 0 = sem limite. Quando acaba o tempo, quem não respondeu fica sem dar lance.";
   }
 }
 document.querySelectorAll(".mode").forEach(b => b.onclick = () => setMode(b.dataset.mode));

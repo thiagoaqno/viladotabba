@@ -83,7 +83,7 @@ export function abrirCamera() {
   const agora = camEstado.modo;
   if (EDITAVEIS.includes(agora) && usavel(agora, camEstado.assistindo)) aba = agora;
   else { aba = EDITAVEIS.find((id) => usavel(id, camEstado.assistindo) && id === "perto") || EDITAVEIS.find((id) => usavel(id, camEstado.assistindo)) || "perto"; if (acoes.cameraIr) acoes.cameraIr(aba); }
-  ui.camera = true; sel = 0; desenhar(); tela.classList.remove("hidden");
+  ui.camera = true; sel = 0; tela.classList.remove("hidden"); desenhar();
   antes = []; cancelAnimationFrame(raf); raf = requestAnimationFrame(volta);
 }
 export function fecharCamera() { fechar(); }

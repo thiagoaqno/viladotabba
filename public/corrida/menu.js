@@ -305,8 +305,9 @@ function aoMoverBrilho(e) {
 const itensDoMenu = () => [...document.querySelectorAll("#mnMenu .mn-item")];
 const cartoes = () => [...document.querySelectorAll("#mnCartoes .mn-cartao")];
 const focaveis = (raiz) => [...raiz.querySelectorAll("button:not(:disabled),a[href],input,select")].filter((x) => x.offsetParent !== null);
-function mover(tecla) {
+function mover(tecla, teclado = true) {
   const f = document.activeElement, emTexto = f && f.tagName === "INPUT";
+  if (teclado && emTexto && f.type === "range") return false; // as setas ajustam a régua, em vez de mudar o foco
   if (emTexto && (tecla === "ArrowLeft" || tecla === "ArrowRight")) return false;
   const d = tecla === "ArrowDown" || tecla === "ArrowRight" ? 1 : -1;
   if (f?.closest("#mnPainel")) {
@@ -345,7 +346,7 @@ function lerControle() {
   document.body.classList.toggle("mn-pad", !!p); if (!p) return;
   const b = (i) => !!p.buttons[i]?.pressed, ax = p.axes[0] || 0, ay = p.axes[1] || 0, agora = performance.now();
   const dir = b(12) || ay < -0.55 ? "ArrowUp" : b(13) || ay > 0.55 ? "ArrowDown" : b(14) || ax < -0.55 ? "ArrowLeft" : b(15) || ax > 0.55 ? "ArrowRight" : null;
-  if (dir && (dir !== padAntes.dir || agora > padEspera)) { mover(dir); padEspera = agora + (dir === padAntes.dir ? 150 : 340); }
+  if (dir && (dir !== padAntes.dir || agora > padEspera)) { mover(dir, false); padEspera = agora + (dir === padAntes.dir ? 150 : 340); }
   padAntes.dir = dir;
   const a = b(0), v = b(1);
   if (a && !padAntes.a) document.activeElement?.click?.();

@@ -26,7 +26,7 @@ const LUGARES = {
   mercadores: [76, 6, 7, 5, "tenda", "cartas"],
   proibida: [62, 6, 7, 5, "tenda", "cartas"], bloqueio: [86, 6, 6, 5, "tenda", "cartas"], ludo: [94, 6, 6, 5, "tenda", "cartas"],
   botao: [102, 6, 6, 5, "tenda", "cartas"], naruto: [110, 6, 6, 5, "tenda", "cartas"], cozinha: [119, 6, 11, 5, "tenda", "cartas"],
-  habitats: [132, 6, 8, 5, "tenda", "cartas"], flip7: [142, 6, 7, 5, "tenda", "cartas"],
+  habitats: [132, 6, 8, 5, "tenda", "cartas"], dixit: [142, 6, 7, 5, "tenda", "cartas"],
   pelada: [8, 15, 10, 5, "quadra", "esportes"], tenis: [22, 15, 10, 5, "quadra", "esportes"],
   futevolei: [36, 15, 10, 5, "quadra", "esportes"], haxball: [50, 15, 10, 5, "quadra", "esportes"],
   // o paddock

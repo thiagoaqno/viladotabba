@@ -1,6 +1,7 @@
-# Corrida: correções na interface e nos controles
+# Dixit da Vila
 
-- A lista de ações volta a aparecer na tela Controles, junto do estado correto de Restaurar padrão. O foco é preservado ao remapear e Esc cancela também a captura de botão do controle.
-- O painel de câmera já abre com os valores atuais; a régua de nível dos robôs aceita as setas do teclado. A área de ajustes do volante pode rolar em telas menores.
-- Os atalhos, HUD, câmera e pedidos de box remapeados também funcionam pelo controle. Ao perder o foco ou abrir a tela de controles, os comandos pressionados são soltos; o ERS do controle é liberado ao desconectar.
-- Verificação: análise dos fluxos e sintaxe dos JavaScript alterados. A conferência jogando e visual fica para o Thiago e a suíte para o CI, conforme o CLAUDE.md.
+O Dixit ocupa o lugar do Flip 7 na Vila, com salas para 3 a 6 pessoas. A cada rodada, o narrador dá uma pista; a galera envia cartas em segredo e vota na carta que acredita ser a dele. A rodada revela os votos e a pontuação, e vence quem alcançar 30 pontos.
+
+O servidor sorteia as cartas, valida as jogadas e mantém as mãos, escolhas e votos privados até a revelação. As salas aceitam reconexão e espectadores; o organizador pode voltar à sala para remover alguém que saiu. As ilustrações foram geradas para a Vila. O repositório de referência informa que não possui direitos sobre suas imagens: https://github.com/jminuscula/dixit-online.
+
+Verificação: `node --check` nos JavaScript alterados e `git diff --check`. A conferência visual e uma partida com a galera ficam pendentes; a suíte roda no CI conforme o `CLAUDE.md`.

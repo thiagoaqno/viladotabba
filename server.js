@@ -852,7 +852,7 @@ io.on("connection", (socket) => {
       cur.high = { id, amount: amt };
       cur.feed.push({ id, amount: amt, t: Date.now() });
       cb && cb({ ok: true });
-      if (!openCheckEnd(room)) { openArm(room, Math.max(0, Math.min(cur.maxDeadline, cur.deadline + 2000) - Date.now())); broadcast(room); }
+      if (!openCheckEnd(room)) { openArm(room, Math.max(0, Math.min(cur.maxDeadline, cur.deadline + 1000) - Date.now())); broadcast(room); }
       return;
     }
     if (cur.bids[id]) return fail(cb, "Você já deu seu lance nesta rodada.");

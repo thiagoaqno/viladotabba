@@ -41,7 +41,7 @@ function setMode(m){
     $("cTimer").min = 5; $("cTimer").max = 10;
     if (+$("cTimer").value < 5) $("cTimer").value = 5;
     if (+$("cTimer").value > 10) $("cTimer").value = 10;
-    $("cTimerHint").textContent = "Cada lance acrescenta 2 segundos, até o limite de 10 segundos para o jogador. Quando o tempo acaba, quem está na frente leva.";
+    $("cTimerHint").textContent = "Cada lance acrescenta 1 segundo, até o limite de 10 segundos para o jogador. Quando o tempo acaba, quem está na frente leva.";
   } else {
     $("cTimerLbl").textContent = "Tempo (s)";
     $("cTimer").min = 0; $("cTimer").removeAttribute("max");

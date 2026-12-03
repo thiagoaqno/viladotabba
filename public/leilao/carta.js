@@ -15,9 +15,10 @@ const TIPO_MEIA = { VOL: "volante", MEI: "meia-atacante" };
 function dadosCarta(item, futebol) {
   const { name, cat } = Ratings.parseItem(item);
   if (!futebol) return { nome: name, nivel: "neutra", topo: cat ? cat.split(/\s+/)[0] : "", meta: cat || "" };
-  const p = Escalacao.playerOf(item), info = typeof Quimica !== "undefined" ? Quimica.infoOf(name) : null;
-  return { nome: name, nivel: nivelDe(p.ovr), ovr: p.ovr, est: p.est, pos: POS_CARTA[p.pos] || "", pais: info ? siglaPais(info.pais) : "",
-    meta: [info && info.pais, TIPO_MEIA[p.pos]].filter(Boolean).join(" · ") || (cat || "") };
+  const p = Escalacao.playerOf(item), brasileiro = window.FutebolLeilao?.jogadores[name], info = typeof Quimica !== "undefined" ? Quimica.infoOf(brasileiro?.nome || name) : null;
+  const pais = brasileiro?.pais || info?.pais;
+  return { nome: brasileiro?.nome || name, nivel: nivelDe(p.ovr), ovr: p.ovr, est: p.est, pos: POS_CARTA[p.pos] || "", pais: pais ? siglaPais(pais) : "",
+    meta: [brasileiro?.clube || pais, TIPO_MEIA[p.pos]].filter(Boolean).join(" · ") || (cat || "") };
 }
 // nome comprido perde o primeiro nome ("Alessandro Del Piero" → "Del Piero"); se ainda for comprido, fica o último
 function nomeCarta(n) {

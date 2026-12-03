@@ -613,7 +613,7 @@ io.on("connection", (socket) => {
       const skips = Math.max(0, num(data.skips, 1));
       const minBid = Math.max(0, num(data.minBid, 1));
       const mode = data.mode === "open" ? "open" : "secret";
-      const timer = mode === "open" ? Math.max(5, Math.min(120, num(data.timer, 15))) : Math.max(0, num(data.timer, 0));
+      const timer = mode === "open" ? Math.max(5, Math.min(10, num(data.timer, 5))) : Math.max(0, num(data.timer, 0));
       const players = [...new Set(String(data.players || "").split(/\r?\n/).map((s) => s.trim().slice(0, 60)).filter(Boolean))].slice(0, 400);
       const terms = cleanTerms(data.terms);
       if (players.length < 2) return fail(cb, `Coloque pelo menos 2 ${terms.items} na lista.`);
@@ -711,6 +711,7 @@ io.on("connection", (socket) => {
       log(room, `A roleta sorteou: ${player}.${finalStretch ? " (reta final: ninguém pode recusar)" : ""}`);
       const SPIN_MS = 4200;
       if (room.config.mode === "open") {
+        room.current.maxDeadline = room.spin.at + SPIN_MS + 10000;
         openArm(room, SPIN_MS + room.config.timer * 1000);
       } else if (room.config.timer > 0) {
         room.current.deadline = Date.now() + SPIN_MS + room.config.timer * 1000;
@@ -833,6 +834,7 @@ io.on("connection", (socket) => {
     if (!cur.eligible.includes(id)) return fail(cb, "Você já completou todas as vagas.");
     if (room.spin && Date.now() - room.spin.at < 3500) return fail(cb, "Espere a roleta parar.");
     if (room.config.mode === "open") {
+      if (Date.now() >= cur.deadline) { resolve(room); return fail(cb, "O tempo deste jogador acabou."); }
       if (cur.passed[id]) return fail(cb, "Você já saiu desta disputa.");
       if (data.skip) {
         if (cur.high && cur.high.id === id) return fail(cb, "Você está na frente — não dá para sair agora.");
@@ -850,7 +852,7 @@ io.on("connection", (socket) => {
       cur.high = { id, amount: amt };
       cur.feed.push({ id, amount: amt, t: Date.now() });
       cb && cb({ ok: true });
-      if (!openCheckEnd(room)) { openArm(room, room.config.timer * 1000); broadcast(room); }
+      if (!openCheckEnd(room)) { openArm(room, Math.max(0, Math.min(cur.maxDeadline, cur.deadline + 1000) - Date.now())); broadcast(room); }
       return;
     }
     if (cur.bids[id]) return fail(cb, "Você já deu seu lance nesta rodada.");

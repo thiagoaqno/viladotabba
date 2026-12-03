@@ -1,7 +1,8 @@
-# Corrida: largada do menu e preparação dos robôs
+# Leilão: Brasileirão, Champions e lances mais rápidos
 
-- Mantém o seletor online/offline e os cartões fora da frente do painel de largada; os botões usam o clique normal do navegador.
-- Reaproveita os perfis e tabelas de F1 entre robôs com a mesma montagem, reduzindo cálculos repetidos na preparação.
-- Registra o atraso real do laço dos robôs, inclusive quando o relógio é reiniciado após uma pausa longa.
-- A causa das travadas durante a corrida online ainda precisa ser confirmada em jogo e nos logs do servidor; a otimização atua na preparação.
-- Verificação: `node --check` nos arquivos JavaScript alterados, JSON válido e `git diff --check`.
+- Acrescenta os temas de futebol 11 do Brasileirão 2026 e da Champions 2026/27, com notas, posições e clubes das bases do projeto.
+- A Champions usa a lista da UEFA e os elencos do EA FC 27 de setembro de 2026: 34 dos 36 clubes estão na base; Slovan Bratislava e Sabah não têm atletas nela. O menu informa essa limitação.
+- No leilão aberto, cada lance acrescenta 1 segundo, sem ultrapassar 10 segundos após o fim da roleta; o tempo inicial pode ser ajustado entre 5 e 10 segundos.
+- Verificação: `node --check` nos JavaScript alterados, conferência da base e `git diff --check`. Falta conferir jogando, conforme as instruções do projeto.
+
+Lista dos clubes: https://www.uefa.com/uefachampionsleague/news/02a8-21717d0c6cb5-03a9a5ff1552-1000--champions-league-league-phase-draw-pots-confirmed/

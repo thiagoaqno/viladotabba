@@ -42,7 +42,7 @@ function setMode(m){
     $("cTimerHint").textContent = "Cada lance novo reinicia o cronômetro. Quando ele zera (ou todos saem da disputa), quem está na frente leva. Mínimo 5 s.";
   } else {
     $("cTimerLbl").textContent = "Tempo (s)";
-    $("cTimerHint").textContent = "Tempo 0 = sem limite. Quando acaba o tempo, quem não deu lance usa o pulo (se tiver) ou dá o lance mínimo.";
+    $("cTimerHint").textContent = "Tempo 0 = sem limite. Quando acaba o tempo, quem não respondeu fica sem dar lance.";
   }
 }
 document.querySelectorAll(".mode").forEach(b => b.onclick = () => setMode(b.dataset.mode));

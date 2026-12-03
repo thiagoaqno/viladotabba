@@ -35,6 +35,7 @@ function render() {
   pitchSeeded = true;
   depoisDeDesenhar();
   renderFalasPlacar();
+  if (typeof renderLote === "function") renderLote();
   renderNome(); renderTrocas(); renderAcao(); renderDoca(); renderPos(); renderInfo();
   renderFc(); renderJudge(); renderFormation(); renderReveal();
   if (typeof renderComida === "function") renderComida();
@@ -50,6 +51,7 @@ function renderTopo() {
   if (st.phase === "lobby") txt = "Aquecimento";
   else if (st.phase === "done") txt = "Encerrado";
   else if (st.phase === "bidding") { txt = spinning ? "Sorteando" : "Em leilão"; cls += " vivo"; if (!spinning && cur.finalStretch) { txt = "Reta final"; cls += " final"; } }
+  else if (st.phase === "lote" || st.phase === "lote_reveal") { txt = "Leilão dos sem dono"; cls += " vivo"; }
   else if (st.phase === "reveal") txt = cur && cur.result && cur.result.winner ? "Vendido" : "Sem dono";
   $("faseTag").className = cls; $("faseTag").lastElementChild.textContent = txt;
   $("palco").classList.toggle("lado", st.phase === "bidding" && !spinning && !!cur);
@@ -59,6 +61,7 @@ function renderTopo() {
 function chaveCena() {
   const st = S, cur = st.current, id = st.spin ? st.spin.id : cur && cur.player;
   if (st.phase === "lobby" || st.phase === "done") return st.phase;
+  if (st.phase === "lote" || st.phase === "lote_reveal") return "lote:" + st.lote.id;
   if (st.phase === "bidding" && cur) return (spinning ? "spin:" : "bid:") + id;
   if (st.phase === "reveal" && cur && cur.result) return "rev:" + id;
   return "idle";
@@ -71,6 +74,7 @@ function montarCena() {
     if (k === "lobby") el.innerHTML = cenaEspera();
     else if (k === "idle") el.innerHTML = cenaBaralho();
     else if (k === "done") el.innerHTML = cenaFim();
+    else if (k.startsWith("lote:")) el.innerHTML = `<div class="lote-intro"><b>Leilão dos sem dono</b><span>Até cinco jogadores, lances secretos.</span></div>`;
     else if (k.startsWith("bid:")) montarCarta(el);
     else if (k.startsWith("rev:")) montarRevela(el, k);
   }
@@ -129,7 +133,7 @@ function montarRevela(el, k) {
     lances = `<div class="feed-rev">${cur.feed.slice(-6).map((f) => `<span>${esc((capById(f.id) || {}).name || "?")} ${f.amount}</span>`).join(ic("dir"))}</div>`;
   }
   const t0 = OPEN ? 250 : n * D + 150, nome = Ratings.parseItem(cur.player).name;
-  const nota = r.lottery ? "Ninguém deu lance na reta final: decidido no sorteio." : r.tie ? `Empate entre ${r.tiedIds.map((i) => esc((capById(i) || {}).name || "?")).join(", ")}: decidido no sorteio.` : "";
+  const nota = r.tie ? `Empate entre ${r.tiedIds.map((i) => esc((capById(i) || {}).name || "?")).join(", ")}: decidido no sorteio.` : "";
   el.innerHTML = `<div class="revela"><div id="cartaAtual">${cartaHTML(cur.player, { futebol: fb, icone: Icones.deTema(T()) })}</div><div class="revela-lado">${lances}
     <div class="carimbo${w ? "" : " semdono"}" style="animation-delay:${t0}ms">${w ? "Vendido" : "Sem dono"}</div>
     ${w ? `<div class="rev-quem" style="animation-delay:${t0 + 250}ms">${avatar(w)}<span>${esc(nomeTime(w))}<small>${esc(w.name)}${w.id === me.capId ? " (você)" : ""}</small></span><span class="preco">${moedaHTML}${r.amount}</span></div>`
@@ -305,8 +309,8 @@ function renderAcao() {
     inp.min = mn; inp.max = mx;
     if (abriu || !inp.value || +inp.value < mn || +inp.value > mx) inp.value = mn;
     $("bidLimits").textContent = `mín. ${mn} · máx. ${mx}`;
-    $("btnSkip").innerHTML = OPEN ? `${ic("sair")}Sair` : `${ic("pular")}Pular (${mine.skipsLeft})`;
-    $("btnSkip").disabled = !OPEN && mine.skipsLeft <= 0;
+    $("btnSkip").innerHTML = OPEN ? `${ic("sair")}Sair` : cur.finalStretch ? `${ic("sair")}Recusar` : `${ic("pular")}Pular (${mine.skipsLeft})`;
+    $("btnSkip").disabled = !OPEN && mine.skipsLeft <= 0 && !cur.finalStretch;
     const qs = [...new Set((OPEN ? [need, need + 1, need + 2, need + 5] : [cfg.minBid, 3, 5, 10, 15]).concat(mx).filter((v) => v >= mn && v <= mx))].sort((a, b) => a - b);
     const html = qs.map((v) => `<button type="button" class="${v === mx ? "tudo" : ""}" data-v="${v}">${v === mx ? `Tudo (${v})` : v}</button>`).join("");
     if ($("quick").dataset.html !== html) { $("quick").innerHTML = html; $("quick").dataset.html = html; }
@@ -350,13 +354,13 @@ function renderDoca() {
   $("hostBar").classList.toggle("hidden", !me.host); document.body.classList.toggle("anfitriao", !!me.host);
   if (!me.host) return;
   $("hStart").classList.toggle("hidden", p !== "lobby");
-  $("hSpin").classList.toggle("hidden", !["idle", "reveal"].includes(p));
-  $("hSpinTxt").textContent = p === "reveal" ? `Próximo ${t.item}` : `Sortear ${t.item}`;
-  $("hReveal").classList.toggle("hidden", p !== "bidding");
+  $("hSpin").classList.toggle("hidden", !["idle", "reveal", "lote_reveal"].includes(p));
+  $("hSpinTxt").textContent = p === "lote_reveal" ? "Próximo lote" : !st.poolCount && st.unsold.length ? "Abrir lote dos sem dono" : p === "reveal" ? `Próximo ${t.item}` : `Sortear ${t.item}`;
+  $("hReveal").classList.toggle("hidden", p !== "bidding" && p !== "lote");
   $("hReveal").disabled = spinning;
-  $("hRevealTxt").textContent = OPEN ? "Bater o martelo" : "Revelar lances";
+  $("hRevealTxt").textContent = p === "lote" ? "Revelar lote" : OPEN ? "Bater o martelo" : "Revelar lances";
   $("hUndo").classList.toggle("hidden", !["idle", "reveal"].includes(p));
-  $("hUnsold").classList.toggle("hidden", !st.unsold.length || p === "bidding" || p === "lobby");
+  $("hUnsold").classList.toggle("hidden", !st.unsold.length || p === "bidding" || p === "lobby" || p === "lote" || p === "lote_reveal");
   $("hUnsoldTxt").textContent = `Sem dono (${st.unsold.length})`;
   $("hFinish").classList.toggle("hidden", p === "lobby" || p === "done");
   $("hPos").classList.toggle("hidden", p !== "done");

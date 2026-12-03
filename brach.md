@@ -1,6 +1,7 @@
-# Flip 7 na Vila
+# Leilão: lances secretos pelos jogadores sem dono
 
-- Adiciona Flip 7 com o baralho de 94 cartas e regras da referência a-poor/game-room, incluindo cartas especiais, desempate compartilhado e vitória aos 200 pontos.
-- Cria salas com código, reconexão, modo espectador e robôs; registra o jogo no mapa e na Noite da Galera.
-- Faz a mesa e as cartas inspiradas na imagem de referência, com animação ao distribuir e adaptação para telas menores e mesas grandes.
-- Verificação: `node --check` nos arquivos JavaScript e `git diff --check`. A suíte e a conferência visual ficam para o CI e para a jogatina, conforme as instruções do projeto.
+- Os jogadores sem lance deixam de ser distribuídos por sorteio: ficam guardados até a lista principal acabar.
+- Quem ainda tem vaga disputa esses jogadores em lotes de até cinco, com lances secretos e soma limitada ao saldo. O maior lance válido leva; os itens são resolvidos na ordem do lote e empates são sorteados entre os empatados.
+- Quem não quiser um jogador pode deixá-lo sem lance; os não arrematados permanecem disponíveis. A composição continua valendo e o organizador pode encerrar com vagas abertas.
+- Os lances ausentes na rodada principal não viram lances mínimos automáticos; na reta final é possível recusar sem gastar pulo.
+- Verificação: `node --check` nos JavaScript alterados e `git diff --check`. A conferência jogando fica para o Thiago.

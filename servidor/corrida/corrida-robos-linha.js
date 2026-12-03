@@ -161,8 +161,11 @@ function aprender(pista, volta) {
 }
 // a pista amostrada, a linha e a velocidade de referência em cada ponto, para um carro
 function perfil(pista, carro, tracadoId = 0) { // `carro`: o nome de um dos cinco carros ou um `spec` (a montagem de uma equipe de F1, com `chave`)
-  const chave = pista + ":" + (carro.chave ? "spec-" + carro.chave : carro) + ":" + tracadoId; if (CACHE.has(chave)) return CACHE.get(chave);
-  T.usarEscala(pista); const t = T.PISTAS[pista], c = carro.chave ? carro : T.CARROS[carro], f1 = !!carro.chave && !PISTAS_FANTASIA.has(pista), linha = tracado(pista, f1), pts = linha.pts, n = pts.length, perfis = f1 ? [] : aprendido(pista), ap = perfis[tracadoId % perfis.length];
+  // Na F1 todos usam a mesma linha: pilotos com a mesma montagem podem dividir o perfil e as tabelas custosas.
+  // Nas outras pistas o traçado aprendido depende de tracadoId e continua separado.
+  const f1 = !!carro.chave && !PISTAS_FANTASIA.has(pista);
+  const chave = pista + ":" + (carro.chave ? "spec-" + carro.chave : carro) + ":" + (f1 ? "f1" : tracadoId); if (CACHE.has(chave)) return CACHE.get(chave);
+  T.usarEscala(pista); const t = T.PISTAS[pista], c = carro.chave ? carro : T.CARROS[carro], linha = tracado(pista, f1), pts = linha.pts, n = pts.length, perfis = f1 ? [] : aprendido(pista), ap = perfis[tracadoId % perfis.length];
   let lim, lat;
   const curva = Array.from(linha.k, (k) => (k > 1e-4 ? Math.min(c.turn / k * 1.1, Math.sqrt(c.grip / k) * 1.2, c.vmax) : c.vmax));
   if (linha.teto) for (let i = 0; i < n; i++) if (linha.teto[i] < 30) curva[i] = Math.min(curva[i], c.vmax * (0.3 + 0.7 * Math.max(0, linha.teto[i]) / 30)); // entre as barreiras da Cidade Velha (Baku) a pista estreita: mais devagar, sem bater

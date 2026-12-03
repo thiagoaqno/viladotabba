@@ -455,7 +455,8 @@ function view(room, forId) {
     lote: room.lote ? { id: room.lote.id, items: room.lote.items, enviados: Object.keys(room.lote.bids),
       meu: forId && Object.hasOwn(room.lote.bids, forId) ? room.lote.bids[forId] : null,
       aptos: forId && room.captains[forId] ? room.lote.items.map((it) => canTake(room, room.captains[forId], it)) : [],
-      resultados: room.phase === "lote_reveal" ? room.lote.resultados : null } : null,
+      resultados: room.phase === "lote_reveal" ? room.lote.resultados : null,
+      sorteios: room.phase === "lote_reveal" ? (room.lote.sorteios || []) : [], finalizado: !!room.lote.finalizado } : null,
     log: room.log.slice(-40),
     now: Date.now(),
     reveal: revealPublic(room),
@@ -501,7 +502,7 @@ function broadcast(room) {
 
 function log(room, msg) { room.log.push({ t: Date.now(), msg }); }
 
-// Após a roleta, os sem dono entram em lotes de até cinco. A fila percorre todos antes de repetir os que ninguém quis.
+// Após a roleta, os sem dono entram em lotes de até cinco. Cada jogador passa por um lote antes do sorteio final.
 function abrirLote(room) {
   if (!eligible(room).length || !room.unsold.length) return false;
   if (!room.loteFila?.length) room.loteFila = room.unsold.slice();
@@ -520,6 +521,28 @@ function abrirLote(room) {
   log(room, `Leilão dos sem dono: ${items.length} ${room.config.terms.items} em disputa com lances secretos.`);
   return true;
 }
+// Depois de todos os lotes, distribui os sem dono de graça, em rodadas entre os times com vaga.
+function sortearRestantes(room) {
+  const sorteios = [];
+  while (room.unsold.length && eligible(room).length) {
+    const ids = room.order.filter((id) => slotsLeft(room, room.captains[id]) > 0);
+    for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+    let entregues = 0;
+    for (const id of ids) {
+      const cap = room.captains[id], possiveis = room.unsold.filter((item) => canTake(room, cap, item));
+      if (!possiveis.length) continue;
+      const item = possiveis[Math.floor(Math.random() * possiveis.length)];
+      room.unsold.splice(room.unsold.indexOf(item), 1);
+      cap.team.push({ player: item, price: 0, sorteio: true });
+      sorteios.push({ player: item, winner: id }); entregues++;
+      log(room, `🎲 ${item} sorteado de graça para ${cap.name}.`);
+    }
+    if (!entregues) break; // não há jogador que caiba nas vagas restantes
+  }
+  room.sorteioFinalFeito = true;
+  if (eligible(room).length) log(room, "Ainda há vagas sem jogador compatível para o sorteio.");
+  return sorteios;
+}
 function resolverLote(room) {
   const lote = room.lote; if (!lote || room.phase !== "lote") return;
   for (let i = 0; i < lote.items.length; i++) {
@@ -537,17 +560,30 @@ function resolverLote(room) {
     lote.resultados.push(resultado);
     lote.restantes.shift();
   }
+  // Não sorteia antes de resolver possíveis jogadores da lista principal que voltaram a caber.
+  if (!room.loteFila.length && !room.pool.some((it) => takers(room, it).length)) {
+    lote.sorteios = sortearRestantes(room); lote.finalizado = true;
+  }
   room.phase = "lote_reveal";
   broadcast(room);
 }
 function checkDone(room) {
   const noOneNeeds = eligible(room).length === 0;
   const nothingFits = !noOneNeeds && !room.pool.some((it) => takers(room, it).length);
-  if (!noOneNeeds && (room.pool.length === 0 || nothingFits) && abrirLote(room)) return true;
-  if (noOneNeeds || room.pool.length === 0 || nothingFits) {
+  if (!noOneNeeds && !room.sorteioFinalFeito && (room.pool.length === 0 || nothingFits)) {
+    const filaJaAberta = Array.isArray(room.loteFila);
+    if (abrirLote(room)) return true;
+    // A fila pode terminar com itens que não cabem mais, enquanto outros já ofertados ainda podem ser sorteados.
+    if (filaJaAberta) {
+      room.current = null; room.spin = null;
+      room.lote = { id: rid(6), items: [], restantes: [], bids: {}, resultados: [], sorteios: sortearRestantes(room), finalizado: true };
+      room.phase = "lote_reveal"; return true;
+    }
+  }
+  if (room.sorteioFinalFeito || noOneNeeds || room.pool.length === 0 || nothingFits) {
     room.phase = "done";
     room.current = null; room.lote = null;
-    log(room, noOneNeeds ? "Todo mundo completou as vagas. Leilão encerrado!" : `Não há mais ${room.config.terms.items} disponíveis para as vagas abertas. Leilão encerrado.`);
+    log(room, noOneNeeds ? "Todo mundo completou as vagas. Leilão encerrado!" : `Não há mais ${room.config.terms.items} compatíveis com as vagas abertas. Leilão encerrado.`);
     return true;
   }
   return false;
@@ -772,7 +808,7 @@ io.on("connection", (socket) => {
       room.pool.push(...room.unsold);
       log(room, `${room.unsold.length} ${room.unsold.length === 1 ? room.config.terms.item : room.config.terms.items} sem dono voltaram para a roleta.`);
       room.unsold = [];
-      if (room.phase === "done" && eligible(room).length) room.phase = "idle";
+      if (room.phase === "done" && eligible(room).length) { room.phase = "idle"; room.sorteioFinalFeito = false; room.loteFila = null; }
     } else if (a === "kick") {
       if (room.phase !== "lobby") return fail(cb, "Só dá para remover participantes antes de começar.");
       const c = room.captains[data.id];
@@ -833,7 +869,7 @@ io.on("connection", (socket) => {
       // recomeça o leilão com os mesmos participantes, a mesma lista e as mesmas regras
       if (room.current) clearTimeout(room.current.timer);
       room.pool = room.original.slice();
-      room.unsold = []; room.current = null; room.spin = null; room.history = []; room.lote = null; room.loteFila = null;
+      room.unsold = []; room.current = null; room.spin = null; room.history = []; room.lote = null; room.loteFila = null; room.sorteioFinalFeito = false;
       paraRelogios(room);
       room.reveal = { sections: [], shown: 0 };
       for (const id of room.order) { const c = room.captains[id]; c.coins = room.config.coins; c.skipsLeft = room.config.skips; c.team = []; c.pins = {}; }
@@ -842,7 +878,7 @@ io.on("connection", (socket) => {
       log(room, "🔄 O organizador reiniciou o leilão. Moedas, pulos e times zerados; todos os itens voltaram para a roleta.");
     } else if (a === "finish") {
       if (room.phase === "lote" && room.lote) room.unsold.push(...room.lote.restantes);
-      room.phase = "done"; if (room.current) clearTimeout(room.current.timer); room.current = null; room.lote = null; room.loteFila = null;
+      room.phase = "done"; if (room.current) clearTimeout(room.current.timer); room.current = null; room.lote = null; room.loteFila = null; room.sorteioFinalFeito = false;
       log(room, "O organizador encerrou o leilão.");
     } else if (a === "trocasAbrir" || a === "trocasFechar") {
       // trocas 1 por 1 entre os participantes, depois do leilão (opcional: o organizador abre)

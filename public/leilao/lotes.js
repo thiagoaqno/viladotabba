@@ -15,8 +15,8 @@ function renderLote() {
   if (acabou) {
     el.innerHTML = `<h3>Resultado do lote</h3><div class="lote-lista">${lote.resultados.map((r) => {
       const ganhador = r.winner && capById(r.winner);
-      return `<div class="lote-linha"><b>${esc(r.player)}</b><span>${ganhador ? `${esc(ganhador.name)} · ${r.amount} moedas${r.tie ? " · empate sorteado" : ""}` : "Continua sem dono"}</span></div>`;
-    }).join("")}</div><p class="hint">O organizador pode abrir o próximo lote ou encerrar o leilão.</p>`;
+      return `<div class="lote-linha"><b>${esc(r.player)}</b><span>${ganhador ? `${esc(ganhador.name)} · ${r.amount} moedas${r.tie ? " · empate sorteado" : ""}` : "Sem lance"}</span></div>`;
+    }).join("")}</div>${lote.finalizado ? `<h3>Sorteio para completar os times</h3><div class="lote-lista">${lote.sorteios.length ? lote.sorteios.map((r) => `<div class="lote-linha"><b>${esc(r.player)}</b><span>${esc(capById(r.winner)?.name || "?")} · grátis</span></div>`).join("") : `<p class="hint">Não houve jogadores para sortear.</p>`}</div><p class="hint">${S.captains.some((c) => c.team.length < S.config.perTeam) ? "Restaram vagas sem jogadores compatíveis." : "Todos os times estão completos."}</p>` : `<p class="hint">O organizador pode abrir o próximo lote ou encerrar o leilão.</p>`}`;
     return;
   }
   if (!mine || mine.team.length >= S.config.perTeam) {

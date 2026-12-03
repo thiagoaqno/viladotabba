@@ -355,7 +355,7 @@ function renderDoca() {
   if (!me.host) return;
   $("hStart").classList.toggle("hidden", p !== "lobby");
   $("hSpin").classList.toggle("hidden", !["idle", "reveal", "lote_reveal"].includes(p));
-  $("hSpinTxt").textContent = p === "lote_reveal" ? "Próximo lote" : !st.poolCount && st.unsold.length ? "Abrir lote dos sem dono" : p === "reveal" ? `Próximo ${t.item}` : `Sortear ${t.item}`;
+  $("hSpinTxt").textContent = p === "lote_reveal" ? (st.lote?.finalizado ? "Encerrar leilão" : "Próximo lote") : !st.poolCount && st.unsold.length ? "Abrir lote dos sem dono" : p === "reveal" ? `Próximo ${t.item}` : `Sortear ${t.item}`;
   $("hReveal").classList.toggle("hidden", p !== "bidding" && p !== "lote");
   $("hReveal").disabled = spinning;
   $("hRevealTxt").textContent = p === "lote" ? "Revelar lote" : OPEN ? "Bater o martelo" : "Revelar lances";

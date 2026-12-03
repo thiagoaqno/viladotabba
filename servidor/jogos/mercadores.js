@@ -1,4 +1,4 @@
-// Mercadores da Vila — pedras, cartas com desconto e patronos, de 2 a 4 (com robôs). Canal "/mercadores" do Socket.io.
+// Mercadores da Vila — pedras, cartas com desconto e patronos, de 2 a 5 (com robôs). Canal "/mercadores" do Socket.io.
 // As regras ficam em public/mercadores/regras.js (o navegador usa as mesmas). Tudo é público, menos as cartas
 // reservadas do topo do monte: os outros só sabem o nível delas.
 const R = require("../../public/mercadores/regras.js");
@@ -6,8 +6,8 @@ const { rid, novoCodigo, limparNome: cleanName, ok, falha: fail, contexto, ligar
 const noite = require("./noite.js");
 const nomesDe = (room, ids) => ids.map((id) => room.players[id] && room.players[id].name).filter(Boolean);
 
-const MAX = 4, ROBO_MS = [1200, 2200];
-const NOMES_ROBO = ["Robozão", "Tchuco", "Parafuso"];
+const MAX = 5, ROBO_MS = [1200, 2200];
+const NOMES_ROBO = ["Robozão", "Tchuco", "Parafuso", "Engrenagem"];
 const AVATARES = ["🦊", "🐸", "🐼", "🐯", "🦁", "🐵", "🐧", "🦉"];
 const int = (v, d) => { const n = parseInt(v); return Number.isFinite(n) ? n : d; };
 
@@ -18,7 +18,7 @@ module.exports = function attachMercadores(io) {
 
   const cleanConfig = (c = {}) => ({
     tempo: [0, 60, 90, 120].includes(int(c.tempo, 90)) ? int(c.tempo, 90) : 90,
-    robos: Math.max(0, Math.min(3, int(c.robos, 0))),
+    robos: Math.max(0, Math.min(4, int(c.robos, 0))),
   });
   const nome = (room, id) => (room.players[id] ? room.players[id].name : "?");
   function log(room, text) { room.log.push({ t: Date.now(), text }); if (room.log.length > 60) room.log.splice(0, room.log.length - 60); }
@@ -30,7 +30,7 @@ module.exports = function attachMercadores(io) {
       code: room.code, host: room.host, phase: room.phase, config: room.config,
       players: room.order.map((id) => { const p = room.players[id]; return { id, name: p.name, avatar: p.avatar, bot: !!p.bot, online: !!p.bot || p.sockets.size > 0, pronto: !!p.bot || !!p.pronto }; }),
       jogo: E ? {
-        banco: E.banco, mesa: E.mesa, montes: E.montes.map((m) => m.length), patronos: E.patronos,
+        banco: E.banco, limiteFichas: R.limiteFichas(E), mesa: E.mesa, montes: E.montes.map((m) => m.length), patronos: E.patronos,
         vez: room.phase === "jogando" ? quemJoga(E) : null, devolver: E.devolver, escolha: E.escolha, rodada: E.rodada, ultimaRodada: E.ultimaRodada, fim: E.fim,
         J: Object.fromEntries(Object.entries(E.J).map(([id, j]) => [id, {
           f: j.f, cartas: j.cartas, pat: j.pat, pts: R.pontos(j),
@@ -119,7 +119,7 @@ module.exports = function attachMercadores(io) {
       const name = cleanName(data.name);
       if (!name) return fail(cb, "Coloque o seu nome.");
       if (room.phase !== "lobby") return fail(cb, "O jogo já começou. Entre para assistir e jogue a próxima.");
-      if (humanos(room) >= MAX) return fail(cb, "A mesa está cheia (4 jogadores). Você pode entrar para assistir.");
+      if (humanos(room) >= MAX) return fail(cb, "A mesa está cheia (5 jogadores). Você pode entrar para assistir.");
       if (nomeEmUso(room, name)) return fail(cb, "Já tem alguém com esse nome na sala.");
       const p = addPlayer(room, name); bind(room, p.id);
       room.config.robos = Math.min(room.config.robos, MAX - humanos(room));

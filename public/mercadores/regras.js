@@ -1,10 +1,10 @@
 // Mercadores da Vila — as regras. Usado pelo servidor (que confere cada jogada) e pelo navegador (que mostra o que dá
-// para comprar). Jogo de 2 a 4: junte pedras, compre cartas que dão desconto para sempre e atraia patronos.
+// para comprar). Jogo de 2 a 5: junte pedras, compre cartas que dão desconto para sempre e atraia patronos.
 //   - Pedras: diamante (b), safira (a), esmeralda (g), rubi (v), ônix (p) e o ouro (o), que vale qualquer uma.
 //   - Na vez, UMA ação: pegar até 3 pedras de cores diferentes; pegar 2 da mesma cor (só se tiver 4 ou mais dela no
 //     banco); reservar uma carta (da mesa ou do topo de um monte) e ganhar 1 ouro; ou comprar uma carta (da mesa ou
 //     reservada). Cada carta comprada é um desconto de 1 pedra da cor dela em todas as compras seguintes.
-//   - No máximo 10 pedras na mão (o excesso volta para o banco) e 3 reservas.
+//   - No máximo 10 pedras na mão (8 na variante de cinco jogadores); o excesso volta ao banco. Até 3 reservas.
 //   - Patrono: no fim da vez, se os seus descontos cobrem o pedido dele, ele visita você sozinho (3 pontos).
 //   - Chegou a 15 pontos: a rodada vai até o fim; ganha quem tiver mais pontos (empate: quem comprou menos cartas).
 // As cartas e os patronos são nossos e fixos: ficam em dados.js (custos, pontos e pedidos, com a composição do jogo
@@ -13,7 +13,9 @@
   const CORES = ["b", "a", "g", "v", "p"], OURO = "o", TODAS = [...CORES, OURO];
   const NOME = { b: "diamante", a: "safira", g: "esmeralda", v: "rubi", p: "ônix", o: "ouro" };
   const META = 15, MAX_FICHAS = 10, MAX_RES = 3, VISIVEIS = 4;
-  const FICHAS_POR_JOGADORES = { 2: 4, 3: 5, 4: 7 };
+  // A partida de cinco é uma variante: mantém o banco de quatro jogadores e limita cada mão a 8 fichas.
+  const FICHAS_POR_JOGADORES = { 2: 4, 3: 5, 4: 7, 5: 7 };
+  const limiteFichas = (E) => E?.limiteFichas ?? (E?.ordem?.length === 5 ? 8 : MAX_FICHAS);
 
   // as cartas e os patronos são fixos e ficam em dados.js; aqui só se sorteia a ordem dos montes e os patronos da mesa
   const { CARTAS, PATRONOS } = typeof module === "object" && module.exports ? require("./dados.js") : root.MercadoresDados;
@@ -29,7 +31,7 @@
     const patronos = misturar(PATRONOS.map((p) => p.id), rnd).slice(0, n + 1);
     const J = {};
     for (const id of ordem) J[id] = { f: vazio(), cartas: [], res: [], pat: [] };
-    return { banco, montes, mesa, patronos, J, ordem: ordem.slice(), vez: 0, rodada: 1, ultimaRodada: false, devolver: null, escolha: null, fim: null };
+    return { banco, montes, mesa, patronos, J, limiteFichas: n === 5 ? 8 : MAX_FICHAS, ordem: ordem.slice(), vez: 0, rodada: 1, ultimaRodada: false, devolver: null, escolha: null, fim: null };
   }
   function bonus(j) { const b = Object.fromEntries(CORES.map((c) => [c, 0])); for (const id of j.cartas) b[CARTAS[id].cor]++; return b; }
   function pontos(j) { return j.cartas.reduce((s, id) => s + CARTAS[id].pts, 0) + j.pat.reduce((s, id) => s + PATRONOS[id].pts, 0); }
@@ -75,9 +77,9 @@
     }
     if (E.devolver) {
       if (E.devolver !== pid) return { erro: "Esperando outro jogador devolver pedras." };
-      if (a.tipo !== "devolver") return { erro: `Você passou de ${MAX_FICHAS} pedras: devolva o excesso.` };
+      if (a.tipo !== "devolver") return { erro: `Você passou de ${limiteFichas(E)} pedras: devolva o excesso.` };
       const d = vazio(); for (const c of TODAS) d[c] = Math.max(0, parseInt((a.fichas || {})[c]) || 0);
-      const excesso = soma(j.f) - MAX_FICHAS;
+      const excesso = soma(j.f) - limiteFichas(E);
       if (soma(d) !== excesso) return { erro: `Devolva exatamente ${excesso} pedra${excesso > 1 ? "s" : ""}.` };
       for (const c of TODAS) if (d[c] > j.f[c]) return { erro: "Você não tem essas pedras." };
       for (const c of TODAS) { j.f[c] -= d[c]; E.banco[c] += d[c]; }
@@ -123,7 +125,7 @@
     } else if (a.tipo === "passar") {
       texto = "passou a vez";
     } else return { erro: "Ação desconhecida." };
-    if (soma(j.f) > MAX_FICHAS) { E.devolver = pid; return { texto: texto + " e precisa devolver pedras" }; }
+    if (soma(j.f) > limiteFichas(E)) { E.devolver = pid; return { texto: texto + " e precisa devolver pedras" }; }
     return fecharVez(E, pid, texto);
   }
   function receberPatrono(E, pid, pat) {
@@ -153,7 +155,7 @@
     const j = E.J[pid];
     if (E.escolha && E.escolha.pid === pid) return { tipo: "patrono", id: E.escolha.opcoes[0] };
     if (E.devolver === pid) { // devolve as que tem mais (nunca o ouro, se der)
-      const excesso = soma(j.f) - MAX_FICHAS, d = vazio(), f = { ...j.f };
+      const excesso = soma(j.f) - limiteFichas(E), d = vazio(), f = { ...j.f };
       for (let k = 0; k < excesso; k++) { const c = CORES.filter((x) => f[x] > 0).sort((x, y) => f[y] - f[x])[0] || OURO; f[c]--; d[c]++; }
       return { tipo: "devolver", fichas: d };
     }
@@ -173,7 +175,7 @@
     // mira na carta que vale mais pelo esforço que falta
     const alvo = visiveis.slice().sort((x, y) => valor(y.id) / (1 + faltam(j, CARTAS[y.id])) - valor(x.id) / (1 + faltam(j, CARTAS[x.id])))[0];
     const precisa = alvo ? CORES.filter((c) => (CARTAS[alvo.id].custo[c] || 0) - b[c] - j.f[c] > 0 && E.banco[c] > 0) : [];
-    const espaco = MAX_FICHAS - soma(j.f);
+    const espaco = limiteFichas(E) - soma(j.f);
     if (espaco >= 2 && precisa.length === 1 && (CARTAS[alvo.id].custo[precisa[0]] - b[precisa[0]] - j.f[precisa[0]]) >= 2 && E.banco[precisa[0]] >= 4) return { tipo: "pedras", cores: [precisa[0], precisa[0]] };
     const disp = CORES.filter((c) => E.banco[c] > 0);
     if (espaco > 0 && disp.length) {
@@ -184,7 +186,7 @@
     return { tipo: "passar" };
   }
 
-  const api = { CORES, OURO, TODAS, NOME, META, MAX_FICHAS, MAX_RES, CARTAS, PATRONOS, novoJogo, bonus, pontos, pagamento, faltam, custoEfetivo, atende, aplicar, jogadaRobo, soma };
+  const api = { CORES, OURO, TODAS, NOME, META, MAX_FICHAS, MAX_RES, limiteFichas, CARTAS, PATRONOS, novoJogo, bonus, pontos, pagamento, faltam, custoEfetivo, atende, aplicar, jogadaRobo, soma };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.Mercadores = api;
 })(typeof window !== "undefined" ? window : globalThis);

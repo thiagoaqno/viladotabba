@@ -64,7 +64,7 @@ require("./servidor/jogos/cozinha.js")(io); // Cozinha da Galera: o Overcooked d
 require("./servidor/jogos/drag.js")(io); // Drag da Galera: o racha de até 4 pessoas (o resto são rivais robôs), canal /drag
 require("./servidor/jogos/proibida.js")(io); // Palavra Proibida da Galera: explicar palavras em dois times, canal /proibida
 require("./servidor/jogos/rumi.js")(io); // Rumi da Galera: o jogo de peças numeradas clássico, 2 a 4 com robôs, canal /rumi
-require("./servidor/jogos/mercadores.js")(io); // Mercadores da Vila: pedras, cartas com desconto e patronos, 2 a 4 com robôs, canal /mercadores
+require("./servidor/jogos/mercadores.js")(io); // Mercadores da Vila: pedras, cartas com desconto e patronos, 2 a 5 com robôs, canal /mercadores
 require("./servidor/jogos/habitats.js")(io); // Habitats: terrenos e animais, 2 a 4 com robôs, canal /habitats
 require("./servidor/jogos/flip7.js")(io); // Flip 7: cartas, salas e robôs
 require("./servidor/corrida/corrida-editor-online.js").attach(app); // (o editor de cenário no site, com login pelo GitHub: antes dos arquivos, para o rascunho valer)

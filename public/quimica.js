@@ -651,6 +651,9 @@ const PLAYERS = {
 const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const INDEX = {};
 for (const [k, [pais, clubes]] of Object.entries(PLAYERS)) INDEX[norm(k)] = { pais, clubes: new Set(clubes.map(norm)), lista: clubes };
+// Os atletas das bases usam o clube da temporada e distinguem homônimos.
+const baseFutebol = typeof module !== "undefined" && module.exports ? require("./leilao-base-futebol.js") : root.FutebolLeilao;
+for (const [nome, p] of Object.entries(baseFutebol?.jogadores || {})) INDEX[norm(nome)] = { pais: p.pais, clubes: new Set([norm(p.clube)]), lista: [p.clube] };
 const infoOf = (name) => INDEX[norm(name)] || null;
 
 // valor de cada linha: alta 1, média 0,5, baixa 0

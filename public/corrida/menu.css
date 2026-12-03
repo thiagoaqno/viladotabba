@@ -32,6 +32,9 @@ body.em-home.mn-ajustes .utilbar .vol{width:100%}
 .mn-palco canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
 .mn-veu{position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,#040509f2 0%,#040509b8 22%,#04050900 46%),linear-gradient(0deg,#040509f0 0%,#04050955 22%,#04050900 38%),linear-gradient(180deg,#04050999 0,#04050900 16%)}
 .mn>*:not(.mn-palco):not(.mn-veu){position:relative;z-index:1}
+/* O painel recebe os cliques acima dos cartões; o seletor de modo do programa não cobre seus botões. */
+#mn > .mn-painel{z-index:2}
+body:has(#mn[data-painel]) #mnModoOffline{display:none}
 
 /* a espera da largada direta */
 /* enquanto o modelo do carro carrega */

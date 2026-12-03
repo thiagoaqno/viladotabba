@@ -207,9 +207,13 @@ const MEIAS = {
 const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const INDEX = {};
 for (const [k, v] of Object.entries(RATINGS)) INDEX[norm(k)] = Array.isArray(v) ? { ovr: v[0], est: true } : { ovr: v, est: false };
+// Cada atleta das bases leva nome e clube, sem substituir as notas dos outros temas.
+const baseFutebol = typeof module !== "undefined" && module.exports ? require("./leilao-base-futebol.js") : root.FutebolLeilao;
+const BRAS_IDX = {}; for (const [nome, p] of Object.entries(baseFutebol?.jogadores || {})) BRAS_IDX[norm(nome)] = p;
 const DEFAULT = 75;
 const MEIA_IDX = {}; for (const [k, v] of Object.entries(MEIAS)) MEIA_IDX[norm(k)] = v;
-const meiaType = (item) => MEIA_IDX[norm(parseItem(item).name)] || null;
+const jogadorDaBase = (item) => BRAS_IDX[norm(parseItem(item).name)] || null;
+const meiaType = (item) => { const k = norm(parseItem(item).name), p = BRAS_IDX[k]; return p ? (p.pos === "VOL" ? "VOL" : p.pos === "MEI" ? "MEI" : null) : MEIA_IDX[k] || null; };
 
 // "Neuer (Goleiro)" -> { name: "Neuer", cat: "Goleiro" }
 function parseItem(item) {
@@ -218,10 +222,12 @@ function parseItem(item) {
 }
 function ratingOf(item) {
   const { name } = parseItem(item);
-  const r = INDEX[norm(name)];
+  const k = norm(name), brasileiro = BRAS_IDX[k];
+  if (brasileiro && Number.isFinite(brasileiro.ovr)) return { ovr: brasileiro.ovr, est: brasileiro.est, known: true };
+  const r = INDEX[k];
   return r ? { ovr: r.ovr, est: r.est, known: true } : { ovr: DEFAULT, est: true, known: false };
 }
 
-const api = { RATINGS, MEIAS, ratingOf, parseItem, meiaType, DEFAULT };
+const api = { RATINGS, MEIAS, ratingOf, parseItem, meiaType, jogadorDaBase, DEFAULT };
 if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Ratings = api;
 })(typeof window !== "undefined" ? window : globalThis);

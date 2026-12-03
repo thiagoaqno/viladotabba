@@ -37,11 +37,14 @@ function setMode(m){
   document.querySelectorAll(".mode").forEach(b => b.classList.toggle("on", b.dataset.mode === m));
   $("cSkipsWrap").classList.toggle("hidden", m === "open");
   if (m === "open") {
-    $("cTimerLbl").textContent = "Tempo por lance (s)";
-    if (+$("cTimer").value < 5) $("cTimer").value = 15;
-    $("cTimerHint").textContent = "Cada lance novo reinicia o cronômetro. Quando ele zera (ou todos saem da disputa), quem está na frente leva. Mínimo 5 s.";
+    $("cTimerLbl").textContent = "Tempo inicial (s)";
+    $("cTimer").min = 5; $("cTimer").max = 10;
+    if (+$("cTimer").value < 5) $("cTimer").value = 5;
+    if (+$("cTimer").value > 10) $("cTimer").value = 10;
+    $("cTimerHint").textContent = "Cada lance acrescenta 1 segundo, até o limite de 10 segundos para o jogador. Quando o tempo acaba, quem está na frente leva.";
   } else {
     $("cTimerLbl").textContent = "Tempo (s)";
+    $("cTimer").min = 0; $("cTimer").removeAttribute("max");
     $("cTimerHint").textContent = "Tempo 0 = sem limite. Quando acaba o tempo, quem não respondeu fica sem dar lance.";
   }
 }
@@ -66,7 +69,7 @@ function applyFormTerms(){
 function slotsOf(th){ return th.mine ? null : (th.slots || null); }
 function itemsOf(th){ return th.items || (th.pool && FOOTBALL[th.pool]) || null; }
 // os temas de futebol em destaque (cartões com o gramado); os outros (CS, comida, os seus) numa fileira menor
-const FUT_ROTULO = { "futsal-lendas": ["Futsal", "Lendas"], "futsal-atuais": ["Futsal", "Atuais"], "futebol-lendas": ["Futebol 11", "Lendas"], "futebol-atuais": ["Futebol 11", "Atuais"] };
+const FUT_ROTULO = { "futsal-lendas": ["Futsal", "Lendas"], "futsal-atuais": ["Futsal", "Atuais"], "futebol-lendas": ["Futebol 11", "Lendas"], "futebol-atuais": ["Futebol 11", "Atuais"], "futebol-brasileirao": ["Futebol 11", "Brasileirão 2026"], "futebol-champions": ["Futebol 11", "Champions 2026/27"] };
 function renderThemes(){
   const todos = allThemes(), fut = todos.filter(t => FUT_ROTULO[t.id]), outros = todos.filter(t => !FUT_ROTULO[t.id]);
   $("themes").innerHTML = `<div class="temas-fut">${fut.map(t => `<button type="button" class="tema ${t.id===themeId?"on":""}" data-id="${escA(t.id)}">${ic(Icones.deTema(t))}<b>${esc(FUT_ROTULO[t.id][0])}</b><small>${esc(FUT_ROTULO[t.id][1])}</small></button>`).join("")}</div>`
@@ -122,7 +125,8 @@ function updateComp(){
   const short = Object.keys(c).filter(k => c[k] > items[k].length);
   $("cComp").innerHTML = `Cada ${esc(t.team)}: ` + Object.entries(slots).map(([k,v]) => `<b>${v} ${esc(k)}</b>`).join(", ") +
     ` · ${Object.values(c).reduce((a,b)=>a+b,0)} ${esc(t.items)} na lista` +
-    (short.length ? `<br><span class="warn">O tema não tem ${short.map(k=>esc(k)).join(", ")} suficientes para tanta gente; entram todos os disponíveis. Complete a lista à mão se quiser.</span>` : "");
+    (short.length ? `<br><span class="warn">O tema não tem ${short.map(k=>esc(k)).join(", ")} suficientes para tanta gente; entram todos os disponíveis. Complete a lista à mão se quiser.</span>` : "") +
+    (th.id === "futebol-champions" ? `<br><span class="hint">Base de setembro de 2026: 34 dos 36 clubes da fase de liga; Slovan Bratislava e Sabah não estão na base.</span>` : "");
 }
 function generate(){
   const th = curTheme(), c = counts(th), items = itemsOf(th);

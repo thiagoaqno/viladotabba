@@ -55,7 +55,9 @@ function truePos(name) {
 function playerOf(item) {
   const { name, cat } = Ratings.parseItem(item);
   const r = Ratings.ratingOf(item);
-  let pos = truePos(name) || GROUP_OF(cat);
+  const br = Ratings.jogadorDaBase(item);
+  const posBr = br && ({ GOL: "GK", ZAG: "DEF", LE: "DEF", LD: "DEF", VOL: "VOL", MC: "MID", MEI: "MEI", PE: "ATT", PD: "ATT", ATA: "ATT" })[br.pos];
+  let pos = posBr || truePos(name) || GROUP_OF(cat);
   if (pos === "MID") pos = Ratings.meiaType(item) || "MID";
   return { name, cat, pos, grp: pos, ovr: r.ovr, est: r.est };
 }

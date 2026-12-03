@@ -149,7 +149,7 @@ const SLOT_EM = { GK: "no gol", DEF: "na defesa", MID: "no meio", ATT: "no ataqu
 const CHEM_TXT = { alta: "química alta", media: "química média", baixa: "química baixa" };
 const CHEM_CLS = (c) => (c >= 65 ? "alta" : c >= 35 ? "media" : "baixa");
 const COMMON_NAME = /^(carlos|silva|santos|junior|júnior|jr\.?|alves|costa|souza|pereira|lima|gomes|martins|fernandes|fernández|martínez|díaz|diaz|garcía|rodríguez)$/i;
-const shortName = (n) => { const p = String(n).split(" "); if (p.length === 1) return n; const last = p.slice(-1)[0]; return last.length <= 4 || COMMON_NAME.test(last) ? p[0][0] + ". " + last : last; };
+const shortName = (n) => { n = Ratings.jogadorDaBase(n)?.nome || n; const p = String(n).split(" "); if (p.length === 1) return n; const last = p.slice(-1)[0]; return last.length <= 4 || COMMON_NAME.test(last) ? p[0][0] + ". " + last : last; };
 const lineupCache = new Map();
 function lineupOf(c, extra){
   const kind = formKind(), items = c.team.map(x => x.player).concat(extra ? [extra] : []);

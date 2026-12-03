@@ -131,9 +131,10 @@ module.exports = (C) => {
       room.relogioRobos = null;
       room.botTimer = setInterval(() => { T.usarEscala(room.config.pista); Anos.usarAno(room.config.ano);
         // nas regras de F1, os robôs andam o tempo real que passou (o timer não bate certinho em 50 ms: Robos.tempoDoPasso)
+        const atrasoRobos = room.relogioRobos == null ? 0 : Date.now() - room.relogioRobos;
         const dtRobos = room.config.regras === "f1" ? Robos.tempoDoPasso(room) : 0.05;
         if (dtRobos <= 0) return;
-        logTravadaChuva(room, dtRobos);
+        logTravadaChuva(room, atrasoRobos);
         const t0Perf = PERF ? process.hrtime.bigint() : 0n; if (PERF) setImmediate(() => medirPerf(room, Number(process.hrtime.bigint() - t0Perf) / 1e6, dtRobos));
         Robos.passo(room, dtRobos, (p, s) => { if (onSector(room, p, s)) broadcast(room); }, (e, d) => {
           if (e === "box") { concluirParada(room, room.players[d.id], d); return broadcast(room); } // um robô acabou a parada
@@ -196,11 +197,11 @@ module.exports = (C) => {
   // (2026-11-23, o Thiago: "os robôs dão uma travadinha quando muda o clima"; a leitura do código não achou a causa) um log temporário: com o
   // clima ligado, avisa no console do servidor quando o passo dos robôs demora mais de 20 ms ou quando o timer chega atrasado (algo travou o
   // servidor entre dois passos), com a água, a chuva e quantos robôs estão no box. Tirar quando a causa aparecer.
-  function logTravadaChuva(room, dt) {
+  function logTravadaChuva(room, atrasoMs) {
     if (!room.clima || room.config.regras !== "f1") return;
     const t0 = process.hrtime.bigint(), cl = F1.climaEm(room.clima, Date.now());
     const resumo = () => { const bots = room.order.map((id) => room.players[id]).filter((p) => p && p.bot); return `água ${cl.agua.toFixed(2)}, chuva ${cl.chuva.toFixed(2)}, ${bots.filter((p) => p.box).length}/${bots.length} robôs no box, volta ${Math.max(0, ...bots.map((p) => p.laps || 0))}`; };
-    if (dt > 0.12) console.warn(`[travada-chuva] timer atrasado: ${Math.round(dt * 1000)} ms desde o último passo (${resumo()})`);
+    if (atrasoMs > 120) console.warn(`[travada-chuva] timer atrasado: ${Math.round(atrasoMs)} ms desde o último passo (${resumo()})`);
     setImmediate(() => { const ms = Number(process.hrtime.bigint() - t0) / 1e6; if (ms > 20) console.warn(`[travada-chuva] passo dos robôs: ${ms.toFixed(1)} ms (${resumo()})`); });
   }
   // o bônus dos mecânicos e estrategistas da equipe, por parada (temporada solo: uma equipe; em grupo: uma por equipe humana)

@@ -13,7 +13,7 @@
   }
   function carta(id, opcao = {}) {
     const selecionada = ui.carta === id, attrs = opcao.ativa ? `data-card="${id}" aria-pressed="${selecionada}"` : "disabled";
-    return `<div class="carta-wrap"><button type="button" class="carta${tipoBaralho() === "referencia" ? " carta-referencia" : ""}${selecionada && opcao.ativa ? " selecionada" : ""}${opcao.certa ? " certa" : ""}" ${attrs} aria-label="${esc(opcao.label || "Carta " + (id + 1))}">${arte(id)}${opcao.numero ? `<span class="numero">${opcao.numero}</span>` : ""}</button>${opcao.rodape || ""}</div>`;
+    return `<div class="carta-wrap"><button type="button" class="carta${tipoBaralho() === "referencia" ? " carta-referencia" : ""}${selecionada && opcao.ativa ? " selecionada" : ""}${opcao.certa ? " certa" : ""}" ${attrs} aria-label="${esc(opcao.label || "Carta " + (id + 1))}">${arte(id)}${opcao.numero ? `<span class="numero">${opcao.numero}</span>` : ""}</button>${opcao.zoom ? `<button type="button" class="ampliar-carta" data-zoom="${id}" aria-label="Ampliar carta ${opcao.numero || id + 1}">🔍 <span>Ampliar</span></button>` : ""}${opcao.rodape || ""}</div>`;
   }
   const aviso = (s) => s.error ? `<p class="erro" role="alert">${esc(s.error)}</p>` : "";
   const creditos = () => `<p class="direitos">O baralho de referência é uma prova de conceito e não se destina à distribuição ou venda. As ilustrações podem estar protegidas por direitos autorais; não possuímos direitos sobre elas. Conheça o <a href="https://github.com/jminuscula/dixit-online" target="_blank" rel="noopener noreferrer">projeto de origem</a> e a <a href="https://es.pinterest.com/search/pins/?0=dixit%7Ctyped&amp;1=card%7Ctyped&amp;q=dixit%20card&amp;rs=typed" target="_blank" rel="noopener noreferrer">fonte das ilustrações</a>.</p>`;
@@ -66,7 +66,7 @@
       centro += `<section class="area-cartas"><h2>${fim ? "Quem jogou cada carta" : "Cartas na mesa"}</h2><div class="cartas mesa-cartas">${g.mesa.map((m, i) => {
         const votos = fim ? Object.keys(g.resultado.votos).filter((id) => g.resultado.votos[id] === m.carta).map((id) => nome(room, id)) : [];
         const rodape = fim ? `<div class="legenda"><b>${esc(nome(room, m.dono))}${m.carta === g.resultado.cartaCerta ? " · narrador" : ""}</b><small>${votos.length ? `Votos: ${esc(votos.join(", "))}` : "Sem votos"}</small></div>` : m.carta === g.minhaCarta ? '<div class="legenda">Sua carta</div>' : "";
-        return carta(m.carta, { ativa: podeVoto && m.carta !== g.minhaCarta, numero: i + 1, certa: fim && m.carta === g.resultado.cartaCerta, rodape });
+        return carta(m.carta, { ativa: podeVoto && m.carta !== g.minhaCarta, zoom: true, numero: i + 1, certa: fim && m.carta === g.resultado.cartaCerta, rodape });
       }).join("")}</div></section>`;
       if (podeVoto) centro += `<button class="principal" data-action="vote" ${ui.carta == null ? "disabled" : ""}>Confirmar voto</button>`;
       if (votou && fase === "voto") centro += '<p class="espera">Seu voto foi enviado. Aguarde os outros jogadores.</p>';
@@ -77,16 +77,23 @@
       if (fase === "fim" && eu === room.host) centro += '<button class="principal" data-action="lobby">Voltar para a sala</button>';
     }
     if (eu && g.mao.length && fase !== "fim") {
-      centro += `<section class="area-cartas mao"><h2>Sua mão <small>${podeMao ? "· escolha uma carta" : "· só você vê estas cartas"}</small></h2><div class="cartas">${g.mao.map((id) => carta(id, { ativa: podeMao })).join("")}</div></section>`;
+      centro += `<section class="area-cartas mao"><h2>Sua mão <small>${podeMao ? "· escolha uma carta" : "· só você vê estas cartas"}</small></h2><div class="cartas">${g.mao.map((id) => carta(id, { ativa: podeMao, zoom: true })).join("")}</div></section>`;
     }
     if (podeMao && fase === "dica") centro += `<div class="enviar"><label for="dica">Sua pista</label><div class="linha"><input id="dica" maxlength="120" value="${esc(ui.dica)}" placeholder="Uma palavra, frase ou ideia…"><button class="principal" data-action="clue" ${ui.carta == null ? "disabled" : ""}>Dar a pista</button></div><small>Não conte qual carta você escolheu.</small></div>`;
     if (podeMao && fase === "escolha") centro += `<button class="principal" data-action="choose" ${ui.carta == null ? "disabled" : ""}>Enviar minha carta</button>`;
     if (escolheu && fase === "escolha" && !narrador) centro += '<p class="espera">Sua carta foi enviada em segredo.</p>';
     return `${cabecalho(room)}<main class="partida"><div class="mesa-principal"><div class="fase"><span class="etiqueta">Rodada ${g.rodada} · ${esc(nome(room, g.narrador))} narra</span><h1>${titulo}</h1><p>${esc(sub)}</p></div>${aviso(state)}${centro}${room.eu === room.host && fase !== "fim" ? '<p><button type="button" class="texto" data-action="abort">Encerrar e voltar à sala</button></p>' : ""}</div>${placar(room)}</main>`;
   }
+  const ampliacao = document.createElement("dialog");
+  ampliacao.className = "ampliacao";
+  ampliacao.setAttribute("aria-label", "Carta ampliada");
+  document.body.appendChild(ampliacao);
+  ampliacao.addEventListener("click", (e) => {
+    if (e.target === ampliacao || e.target.closest("[data-fechar-zoom]")) ampliacao.close();
+  });
   function render(s) {
     const fase = s.room?.jogo ? `${s.room.jogo.rodada}:${s.room.jogo.fase}` : "";
-    if (fase !== ui.etapa) { ui.etapa = fase; ui.carta = null; if (s.room?.jogo?.fase === "dica") ui.dica = ""; }
+    if (fase !== ui.etapa) { if (ampliacao.open) ampliacao.close(); ui.etapa = fase; ui.carta = null; if (s.room?.jogo?.fase === "dica") ui.dica = ""; }
     const active = document.activeElement, id = active && root.contains(active) ? active.id : null, card = active && root.contains(active) ? active.dataset.card : null, pos = id && typeof active.selectionStart === "number" ? active.selectionStart : null;
     root.innerHTML = !s.room ? entrada(s) : s.room.phase === "lobby" ? `${aviso(s)}${lobby(s.room)}` : partida(s.room, s);
     if (id) { const el = document.getElementById(id); if (el) { el.focus({ preventScroll: true }); if (pos != null && el.setSelectionRange) el.setSelectionRange(pos, pos); } }
@@ -95,6 +102,12 @@
   root.addEventListener("input", (e) => { if (e.target.id === "nome") ui.name = e.target.value; if (e.target.id === "codigo") ui.code = e.target.value; if (e.target.id === "dica") ui.dica = e.target.value; });
   root.addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b || b.disabled) return;
+    if (b.dataset.zoom != null) {
+      const id = Number(b.dataset.zoom);
+      ampliacao.innerHTML = `<button type="button" class="fechar-zoom" data-fechar-zoom aria-label="Fechar ampliação">×</button><div class="carta carta-ampliada${tipoBaralho() === "referencia" ? " carta-referencia" : ""}">${arte(id)}</div><p>Toque fora da carta ou pressione Esc para fechar</p>`;
+      ampliacao.showModal();
+      return;
+    }
     if (b.dataset.card != null) { ui.carta = Number(b.dataset.card); return render(C.state); }
     if (b.dataset.kick) return C.act("kick", { id: b.dataset.kick });
     if (b.dataset.baralho) return C.act("baralho", { baralho: b.dataset.baralho });

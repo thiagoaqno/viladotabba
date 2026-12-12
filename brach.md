@@ -1,11 +1,10 @@
-# Dixit da Vila
+# Estudo TJSP em /estudo/
 
-O Dixit ocupa o lugar do Flip 7 na Vila, com salas para 3 a 6 pessoas. A cada rodada, o narrador dá uma pista; a galera envia cartas em segredo e vota na carta que acredita ser a dele. A rodada revela os votos e a pontuação, e vence quem alcançar 30 pontos.
+Página de estudo para o concurso de escrevente do TJSP, em `public/estudo/`:
 
-O servidor sorteia as cartas, valida as jogadas e mantém as mãos, escolhas e votos privados até a revelação. As salas aceitam reconexão e espectadores; o organizador pode voltar à sala para remover alguém que saiu.
+- `index.html`: contagem regressiva até a prova, plano do dia com checklist, registro de questões e acerto por matéria contra a meta de 85%, fila de assuntos com revisões espaçadas (D+1, 7, 21 e 45), dias estudados e backup em JSON. Os dados ficam no `localStorage` do aparelho.
+- `sw.js`: service worker para a página abrir sem internet (escopo `/estudo/`; só registra em https).
 
-O baralho principal usa as 100 imagens do repositório de referência, que informa não possuir os direitos das ilustrações; o aviso e a fonte aparecem no jogo e no arquivo de crédito. As 64 ilustrações geradas para a Vila continuam disponíveis como baralho alternativo, selecionável na sala: https://github.com/jminuscula/dixit-online.
+O `express.static` da pasta `public` já serve a página em `/estudo/` e já redireciona `/estudo` para `/estudo/`. Mesmo assim, entrou no `server.js` um `app.get("/estudo", ...)` igual aos dos outros jogos.
 
-As salas aparecem no menu da Vila e na própria entrada do Dixit, com opção de entrar ou assistir, além do convite por código.
-
-Verificação: `node --check` nos JavaScript alterados e `git diff --check`. A conferência visual e uma partida com a galera ficam pendentes; a suíte roda no CI conforme o `CLAUDE.md`.
+Verificação: `node --check` no `sw.js` e no `server.js`. Com o Express 5 do projeto servindo `public/`: `/estudo` deu 301 para `/estudo/`, `/estudo?x=1` deu 301 para `/estudo/?x=1`, e `/estudo/` e `/estudo/sw.js` deram 200 (text/html e text/javascript).

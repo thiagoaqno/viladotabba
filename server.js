@@ -188,6 +188,7 @@ app.get("/mercadores", (req, res) => res.redirect("/mercadores/"));
 app.get("/habitats", (req, res) => res.redirect("/habitats/"));
 app.get("/dixit", (req, res) => res.redirect("/dixit/"));
 app.get("/proibida", (req, res) => res.redirect("/proibida/"));
+app.get("/estudo", (req, res) => res.redirect("/estudo/"));
 // Rocket da Galera: a mesma página da Pelada, no modo carros (o Express trata "/rocket" e "/rocket/" como iguais)
 app.get("/rocket", (req, res) => { const [p, q] = req.originalUrl.split("?"); return p.endsWith("/") ? res.sendFile(path.join(__dirname, "public", "pelada", "index.html")) : res.redirect("/rocket/" + (q ? "?" + q : "")); });
 app.get("/vendor/marked.js", (req, res) => res.sendFile(require.resolve("marked/marked.min.js")));

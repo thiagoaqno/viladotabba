@@ -1,10 +1,7 @@
-# Estudo TJSP em /estudo/
+# Fly: porta certa no fly.toml
 
-Página de estudo para o concurso de escrevente do TJSP, em `public/estudo/`:
+O `fly.toml` gerado pelo Fly Launch (#1164) mandava o tráfego para a porta 8080, mas o servidor escuta na 3000 (`ENV PORT=3000` no `Dockerfile`, `process.env.PORT || 3000` no `server.js`). O deploy dava sucesso, mas o proxy do Fly não chegava no jogo, então nenhuma página abria, inclusive a `/estudo/`.
 
-- `index.html`: contagem regressiva até a prova, plano do dia com checklist, registro de questões e acerto por matéria contra a meta de 85%, fila de assuntos com revisões espaçadas (D+1, 7, 21 e 45), dias estudados e backup em JSON. Os dados ficam no `localStorage` do aparelho.
-- `sw.js`: service worker para a página abrir sem internet (escopo `/estudo/`; só registra em https).
+Mudança: `internal_port = 3000` no `[http_service]`.
 
-O `express.static` da pasta `public` já serve a página em `/estudo/` e já redireciona `/estudo` para `/estudo/`. Mesmo assim, entrou no `server.js` um `app.get("/estudo", ...)` igual aos dos outros jogos.
-
-Verificação: `node --check` no `sw.js` e no `server.js`. Com o Express 5 do projeto servindo `public/`: `/estudo` deu 301 para `/estudo/`, `/estudo?x=1` deu 301 para `/estudo/?x=1`, e `/estudo/` e `/estudo/sw.js` deram 200 (text/html e text/javascript).
+Verificação: conferida a porta no `Dockerfile` e no `server.js`; o resto do `fly.toml` ficou como o Fly gerou.
